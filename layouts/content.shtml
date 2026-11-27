@@ -366,7 +366,7 @@
           </ctx>
           <ctx :if="$ctx.related_reference.eql('').not()" related="$site.page($ctx.related_reference)">
             <p class="prose" data-pagefind-ignore>See
-              <a href="$site.page($ctx.related.custom.get($page.custom.get('product').lower().suffix('_reference_path'))).link()" :text="$ctx.related.title"></a>
+              <a href="$ctx.related.link()" :text="$ctx.related.title"></a>
               <span :text="$page.custom.getOr('related_note', $ctx.article.custom.getOr('related_note', ''))"></span></p>
           </ctx>
         </ctx>

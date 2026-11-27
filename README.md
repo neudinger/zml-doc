@@ -105,12 +105,14 @@ the same group and page order within that section. Put LLMD operations pages
 in the How To section’s Operations group. Article headings supply the anchors for
 the On this page navigation.
 
-Edit [Hardware compatibility](content/zml/reference/hardware-compatibility.smd) and
-[Environment variables](content/zml/reference/environment-variables.smd) in their source articles.
-Both topics are listed in the ZML Reference. In LLMD, Hardware compatibility
-supports the Quickstart and Environment variables is in the CLI Reference.
-Product views share the source content through `reference_source`, and Pagefind
-indexes both views.
+Edit hardware compatibility separately for
+[ZML](content/zml/reference/hardware-compatibility.smd) and
+[LLMD](content/llmd/reference/hardware-compatibility.smd).
+Edit [Environment variables](content/zml/reference/environment-variables.smd) in its
+shared source article; its LLMD view uses `reference_source`. Both topics are
+listed in the ZML Reference. In LLMD, Hardware compatibility supports the
+Quickstart and Environment variables is in the CLI Reference. Pagefind indexes
+both product views.
 
 ## Validation and scope
 

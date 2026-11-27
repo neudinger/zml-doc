@@ -4,8 +4,6 @@
 .date = .date("2026-11-18T00:00:00"),
 .layout = "content.shtml",
 .custom = .{
-    .zml_reference_path = "zml/reference/environment-variables",
-    .llmd_reference_path = "llmd/reference/environment-variables",
     .related_reference = "zml/reference/hardware-compatibility",
     .related_note = "to identify the runtime and artifact before applying backend-specific settings.",
     .product = "ZML",

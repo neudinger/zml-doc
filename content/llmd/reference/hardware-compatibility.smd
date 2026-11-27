@@ -1,5 +1,23 @@
 ---
-.date = .date("2026-11-18T00:00:00"),
+.title = "Hardware compatibility",
+.description = "Choose an LLMD distribution, backend, and model for your hardware.",
+.date = .date("2026-11-27T00:00:00"),
 .layout = "content.shtml",
-.custom = .{ .doc_section = "Reference", .reference_source = "zml/reference/hardware-compatibility", .product = "LLMD" },
+.custom = .{
+    .product = "LLMD",
+    .doc_section = "Reference",
+},
 ---
+# [Distributions]($heading.id('docker-images'))
+
+Choose the distribution for your backend. Docker links point to the platform
+tag, which tracks the latest image for that backend.
+
+| Backend | OS/architecture | Distribution | Launch |
+| --- | --- | --- | --- |
+| NVIDIA CUDA | `linux/amd64`, `linux/arm64/v8` | [`zmlai/llmd:cuda`](https://hub.docker.com/r/zmlai/llmd/tags?name=cuda) | [Configure]($link.page('llmd/tutorial/start').unsafeRef('lfm3-fp8-cuda')) |
+| AMD ROCm | `linux/amd64` | [`zmlai/llmd:rocm`](https://hub.docker.com/r/zmlai/llmd/tags?name=rocm) | [Configure]($link.page('llmd/tutorial/start').unsafeRef('lfm3-fp8-rocm')) |
+| Intel oneAPI | `linux/amd64` | [`zmlai/llmd:oneapi`](https://hub.docker.com/r/zmlai/llmd/tags?name=oneapi) | [Configure]($link.page('llmd/tutorial/start').unsafeRef('lfm3-oneapi')) |
+| Google TPU | `linux/amd64` | [`zmlai/llmd:tpu`](https://hub.docker.com/r/zmlai/llmd/tags?name=tpu) | [Configure]($link.page('llmd/tutorial/start').unsafeRef('lfm3-tpu')) |
+| Furiosa RNGD | `linux/amd64` | [`zmlai/llmd:furiosa`](https://hub.docker.com/r/zmlai/llmd/tags?name=furiosa) | [Configure]($link.page('llmd/tutorial/start').unsafeRef('lfm3-furiosa')) |
+| Apple Metal | macOS Tahoe or later on Apple Silicon | [Homebrew: `brew install zml/zml/llmd`](https://github.com/zml/homebrew-zml) | [Configure]($link.page('llmd/tutorial/start').unsafeRef('lfm3-fp8-metal')) |

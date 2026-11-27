@@ -40,10 +40,9 @@
     <ctx :if="$site.index().isCurrent().not()" catalog="$site.asset('docs-navigation.ziggy').ziggy()"
          section="$page.custom.getOr('doc_section', 'Learn')"
          zml="$page.link().startsWith($site.page('zml').link())"
-         llmd="$page.link().startsWith($site.page('llmd').link())"
-         reference="$page.custom.has('reference_source').then($site.page($page.custom.getOr('reference_source', '')).custom, $page.custom)">
+         llmd="$page.link().startsWith($site.page('llmd').link())">
       <nav class="page-width product-tabs" aria-label="Product documentation">
-        <ctx zml_target="$site.page($ctx.zml.then($ctx.reference.getOr('zml_reference_path', 'zml'), 'zml'))"
+        <ctx zml_target="$site.page('zml')"
              llmd_target="$site.page('llmd')">
           <a href="$ctx.zml_target.link()"
              aria-current="$ctx.zml_target.isCurrent().then('page', $ctx.zml.then('location', 'false'))">ZML</a>
