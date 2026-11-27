@@ -56,27 +56,34 @@
 
 # [Model storage prerequisites]($heading.id('model-storage-prerequisites'))
 
+Models are loaded from `safetensors` files, assuming the file layout found in their original Huggingface repository.
+This typically includes `model.safetensors.index.json`, `config.json`, `tokenizer.json` and `chat_template.jinja`.
+Some HuggingFace repository include several file formats for the weights, like a Pytorch file that LLMD won't read.
+In that case avoiding to copy those can save disk usage.
+
 ## [Local model files]($heading.id('local'))
 
 Point `--model` to the directory containing `config.json`. Keep the tokenizer,
 Safetensors weights, weight index and all its shards, and any supplied chat
 template or generation settings together from the same revision.
-`Qwen/Qwen3-Embedding-8B` also needs its sentence-transformers module and
-pooling configuration files.
 
-In [Any model, any platform]($link.page('llmd/tutorial/start')), **Download first**
+In the [start page]($link.page('llmd/tutorial/start')), 
+selecting `Download first` in [Choose a weight source]($link.page('llmd/tutorial/start').unsafeRef('loading-methods'))
 generates a host command that saves the model under `${HOME}/models/<org>/<model>`.
+
 To pin a download, add `--revision <commit>` to that command and give each
 revision its own local directory. Native LLMD reads the host path directly.
 For Docker, see [Run a local model]($link.page('llmd/reference/docker-options').ref('run-a-local-checkpoint')).
 
 ## [Cloud model URIs]($heading.id('cloud'))
 
-Use `--model=hf://org/repo@revision` to select a Hugging Face revision at
-launch. For S3 or Google Cloud Storage, keep the model files together under
-one bucket prefix and pass `--model=s3://my-bucket/llm/model` or
-`--model=gs://my-bucket/llm/model`. To adapt a generated launch command, choose
-**Load at launch** and replace its `--model` value with the bucket URI.
+Use `--model=hf://org/repo@revision` to select a Hugging Face revision at launch. 
+This is discouraged for big models, since it will likely hit the free tier rate limits.
+
+For S3 or Google Cloud Storage, keep the model files together under one bucket prefix
+and pass `--model=s3://my-bucket/llm/model`
+or `--model=gs://my-bucket/llm/model`. 
+
 Configure [model storage credentials]($link.page('llmd/reference/environment-variables').unsafeRef('model-storage-and-credentials'))
-in the environment that runs LLMD. See [Environment variables]($link.page('llmd/reference/environment-variables'))
-for proxy settings and diagnostics.
+in the environment that runs LLMD. 
+Depending on your production setup, you may also need to set [HTTPS_PROXY or equivalent]($link.page('llmd/reference/environment-variables').unsafeRef('llmd-outbound-proxies')).
