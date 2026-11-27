@@ -1,0 +1,78 @@
+---
+.title = "API endpoints",
+.description = "All LLMD HTTP endpoints: inference, model discovery, health, metrics, and profiling.",
+.date = .date("2026-11-16T00:00:00"),
+.layout = "content.shtml",
+.custom = .{ .doc_section = "Reference" },
+---
+
+# [HTTP endpoints]($heading.id('http-endpoints'))
+
+LLMD serves the following HTTP endpoints on its configured listener
+(`http://127.0.0.1:8000` in these examples). Inference endpoints use the model
+loaded by the server; the model must support the requested capability.
+Follow the dedicated references for request fields, responses, streaming,
+and errors.
+
+| Method | Endpoint | Purpose and reference |
+| --- | --- | --- |
+| `GET` | `/v1/models` | List the loaded model and its served ID. See below. |
+| `POST` | `/v1/chat/completions` | [Generate chat completions, stream replies, and call tools]($link.page('llmd/reference/v1/chat/completions')). |
+| `POST` | `/chat/completions` | Alias for `/v1/chat/completions`. |
+| `POST` | `/v1/completions` | [Generate a legacy completion from a prompt]($link.page('llmd/reference/v1/chat/completions').ref('legacy-completions')). |
+| `POST` | `/completions` | Alias for `/v1/completions`. |
+| `POST` | `/v1/embeddings` | [Create text vectors from one input or a batch]($link.page('llmd/reference/v1/embeddings')). |
+| `POST` | `/embeddings` | Alias for `/v1/embeddings`. |
+| `POST` | `/v1/systemone` | [Score typed questions about a shared input with Decision]($link.page('llmd/reference/v1/systemone')). |
+| `GET` | `/health` | Check that the HTTP service responds. See below. |
+| `GET` | `/metrics` | Export Prometheus metrics. See below. |
+| `POST` | `/profiler-start` | Start a profiling session. See below. |
+| `POST` | `/profiler-stop` | Stop profiling and return trace file paths. See below. |
+
+# [List the loaded model]($heading.id('list-the-loaded-model'))
+
+`GET /v1/models` returns the model served by this LLMD instance in `data`.
+
+```sh
+curl -fsS http://127.0.0.1:8000/v1/models
+```
+
+# [Read the model ID]($heading.id('read-the-model-id'))
+
+Use `data[0].id` as the `model` field in a
+[chat completion]($link.page('llmd/reference/v1/chat/completions').ref('create-a-chat-completion')).
+The CLI's `--model-name` sets the ID. When omitted, LLMD uses the basename
+of `--model`. To serve another model, start LLMD with its path or URI.
+See [Model and listener flags]($link.page('llmd/reference/flags').ref('model-and-listener'))
+for local model files and supported URIs.
+
+# [Check service health and errors]($heading.id('check-service-health-and-errors'))
+
+| Endpoint | Behavior |
+| --- | --- |
+| `GET /health` | Returns `OK` from the running HTTP service. Send an inference request supported by the loaded model to confirm it can answer. |
+| `GET /metrics` | Exposes Prometheus metrics. See [Scrape service metrics]($link.page('llmd/howto/monitoring-and-troubleshooting').ref('scrape-service-metrics')). |
+
+For errors from a chat request, see [Chat completion errors]($link.page('llmd/reference/v1/chat/completions').ref('errors')).
+
+# [Control profiling]($heading.id('control-profiling'))
+
+`POST /profiler-start` starts a profiling session on the server. Send a JSON
+object with an optional `session_name`; LLMD generates a name when omitted.
+
+```sh
+curl -fsS http://127.0.0.1:8000/profiler-start \
+  -H 'Content-Type: application/json' \
+  -d '{"session_name": "inference-check"}'
+```
+
+Send the inference requests you want to profile, then stop the session:
+
+```sh
+curl -fsS -X POST http://127.0.0.1:8000/profiler-stop
+```
+
+The stop response contains `session_name`, `protobuf_path`, and `perfetto_path`.
+These paths refer to files on the server. Profiling support depends on the
+backend. Keep profiling and metrics routes accessible to operators; see
+[Deploy LLMD]($link.page('llmd/howto/deploy-llmd')).

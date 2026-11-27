@@ -77,6 +77,7 @@
                         .{ .path = "llmd/howto/deploy-llmd", .label = "Deploy LLMD", .icon = "icon-rocket" },
                         .{ .path = "llmd/howto/model-storage", .label = "Model storage", .icon = "icon-cloud-download" },
                         .{ .path = "llmd/howto/monitoring-and-troubleshooting", .label = "Monitoring and troubleshooting", .icon = "icon-activity" },
+                        .{ .path = "llmd/howto/optimize-batch-size", .label = "Optimize batch size", .icon = "icon-cpu" },
                     ],
                 },
                 .{
@@ -113,7 +114,7 @@
                 .{
                     .label = "API Reference",
                     .pages = [
-                        .{ .path = "llmd/reference/v1/models", .label = "/v1/models", .icon = "icon-boxes" },
+                        .{ .path = "llmd/reference/v1/endpoints", .label = "API endpoints", .icon = "icon-boxes" },
                         .{ .path = "llmd/reference/v1/chat/completions", .label = "/v1/chat/completions", .icon = "icon-code" },
                         .{ .path = "llmd/reference/v1/systemone", .label = "/v1/systemone", .icon = "icon-check" },
                         .{ .path = "llmd/reference/v1/embeddings", .label = "/v1/embeddings", .icon = "icon-shapes" },
@@ -123,7 +124,6 @@
                     .label = "CLI Reference",
                     .pages = [
                         .{ .path = "llmd/reference/flags", .label = "Flags", .icon = "icon-terminal" },
-                        .{ .path = "llmd/reference/batching-and-memory", .label = "Batching and memory", .icon = "icon-cpu" },
                         .{ .path = "llmd/reference/sampling-and-decoding", .label = "Sampling and decoding", .icon = "icon-sliders" },
                         .{ .path = "llmd/reference/environment-variables", .label = "Environment variables", .icon = "icon-sliders" },
                         .{ .path = "llmd/reference/docker-options", .label = "Docker options", .icon = "icon-container" },

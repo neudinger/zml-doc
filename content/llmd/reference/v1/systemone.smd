@@ -111,7 +111,9 @@ For `ForwardDependency`, put the referenced question earlier in the JSON
 object. For `DuplicateOptionToken`, choose labels whose first tokens differ.
 
 LLMD revision `ca575167` limits the request body to 4 MiB, accepts 1–1,024
-questions, and scores 2–16 options per question. Its Decision path is enabled
-for the LFM3 model implementation. See the [Decision catalog]($link.page('llmd/reference/model-compatibility').unsafeRef('decision-checkpoints'))
-for model and build evidence, and [Parallel work and Decision requests]($link.page('llmd/reference/batching-and-memory').ref('parallel-work-and-decision-requests'))
-for the per-request concurrency control `--systemone-window`.
+questions, and scores 2–16 options per question. 
+Its Decision path is enabled for the LFM3 model implementation.
+See the [Decision catalog]($link.page('llmd/reference/model-compatibility').unsafeRef('decision-checkpoints'))
+for available model.
+
+Per-request concurrency can be set with [`--systemone-window`]($link.page('llmd/reference/flags').ref('systemone')).

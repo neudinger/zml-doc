@@ -41,7 +41,7 @@ print(reply.choices[0].message.content)
 </div>
 ```
 
-The SDK reads the [served model ID]($link.page('llmd/reference/v1/models').ref('read-the-model-id')), including custom names. `local` is a placeholder for a local server without authentication. For a protected deployment, supply its base URL and token.
+The SDK reads the [served model ID]($link.page('llmd/reference/v1/endpoints').ref('read-the-model-id')), including custom names. `local` is a placeholder for a local server without authentication. For a protected deployment, supply its base URL and token.
 
 ```=html
 <div data-toc-parent="send-a-chat-message">

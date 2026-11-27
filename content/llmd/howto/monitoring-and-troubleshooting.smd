@@ -126,7 +126,7 @@ the container name `llmd` from [Deploy LLMD]($link.page('llmd/howto/deploy-llmd'
               <pre><code class="json" data-copy-label="Copy example models response">{ "data": [{ "id": "lfm3" }] }</code></pre>
             </dd>
             <dt>Recovery</dt>
-            <dd>Use that value verbatim as the <code>model</code> field in your request, for example <code>"model": "lfm3"</code>. The <a href="../../reference/v1/models/#read-the-model-id">Models API reference</a> explains how <code>--model-name</code> sets the served ID.</dd>
+            <dd>Use that value verbatim as the <code>model</code> field in your request, for example <code>"model": "lfm3"</code>. The <a href="../../reference/v1/endpoints/#read-the-model-id">API endpoints reference</a> explains how <code>--model-name</code> sets the served ID.</dd>
           </dl>
         </section>
       </div>
@@ -162,7 +162,7 @@ the container name `llmd` from [Deploy LLMD]($link.page('llmd/howto/deploy-llmd'
             <dt>Expected result</dt>
             <dd>The rejection counter stays flat while those requests run.</dd>
             <dt>Recovery</dt>
-            <dd>Reduce concurrency or context length and retest the same workload. See <a href="../../reference/batching-and-memory/">Batching and memory</a>.</dd>
+            <dd>Reduce concurrency or context length and retest the same workload. See <a href="../optimize-batch-size/">Optimize batch size</a>.</dd>
           </dl>
         </section>
       </div>

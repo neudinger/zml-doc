@@ -11,7 +11,7 @@ LLMD implements a subset of OpenAI chat completion API.
 https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
 
 Send JSON to `POST /v1/chat/completions` with the ID returned by
-[Models]($link.page('llmd/reference/v1/models').ref('read-the-model-id')).
+[API endpoints]($link.page('llmd/reference/v1/endpoints').ref('read-the-model-id')).
 The Basic and Streaming examples use `LiquidAI/LFM3-1.7B-FP8`.
 
 ## [Read the response]($heading.id('read-the-response'))
@@ -222,3 +222,26 @@ your release because the server can ignore unknown JSON fields.
 | --- | --- |
 | `400 Bad Request` | Check required fields, JSON types, and the model's supported content types. |
 | `400` with `error.code` set to `context_length_exceeded` | The tokenized prompt reached the server context cap. Shorten the conversation or review the server configuration. |
+
+# [Legacy completions]($heading.id('legacy-completions'))
+
+`POST /v1/completions` and its alias `POST /completions` accept `model` and
+`prompt` instead of `messages`. LLMD wraps the prompt as a user message and
+applies the loaded model's chat template. A string array in `prompt` is
+concatenated into one input rather than processed as a batch.
+
+```sh
+curl -fsS http://127.0.0.1:8000/v1/completions \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "model": "LFM3-1.7B-FP8",
+    "prompt": "Reply with one short greeting.",
+    "max_tokens": 64
+  }'
+```
+
+Read the generated reply in `choices[0].text`. Use `max_tokens` to limit
+output and `stream: true` to receive server-sent events with text in
+`choices[0].text`. Streaming ends with `data: [DONE]`.
+
+The chat endpoint also has an unversioned alias, `POST /chat/completions`.
