@@ -16,38 +16,25 @@ to confirm it returns a vector.
 
 # [Rank two passages]($heading.id('rank-two-passages'))
 
-```=html
-<div class="embedding-ranking">
-  <figure class="embedding-batch">
-    <figcaption><strong>One batch, three vectors</strong> <code>POST /v1/embeddings</code></figcaption>
-    <ul role="list">
-      <li class="embedding-query">
-        <div><strong>Query</strong> <span>What keeps the lights on when the power fails?</span></div>
-        <span aria-hidden="true">→</span>
-        <div class="embedding-index"><code>index 0</code><span>Query vector</span></div>
-      </li>
-      <li>
-        <div><strong>Passage A</strong> <span>A backup generator supplies electricity during a blackout.</span></div>
-        <span aria-hidden="true">→</span>
-        <div class="embedding-index"><code>index 1</code><span>A vector</span></div>
-      </li>
-      <li>
-        <div><strong>Passage B</strong> <span>The bakery sells sourdough bread on Saturday mornings.</span></div>
-        <span aria-hidden="true">→</span>
-        <div class="embedding-index"><code>index 2</code><span>B vector</span></div>
-      </li>
-    </ul>
-  </figure>
-  <figure class="embedding-results">
-    <figcaption><strong>Passage ranking</strong> <span>Illustrative</span></figcaption>
-    <ol>
-      <li><strong>Passage A · backup generator</strong><span>Compare index 0 with index 1</span></li>
-      <li><strong>Passage B · bakery</strong><span>Compare index 0 with index 2</span></li>
-    </ol>
-    <p>The Python client sorts by cosine similarity, highest first.</p>
-  </figure>
-</div>
-```
+## One batch, three vectors
+
+`POST /v1/embeddings`
+
+| Input | Text | Output |
+| --- | --- | --- |
+| Query | What keeps the lights on when the power fails? | `index 0` · Query vector |
+| Passage A | A backup generator supplies electricity during a blackout. | `index 1` · A vector |
+| Passage B | The bakery sells sourdough bread on Saturday mornings. | `index 2` · B vector |
+
+## Passage ranking
+
+Illustrative ranking:
+
+1. **Passage A · backup generator** — Compare index 0 with index 1.
+2. **Passage B · bakery** — Compare index 0 with index 2.
+
+The Python client sorts by cosine similarity, highest first.
+
 
 ## [Run the complete Python example]($heading.id('run-the-python-example'))
 

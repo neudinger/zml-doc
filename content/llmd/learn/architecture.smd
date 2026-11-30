@@ -1,5 +1,5 @@
 ---
-.title = "architecture",
+.title = "Architecture",
 .description = "Overall LLMD architecture",
 .date = .date("2026-11-19T00:00:00"),
 .layout = "content.shtml",
@@ -27,63 +27,33 @@ The [engine]($text.id('component-engine')) prepares input, schedules model execu
 
 ## [Input and output]($heading.id('engine-input-and-output'))
 
-```=html
-<dl class="architecture-reference-rows">
-  <div>
-    <dt id="component-chat-templates">Chat templates</dt>
-    <dd>Format messages into the model’s prompt with a Jinja2 engine in Zig.</dd>
-  </div>
-  <div>
-    <dt id="component-tokenizers">Tokenizers</dt>
-    <dd>Convert prompts into token IDs using tokenizers such as BPE, WordPiece or SentencePiece.</dd>
-  </div>
-  <div>
-    <dt id="component-output-parsers">Output parsers</dt>
-    <dd>Extract reasoning traces and tool calls from generated content.</dd>
-  </div>
-</dl>
-```
+| Component | Role |
+| --- | --- |
+| [Chat templates]($text.id('component-chat-templates')) | Format messages into the model’s prompt with a Jinja2 engine in Zig. |
+| [Tokenizers]($text.id('component-tokenizers')) | Convert prompts into token IDs using tokenizers such as BPE, WordPiece or SentencePiece. |
+| [Output parsers]($text.id('component-output-parsers')) | Extract reasoning traces and tool calls from generated content. |
+
 
 ## [Scheduling and decoding]($heading.id('engine-scheduling-and-decoding'))
 
-```=html
-<dl class="architecture-reference-rows">
-  <div>
-    <dt id="component-scheduler">Scheduler</dt>
-    <dd>Mixes prefill and decode in active batches and splits long prefills into chunks.</dd>
-  </div>
-  <div>
-    <dt id="component-paged-kv-cache">Paged KV cache</dt>
-    <dd>Stores attention keys and values in pages for reuse across requests with a shared prefix.</dd>
-  </div>
-  <div>
-    <dt id="component-speculative-decoding">Speculative decoding</dt>
-    <dd>Uses a drafter such as DSpark, DFlash or DSpine to propose tokens for the target model to verify.</dd>
-  </div>
-  <div>
-    <dt id="component-async-execution">Async execution</dt>
-    <dd>The host prepares the next step while the device runs the current one.</dd>
-  </div>
-</dl>
-```
+| Component | Role |
+| --- | --- |
+| [Scheduler]($text.id('component-scheduler')) | Mixes prefill and decode in active batches and splits long prefills into chunks. |
+| [Paged KV cache]($text.id('component-paged-kv-cache')) | Stores attention keys and values in pages for reuse across requests with a shared prefix. |
+| [Speculative decoding]($text.id('component-speculative-decoding')) | Uses a drafter such as DSpark, DFlash or DSpine to propose tokens for the target model to verify. |
+| [Async execution]($text.id('component-async-execution')) | The host prepares the next step while the device runs the current one. |
+
 
 See [Optimize batch size]($link.page('llmd/howto/optimize-batch-size')) for scheduler and cache flags,
 and [External drafters]($link.page('llmd/reference/model-compatibility').unsafeRef('external-drafters')) for model pairings.
 
 ## [Execution setup]($heading.id('engine-execution-setup'))
 
-```=html
-<dl class="architecture-reference-rows">
-  <div>
-    <dt id="component-parallelism">Parallelism</dt>
-    <dd>Tensor and expert parallelism split model work across devices, while data parallelism distributes inputs across replicas.</dd>
-  </div>
-  <div>
-    <dt id="component-weight-preparation">Weight preparation</dt>
-    <dd>Fuse, stack or swizzle weights in formats such as FP8, MXFP4 and NVFP4 into the layout a kernel expects.</dd>
-  </div>
-</dl>
-```
+| Component | Role |
+| --- | --- |
+| [Parallelism]($text.id('component-parallelism')) | Tensor and expert parallelism split model work across devices, while data parallelism distributes inputs across replicas. |
+| [Weight preparation]($text.id('component-weight-preparation')) | Fuse, stack or swizzle weights in formats such as FP8, MXFP4 and NVFP4 into the layout a kernel expects. |
+
 
 # [Qwen 3.5 example]($heading.id('qwen-3-5'))
 
@@ -146,52 +116,28 @@ Flash Linear Attention, DeepGEMM mHC and DeepSelect as examples of kernel implem
 
 ## [Express the model]($heading.id('zml-express-the-model'))
 
-```=html
-<dl class="architecture-reference-rows">
-  <div>
-    <dt id="component-tensor-api">Tensor API</dt>
-    <dd>Express matrix multiplication, gather, scan and sort in Zig. <code>q.dot(k, .hd).softmax(.k)</code> computes a dot product followed by softmax. <a href="../../../zml/learn/concepts/#tensor-bros">Tensors in ZML</a></dd>
-  </div>
-  <div>
-    <dt id="component-sharding">Sharding</dt>
-    <dd>Describe tensor placement on a device mesh with named axes so XLA can partition the computation. <a href="https://github.com/zml/zml/tree/master/examples/sharding">ZML sharding example</a></dd>
-  </div>
-</dl>
-```
+| Component | Role |
+| --- | --- |
+| [Tensor API]($text.id('component-tensor-api')) | Express matrix multiplication, gather, scan and sort in Zig. `q.dot(k, .hd).softmax(.k)` computes a dot product followed by softmax. [Tensors in ZML]($link.page('zml/learn/concepts').ref('tensor-bros')) |
+| [Sharding]($text.id('component-sharding')) | Describe tensor placement on a device mesh with named axes so XLA can partition the computation. [ZML sharding example](https://github.com/zml/zml/tree/master/examples/sharding) |
+
 
 ## [Compile]($heading.id('zml-compile'))
 
-```=html
-<dl class="architecture-reference-rows">
-  <div>
-    <dt id="component-compiler">Compiler</dt>
-    <dd>Generates one MLIR program per shape bucket using dialects such as <code>stablehlo</code>, <code>sdy</code> and <code>func</code>.</dd>
-  </div>
-  <div>
-    <dt id="component-kernel-languages">Kernel languages</dt>
-    <dd>Embed custom kernels in the graph. Examples include Triton, CuTe, CUDA Tile, FlyDSL, Mosaic, NKI, Metal and TCL.</dd>
-  </div>
-</dl>
-```
+| Component | Role |
+| --- | --- |
+| [Compiler]($text.id('component-compiler')) | Generates one MLIR program per shape bucket using dialects such as `stablehlo`, `sdy` and `func`. |
+| [Kernel languages]($text.id('component-kernel-languages')) | Embed custom kernels in the graph. Examples include Triton, CuTe, CUDA Tile, FlyDSL, Mosaic, NKI, Metal and TCL. |
+
 
 ## [Load and run]($heading.id('zml-load-and-run'))
 
-```=html
-<dl class="architecture-reference-rows">
-  <div>
-    <dt id="component-io">I/O</dt>
-    <dd>Read tensors from Hugging Face, S3, Google Cloud Storage, HTTP or disk, and transfer them between host and device using DMA. <a href="https://github.com/zml/zml/tree/master/examples/io">ZML I/O example</a></dd>
-  </div>
-  <div>
-    <dt id="component-execution">Execution</dt>
-    <dd>Launches compiled programs asynchronously with device buffers for parameters and inputs. <a href="../../../zml/learn/concepts/#model-lifecycle">ZML model lifecycle</a></dd>
-  </div>
-  <div>
-    <dt id="component-pjrt">PJRT C API</dt>
-    <dd>Provides a common plugin interface for compilation, data transfer and execution on each platform. <a href="https://github.com/openxla/xla">OpenXLA source</a></dd>
-  </div>
-</dl>
-```
+| Component | Role |
+| --- | --- |
+| [I/O]($text.id('component-io')) | Read tensors from Hugging Face, S3, Google Cloud Storage, HTTP or disk, and transfer them between host and device using DMA. [ZML I/O example](https://github.com/zml/zml/tree/master/examples/io) |
+| [Execution]($text.id('component-execution')) | Launches compiled programs asynchronously with device buffers for parameters and inputs. [ZML model lifecycle]($link.page('zml/learn/concepts').ref('model-lifecycle')) |
+| [PJRT C API]($text.id('component-pjrt')) | Provides a common plugin interface for compilation, data transfer and execution on each platform. [OpenXLA source](https://github.com/openxla/xla) |
+
 
 # [Platforms]($heading.id('platforms'))
 

@@ -94,8 +94,8 @@
                 .{
                     .label = "Learn",
                     .pages = [
-                        .{ .path = "llmd/learn", .label = "Overview", .icon = "icon-book" },
-                        .{ .path = "llmd/learn/architecture", .label = "architecture", .icon = "icon-boxes" },
+                        .{ .path = "llmd/learn", .label = "Overview", .icon = "icon-book", .sidebar = false },
+                        .{ .path = "llmd/learn/architecture", .label = "Architecture", .icon = "icon-boxes" },
                         .{ .path = "llmd/learn/usage-statistics", .label = "Usage statistics", .icon = "icon-activity" },
                     ],
                 },

@@ -1,6 +1,6 @@
 ---
 .title = "Learn",
-.description = "Lear more about LLMD",
+.description = "Learn more about LLMD",
 .date = .date("2026-11-06T00:00:00"),
 .layout = "content.shtml",
 .custom = .{ .doc_section = "Learn" },

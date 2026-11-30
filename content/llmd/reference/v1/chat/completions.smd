@@ -16,21 +16,22 @@ The Basic and Streaming examples use `LiquidAI/LFM3-1.7B-FP8`.
 
 ## [Read the response]($heading.id('read-the-response'))
 
-```=html
-<div class="api-example-pair">
-  <div class="command-shell">
-    <span class="command-language">Request · Shell</span>
-    <pre><code class="sh" data-copy-label="Copy basic chat request">curl -fsS http://127.0.0.1:8000/v1/chat/completions \
+**Request · Shell**
+
+```sh
+curl -fsS http://127.0.0.1:8000/v1/chat/completions \
   -H 'Content-Type: application/json' \
   -d '{
     "model": "LFM3-1.7B-FP8",
     "messages": [{"role": "user", "content": "Reply with one short greeting."}],
     "max_completion_tokens": 64
-  }'</code></pre>
-  </div>
-  <div class="command-shell">
-    <span class="command-language">Illustrative response · JSON</span>
-    <pre><code class="json">{
+  }'
+```
+
+**Illustrative response · JSON**
+
+```json
+{
   "model": "LFM3-1.7B-FP8",
   "choices": [{
     "index": 0,
@@ -42,9 +43,7 @@ The Basic and Streaming examples use `LiquidAI/LFM3-1.7B-FP8`.
     "completion_tokens": 2,
     "total_tokens": 14
   }
-}</code></pre>
-  </div>
-</div>
+}
 ```
 
 Read `choices[0].message.content` for the complete reply and
@@ -55,11 +54,10 @@ and token counts vary.
 
 Set `stream` to `true`. With curl, `-N` displays events as they arrive.
 
-```=html
-<div class="api-example-pair">
-  <div class="command-shell">
-    <span class="command-language">Request · Shell</span>
-    <pre><code class="sh" data-copy-label="Copy streaming chat request">curl -fsSN http://127.0.0.1:8000/v1/chat/completions \
+**Request · Shell**
+
+```sh
+curl -fsSN http://127.0.0.1:8000/v1/chat/completions \
   -H 'Content-Type: application/json' \
   -d '{
     "model": "LFM3-1.7B-FP8",
@@ -67,19 +65,19 @@ Set `stream` to `true`. With curl, `-N` displays events as they arrive.
     "max_completion_tokens": 64,
     "stream": true,
     "stream_options": {"include_usage": true}
-  }'</code></pre>
-  </div>
-  <div class="command-shell">
-    <span class="command-language">Illustrative response · SSE</span>
-    <pre><code class="text">data: {"choices":[{"index":0,"delta":{"content":"Hello"}}]}
+  }'
+```
+
+**Illustrative response · SSE**
+
+```text
+data: {"choices":[{"index":0,"delta":{"content":"Hello"}}]}
 
 data: {"choices":[{"index":0,"delta":{"content":"!"},"finish_reason":"stop"}]}
 
 data: {"choices":[],"usage":{"prompt_tokens":12,"completion_tokens":2,"total_tokens":14}}
 
-data: [DONE]</code></pre>
-  </div>
-</div>
+data: [DONE]
 ```
 
 The response uses `text/event-stream`. Check for `data: [DONE]` before parsing
@@ -94,11 +92,10 @@ Replace `TOOL_CAPABLE_MODEL_ID` in both Tools commands with the served ID of a
 model and chat template that support tool calling. The first request offers
 `get_local_time` and asks for the time in Paris.
 
-```=html
-<div class="api-example-pair">
-  <div class="command-shell">
-    <span class="command-language">Request · Shell</span>
-    <pre><code class="sh" data-copy-label="Copy tool call request">curl -fsS http://127.0.0.1:8000/v1/chat/completions \
+**Request · Shell**
+
+```sh
+curl -fsS http://127.0.0.1:8000/v1/chat/completions \
   -H 'Content-Type: application/json' \
   -d '{
     "model": "TOOL_CAPABLE_MODEL_ID",
@@ -115,11 +112,13 @@ model and chat template that support tool calling. The first request offers
         }
       }
     }]
-  }'</code></pre>
-  </div>
-  <div class="command-shell">
-    <span class="command-language">Illustrative response · JSON</span>
-    <pre><code class="json">{
+  }'
+```
+
+**Illustrative response · JSON**
+
+```json
+{
   "choices": [{
     "index": 0,
     "message": {
@@ -136,64 +135,61 @@ model and chat template that support tool calling. The first request offers
     },
     "finish_reason": "tool_calls"
   }]
-}</code></pre>
-  </div>
-</div>
+}
 ```
 
 When the model requests a call, read `choices[0].message.tool_calls`. Each
 function call carries an `id`, a `function.name`, and `function.arguments`
 encoded as a JSON string. The client validates and executes the function.
 
-```=html
-<details class="client-disclosure">
-  <summary>Show the follow-up request</summary>
-  <p>Keep the original user and assistant messages in order. Append a message with <code>role</code> set to <code>tool</code>, <code>content</code> set to your function result, and <code>tool_call_id</code> set to the ID from the assistant’s call. The example uses <code>0d4c9f2a7b3e6018</code> in both places. Use the actual assistant message, call ID, and result from your run.</p>
-  <div class="api-example-pair">
-    <div class="command-shell">
-      <span class="command-language">Follow-up request · Shell</span>
-      <pre><code class="sh" data-copy-label="Copy tool follow-up request">curl -fsS http://127.0.0.1:8000/v1/chat/completions \
-  -H 'Content-Type: application/json' \
-  -d '{
-    "model": "TOOL_CAPABLE_MODEL_ID",
-    "messages": [
-      {"role": "user", "content": "What time is it in Paris?"},
-      {
-        "role": "assistant",
-        "content": "",
-        "tool_calls": [{
-          "id": "0d4c9f2a7b3e6018",
-          "type": "function",
-          "function": {
-            "name": "get_local_time",
-            "arguments": "{\"city\":\"Paris\"}"
-          }
-        }]
-      },
-      {
-        "role": "tool",
-        "tool_call_id": "0d4c9f2a7b3e6018",
-        "content": "14:30"
-      }
-    ]
-  }'</code></pre>
-    </div>
-    <div class="command-shell">
-      <span class="command-language">Illustrative response · JSON</span>
-      <pre><code class="json">{
-  "choices": [{
-    "index": 0,
-    "message": {
-      "role": "assistant",
-      "content": "The local time in Paris is 14:30."
-    },
-    "finish_reason": "stop"
-  }]
-}</code></pre>
-    </div>
-  </div>
-</details>
-```
+> # [Show the follow-up request]($block.attrs('client-disclosure').collapsible(false))
+>
+> Keep the original user and assistant messages in order. Append a message with `role` set to `tool`, `content` set to your function result, and `tool_call_id` set to the ID from the assistant’s call. The example uses `0d4c9f2a7b3e6018` in both places. Use the actual assistant message, call ID, and result from your run.
+>
+> **Follow-up request · Shell**
+>
+> ```sh
+> curl -fsS http://127.0.0.1:8000/v1/chat/completions \
+>   -H 'Content-Type: application/json' \
+>   -d '{
+>     "model": "TOOL_CAPABLE_MODEL_ID",
+>     "messages": [
+>       {"role": "user", "content": "What time is it in Paris?"},
+>       {
+>         "role": "assistant",
+>         "content": "",
+>         "tool_calls": [{
+>           "id": "0d4c9f2a7b3e6018",
+>           "type": "function",
+>           "function": {
+>             "name": "get_local_time",
+>             "arguments": "{\"city\":\"Paris\"}"
+>           }
+>         }]
+>       },
+>       {
+>         "role": "tool",
+>         "tool_call_id": "0d4c9f2a7b3e6018",
+>         "content": "14:30"
+>       }
+>     ]
+>   }'
+> ```
+>
+> **Illustrative response · JSON**
+>
+> ```json
+> {
+>   "choices": [{
+>     "index": 0,
+>     "message": {
+>       "role": "assistant",
+>       "content": "The local time in Paris is 14:30."
+>     },
+>     "finish_reason": "stop"
+>   }]
+> }
+> ```
 
 # [Request fields]($heading.id('request-fields'))
 

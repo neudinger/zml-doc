@@ -5,28 +5,30 @@
 .layout = "content.shtml",
 .custom = .{ .doc_section = "Reference" },
 ---
-# [Compare launch commands]($heading.id('choose-a-decoding-mode'))
 
-Run one command at a time. Each example uses the default batch size,
-context length, and sampling settings.
+Drafters have become a staple of recent LLMs.
+It's a small model that can predict several tokens at once,
+but each generated tokens is verified by the main model 
+ensuring that the performances are the same with or without the drafter.
 
-```=html
-<div class="cli-decoding-comparison">
-  <div class="command-shell">
-    <span class="command-language">Standard · Shell</span>
-    <pre><code class="sh" data-copy-label="Copy standard decoding command">llmd --model=hf://Qwen/Qwen3-4B</code></pre>
-  </div>
-  <div class="command-shell">
-    <span class="command-language">Native MTP · Shell</span>
-    <pre><code class="sh" data-copy-label="Copy native MTP command">llmd --model=hf://Qwen/Qwen3.8-Flash-Next \
-  --speculative-drafter-model=native</code></pre>
-  </div>
-  <div class="command-shell">
-    <span class="command-language">External drafter · Shell</span>
-    <pre><code class="sh" data-copy-label="Copy external drafter command">llmd --model=hf://Qwen/Qwen3-4B \
-  --speculative-drafter-model=hf://deepseek-ai/dspark_qwen3_4b_block7</code></pre>
-  </div>
-</div>
+The main leverage is that verification is cheaper than generation because it increases a bit the effective batch size.
+
+Drafter models can be provided by third-parties after the model was trained,
+or they can be part of the model release with "native" weights.
+`--speculative-drafter-model` accepts either `native` or a path to the drafter model.
+
+
+```sh
+# Model without drafter
+llmd --model=hf://Qwen/Qwen3-4B
+
+# Model with it's native drafter
+llmd --model=hf://Qwen/Qwen3.8-Flash-Next \
+  --speculative-drafter-model=native
+
+# Model with third party drafter
+llmd --model=hf://Qwen/Qwen3-4B \
+  --speculative-drafter-model=hf://deepseek-ai/dspark_qwen3_4b_block7
 ```
 
 Standard decoding takes only the target model. Native multi-token prediction
@@ -34,24 +36,6 @@ Standard decoding takes only the target model. Native multi-token prediction
 The external example loads a compatible target and drafter from Hugging Face at launch.
 See [Model compatibility]($link.page('llmd/reference/model-compatibility')) for other models and modes.
 
-# [Sampling controls and precedence]($heading.id('sampling-and-speculative-decoding'))
-
-The [LLMD 20261112.0 release](https://zml.ai/posts/llmd-20261112.0/#sampling-controls)
-documents these controls. Check the options exposed by your installed build.
-
-| LLMD option | CLI default or fallback | Highest priority first | Effect |
-| --- | --- | --- | --- |
-| `--top-k=<number>` | Unset, fallback `50` | CLI → model → fallback | Limit sampling to the highest-ranked tokens. |
-| `--top-p=<fraction>` | Unset, fallback `1.0` | Chat request → CLI → model → fallback | Keep tokens within a cumulative probability threshold. Accepted values are `0` through `1`. |
-| `--min-p=<fraction>` | Unset, fallback `0.0` | CLI → model → fallback | Set a minimum probability threshold relative to the most probable token. Accepted values are `0` through `1`. |
-| `--temperature=<number>` | Unset, fallback `1.0` | Chat request → CLI → model → fallback | Scale the sampling distribution. |
-
-# [Speculative decoding flags]($heading.id('speculative-decoding-flags'))
-
-| LLMD option | Default | Effect |
-| --- | --- | --- |
-| `--speculative-drafter-model=<path>` | Unset | Enable speculative decoding with a compatible drafter model or `native` where supported. |
-| `--speculative-draft-count=<tokens>` | Derived from the model configuration | Override the number of draft tokens to verify. |
 
 # [External drafter options]($heading.id('external-drafter-options'))
 

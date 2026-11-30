@@ -256,10 +256,6 @@ the approved account. Export `HF_TOKEN` or sign in with
 
 # [LLMD environment variables]($heading.id('llmd-environment-variables'))
 
-```=html
-<ul>
-  <li id="pass-variables-to-docker"><a href="../../../llmd/reference/environment-variables/#pass-variables-to-docker">Pass variables to Docker</a></li>
-  <li id="llmd-outbound-proxies"><a href="../../../llmd/reference/environment-variables/#llmd-outbound-proxies">Outbound proxies</a></li>
-  <li id="llmd-reporting-controls"><a href="../../../llmd/reference/environment-variables/#llmd-reporting-controls">Reporting controls</a></li>
-</ul>
-```
+- [Pass variables to Docker]($link.page('llmd/reference/environment-variables').unsafeRef('pass-variables-to-docker').id('pass-variables-to-docker'))
+- [Outbound proxies]($link.page('llmd/reference/environment-variables').unsafeRef('llmd-outbound-proxies').id('llmd-outbound-proxies'))
+- [Reporting controls]($link.page('llmd/reference/environment-variables').unsafeRef('llmd-reporting-controls').id('llmd-reporting-controls'))

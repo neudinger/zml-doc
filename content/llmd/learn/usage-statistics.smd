@@ -16,7 +16,7 @@ We also collect some usage metric while serving.
 The metrics are listed below.
 They contain no user prompt, no generated text, embedding vectors, no model repository path or request body. 
 
-Usage statistics can be disabled using [DO_NOT_TRACK]($link.page('llmd/reference/environment-variables').id('env-DO_NOT_TRACK') env variable.
+Usage statistics can be disabled using the [DO_NOT_TRACK]($link.page('llmd/reference/environment-variables').unsafeRef('env-DO_NOT_TRACK')) environment variable.
 
 # [User configuration]($heading.id('session-start'))
 

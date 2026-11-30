@@ -214,15 +214,16 @@ if (contents) {
 }
 
 for (const heading of document.querySelectorAll(".prose :is(h2, h3, h4, h5, h6)")) {
-  if (heading.closest("[data-zml-api]")) continue;
+  if (heading.closest("[data-zml-api]") || heading.querySelector("a, button, input, select, textarea")) continue;
   // Some configurator sections keep the bookmark on their enclosing panel.
   const id = heading.id || heading.parentElement.id;
   const title = heading.dataset.tocLabel ?? heading.textContent.trim();
   if (!id || !title) continue;
   const link = document.createElement("a");
-  link.className = "section-permalink icon-link";
+  link.className = "section-permalink";
   link.href = "#" + encodeURIComponent(id);
   link.setAttribute("aria-label", "Link to " + title);
+  link.append(...heading.childNodes);
   heading.append(link);
 }
 

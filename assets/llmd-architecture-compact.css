@@ -17,31 +17,6 @@
   .architecture-overview { padding-block-start: 1.5rem; }
 }
 
-.prose :is(h3, h4):has(+ .architecture-reference-rows) {
-  margin-block: 1rem 0.2rem;
-  color: var(--accent);
-  font-size: 0.875rem;
-  font-weight: 650;
-}
-.architecture-reference-rows {
-  container: architecture-reference / inline-size;
-  margin: 0;
-}
-.architecture-reference-rows > div {
-  display: grid;
-  grid-template-columns: minmax(8.625rem, 0.95fr) minmax(0, 2fr);
-  gap: 0.2rem 0.75rem;
-  padding-block: 0.25rem;
-  border-block-end: 1px solid var(--border);
-  overflow-wrap: anywhere;
-}
-.architecture-reference-rows dt { font-weight: 650; }
-.architecture-reference-rows dd { margin: 0; color: var(--muted); }
-
-@container architecture-reference (max-width: 26.25rem) {
-  .architecture-reference-rows > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
-}
-
 .architecture-compact {
   --source-text: light-dark(#14181c, #e6eaee);
   --source-muted: light-dark(#5c6670, #9aa4ae);

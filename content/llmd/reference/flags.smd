@@ -106,7 +106,7 @@ Availability can vary by model, backend, and release.
 # [Sampling]($heading.id('sampling'))
 
 `--top-k` acts as an upper bound on the sampled tokens.
-`--temperature`, `--top-p` and `--min-p` can be set per-request using [Chat completion API]($link.page('llmd/reference/v1/chat/completions')
+`--temperature`, `--top-p` and `--min-p` can be set per-request using [Chat completion API]($link.page('llmd/reference/v1/chat/completions'))
 The model defaults generally come from model authors in the "model card".
 
 | LLMD option | Fallback | Effect |

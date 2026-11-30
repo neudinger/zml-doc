@@ -10,26 +10,24 @@ example below shows how a host port and model directory reach LLMD.
 
 # [Published port]($heading.id('port-path'))
 
-```=html
-<dl class="cli-docker-flow">
-  <div><dt>Host address</dt><dd><code>127.0.0.1:8080</code></dd></div>
-  <div><dt>Container port</dt><dd><code>8000/tcp</code></dd></div>
-  <div><dt>LLMD listener</dt><dd><code>--listen=0.0.0.0:8000</code></dd></div>
-</dl>
-```
+| Location | Value |
+| --- | --- |
+| Host address | `127.0.0.1:8080` |
+| Container port | `8000/tcp` |
+| LLMD listener | `--listen=0.0.0.0:8000` |
+
 
 Connect from the host at `http://127.0.0.1:8080`. Docker forwards requests
 to port `8000`, where LLMD listens inside the container.
 
 # [Model directory]($heading.id('model-path'))
 
-```=html
-<dl class="cli-docker-flow">
-  <div><dt>Host directory</dt><dd><code>${HOME}/models/LiquidAI/LFM3-1.7B-FP8</code></dd></div>
-  <div><dt>Container directory</dt><dd><code>/model</code> (read-only)</dd></div>
-  <div><dt>LLMD model path</dt><dd><code>--model=/model</code></dd></div>
-</dl>
-```
+| Location | Value |
+| --- | --- |
+| Host directory | `${HOME}/models/LiquidAI/LFM3-1.7B-FP8` |
+| Container directory | `/model` (read-only) |
+| LLMD model path | `--model=/model` |
+
 
 # [Run a local model]($heading.id('run-a-local-checkpoint'))
 
@@ -37,11 +35,10 @@ Use **Download first** in the [CUDA launch preset]($link.page('llmd/tutorial/sta
 to download the example model. If the files are elsewhere, change the mount's
 `source` to your [local model directory]($link.page('llmd/howto/model-storage').ref('local')).
 
-```=html
-<div class="cli-docker-command-order" aria-label="Argument order">
-  <span>Docker options</span><code>zmlai/llmd:cuda</code><span>LLMD flags</span>
-</div>
+```text
+docker run [Docker options] zmlai/llmd:cuda [LLMD flags]
 ```
+
 
 ```sh
 docker run --rm --name llmd \

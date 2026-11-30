@@ -82,7 +82,7 @@
                     <p class="sidebar-heading" :text="$loop.it.get('label')"></p>
                     <ul>
                       <ctx :loop="$loop.it.get('pages')">
-                        <ctx entry="$loop.it" target="$site.page($loop.it.get('path'))">
+                        <ctx :if="$loop.it.getOr('sidebar', true)" entry="$loop.it" target="$site.page($loop.it.get('path'))">
                           <li><a class="$ctx.entry.get('icon')" href="$ctx.target.link()"
                                  aria-current="$ctx.target.isCurrent().then('page', 'false')" :text="$ctx.entry.get('label')"></a></li>
                         </ctx>
@@ -142,7 +142,7 @@
                   </ctx>
                   <ul>
                     <ctx :loop="$loop.it.get('pages')">
-                      <ctx entry="$loop.it" target="$site.page($loop.it.get('path'))">
+                      <ctx :if="$loop.it.getOr('sidebar', true)" entry="$loop.it" target="$site.page($loop.it.get('path'))">
                         <li><a class="$ctx.entry.get('icon')" href="$ctx.target.link()"
                                aria-current="$ctx.target.isCurrent().then('page', 'false')" :text="$ctx.entry.get('label')"></a></li>
                       </ctx>
