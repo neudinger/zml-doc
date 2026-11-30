@@ -11,7 +11,6 @@
         .{ .id = "install-llmd", .label = "Install LLMD" },
         .{ .id = "choose-model", .label = "Choose a model" },
         .{ .id = "start-the-server", .label = "Start LLMD" },
-        .{ .id = "check-the-loaded-model", .label = "List models" },
         .{ .id = "first-request", .label = "Send a request" },
     ],
 },
@@ -170,34 +169,8 @@
         <pre><code class="sh" data-command="launch" data-copy-label="Copy LLMD server command">llmd --listen=127.0.0.1:8000 \
   --model=hf://LiquidAI/LFM3-1.7B</code></pre>
       </div>
-      <p class="llmd-launch-hint"><a href="../../howto/deploy-llmd/">Deployment guide</a> · <a href="../../reference/flags/">Model and listener flags</a></p>
-    </section>
-
-    <section aria-labelledby="check-the-loaded-model">
-      <h2 id="check-the-loaded-model">List models</h2>
-      <p class="llmd-launch-hint">After LLMD finishes loading, run this in a second terminal on the host.</p>
-      <div class="command-shell">
-        <span class="command-language icon-code">Host shell</span>
-        <pre><code class="sh" data-command="models" data-copy-label="Copy model list command">curl -fsS http://127.0.0.1:8000/v1/models</code></pre>
-      </div>
-      <p class="llmd-launch-hint">
-      The response includes the served model ID. Note that LLMD doesn't support loading models after startup time,
-      so it will only list the model supplied at startup.
-      </p>
-      <div class="command-shell">
-        <span class="command-language icon-code">Example response · JSON</span>
-        <pre><code class="json" data-command="models-response" data-copy-label="Copy example model list response">{
-  "object": "list",
-  "data": [
-    {
-      "id": "LFM3-1.7B",
-      "object": "model",
-      "created": 1795564800,
-      "owned_by": "local"
-    }
-  ]
-}</code></pre>
-      </div>
+      <p>The server will first read the model metadata, compile the kernels for the current device and copy the weights to the accelerator. Then it will display <code>info(llmd): Listening on 0.0.0.0:8000</code> and start serving.</p>
+      <p class="llmd-launch-hint"><a href="/llmd/reference/flags/">Flags reference</a></p>
     </section>
 
     <section aria-labelledby="first-request">
@@ -249,3 +222,29 @@
     </section>
   </form>
 ```
+
+> []($block.id('example-chat-response').attrs('command-shell'))
+>
+> [Example chat response · JSON](<$text.attrs('command-language','icon-code').title('Copy example chat response')>)
+>
+> ```json
+> {
+>   "model": "LFM3-1.7B",
+>   "choices": [{
+>     "index": 0,
+>     "message": {"role": "assistant", "content": "Hello!"},
+>     "finish_reason": "stop"
+>   }],
+>   "usage": {
+>     "prompt_tokens": 12,
+>     "completion_tokens": 2,
+>     "total_tokens": 14
+>   }
+> }
+> ```
+
+This illustrative response is for the default model's chat request. Read the
+reply in `choices[0].message.content`. The model ID, generated text, and token
+counts vary with your model and request. For other request types, see the
+[Decision tutorial]($link.page('llmd/tutorial/ask-structured-questions')) or the
+[embeddings tutorial]($link.page('llmd/tutorial/compare-texts-with-embeddings')).

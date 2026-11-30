@@ -162,7 +162,6 @@ import { compareCheckpoints, compareNames, modelFamily, modelName as servedModel
     const part = name => root.querySelector(`[data-${name}], #llmd-${name}`);
     const field = name => form.elements.namedItem(name);
     const codeBlocks = [...root.querySelectorAll("code[data-command]")];
-    const modelList = JSON.parse(root.querySelector('code[data-command="models-response"]').textContent);
     const checkpointField = field("checkpoint");
     const backendField = field("backend");
     const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
@@ -379,8 +378,6 @@ import { compareCheckpoints, compareNames, modelFamily, modelName as servedModel
         models: endpoint ? "curl -fsS " + apiUrl(endpoint, "models") : "",
         chat: requestType === "chat" && endpoint && !errors.directory ? chatCommand(modelId, endpoint) : "",
       };
-      modelList.data[0].id = modelId;
-      commands["models-response"] = commands.models && !errors.directory ? JSON.stringify(modelList, null, 2) : "";
 
       for (const type of requestTypes) {
         const selected = requestType === type.key;

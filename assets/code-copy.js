@@ -15,7 +15,8 @@
     const header = document.createElement("div");
     header.className = "code-block-header";
     const previous = pre.previousElementSibling;
-    const label = previous?.matches(".command-language") ? previous : document.createElement("span");
+    const label = previous?.matches(".command-language") ? previous
+      : previous?.querySelector(":scope > .command-language:only-child") || document.createElement("span");
     if (!label.textContent.trim()) {
       const language = code.classList[0]?.replace(/^language-/, "") || "text";
       label.textContent = languageNames.get(language) ?? language;
@@ -26,7 +27,7 @@
     button.type = "button";
     button.className = "code-copy";
     button.textContent = "Copy";
-    button.setAttribute("aria-label", code.dataset.copyLabel || "Copy code");
+    button.setAttribute("aria-label", code.dataset.copyLabel || label.title || "Copy code");
 
     let resetTimer;
     let copying = false;
@@ -63,6 +64,7 @@
 
     pre.replaceWith(block);
     header.append(label, button);
+    if (previous?.matches("p") && !previous.hasChildNodes()) previous.remove();
     block.append(header, pre);
   }
 })();
