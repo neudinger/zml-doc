@@ -165,6 +165,10 @@ import { compareCheckpoints, compareNames, modelFamily, modelName as servedModel
     const modelList = JSON.parse(root.querySelector('code[data-command="models-response"]').textContent);
     const checkpointField = field("checkpoint");
     const backendField = field("backend");
+    const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
+    // iPadOS can report a Mac platform, but cannot run the native Metal build.
+    const macOS = /mac/i.test(platform) && !(navigator.maxTouchPoints > 1);
+    backendField.value = macOS ? "metal" : "cuda";
     const drafterField = field("drafter");
     const sourceField = field("source");
     const directoryField = field("directory");
