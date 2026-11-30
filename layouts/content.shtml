@@ -42,7 +42,7 @@
       <ctx :if="$ctx.html.contains('data-cli-options')">
         <script defer src="$site.asset('llmd-cli-reference.js').link()"></script>
       </ctx>
-      <ctx :if="$ctx.html.contains('data-llmd-launch')">
+      <ctx :if="$ctx.html.contains('llmd-launch')">
         <script type="module" src="$site.asset('llmd-launch.js').link()"></script>
       </ctx>
       <ctx :if="$ctx.html.contains('data-model-catalog')">
@@ -224,7 +224,7 @@
                    :html="$site.asset('zml-api.html').bytes()"></div>
             </ctx>
           </ctx>
-          <ctx :if="$ctx.article.content().contains('data-llmd-launch')">
+          <ctx :if="$ctx.article.content().contains('llmd-launch')">
             <table hidden data-llmd-pairings data-pagefind-ignore>
               <tbody>
                 <ctx :loop="$site.asset('llmd-drafters.ziggy').ziggy().get('checkpoints')">

@@ -154,9 +154,12 @@ import { compareCheckpoints, compareNames, modelFamily, modelName as servedModel
     code.dispatchEvent(new Event("codechange", { bubbles: true }));
   }
 
-  for (const root of document.querySelectorAll("[data-llmd-launch]")) {
+  for (const root of document.querySelectorAll(".llmd-launch")) {
     const form = root.querySelector("form");
-    const part = name => root.querySelector(`[data-${name}]`);
+    form.querySelector('[aria-labelledby="choose-platform"]').after(
+      root.previousElementSibling,
+    );
+    const part = name => root.querySelector(`[data-${name}], #llmd-${name}`);
     const field = name => form.elements.namedItem(name);
     const codeBlocks = [...root.querySelectorAll("code[data-command]")];
     const modelList = JSON.parse(root.querySelector('code[data-command="models-response"]').textContent);
@@ -216,7 +219,7 @@ import { compareCheckpoints, compareNames, modelFamily, modelName as servedModel
     }
 
     function setText(name, value) {
-      for (const element of root.querySelectorAll(`[data-${name}]`)) {
+      for (const element of root.querySelectorAll(`[data-${name}], #llmd-${name}`)) {
         if (element.textContent !== value) element.textContent = value;
       }
     }
@@ -382,20 +385,22 @@ import { compareCheckpoints, compareNames, modelFamily, modelName as servedModel
         show(type.key + "-request", selected);
       }
 
+      show("drafter-control", drafterField.options.length > 1);
       show("link-error", invalidLink);
       show("error", hasErrors);
       show("download-weights", Boolean(commands.download || commands["drafter-download"]));
       show("local", local);
       show("local-drafter", localDrafter);
       show("gated-access", source !== "local");
+      root.dataset.backend = backend;
       show("furiosa-requirements", backend === "furiosa");
       show("tpu-requirements", backend === "tpu");
       show("chat-request", requestType === "chat");
 
       setText("setup-title", native ? "Install LLMD" : "Pull the LLMD image");
       const sourceHints = {
-        hub: "Fetch the weights from Hugging Face when LLMD starts.",
-        download: "Download the weights before starting LLMD.",
+        hub: "Stream weights from Hugging Face on startup",
+        download: "Download weights before startup",
         local: "Use weights already on this machine.",
       };
       setText("source-hint", sourceHints[source]);

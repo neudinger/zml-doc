@@ -8,19 +8,42 @@
     .outline_complete = true,
     .recipe_outline = [
         .{ .id = "choose-platform", .label = "Choose your platform" },
-        .{ .id = "before-you-start", .label = "Before you run" },
         .{ .id = "install-llmd", .label = "Install LLMD" },
         .{ .id = "choose-model", .label = "Choose a model" },
-        .{ .id = "choose-drafter", .label = "Choose a drafter" },
-        .{ .id = "loading-methods", .label = "Choose a weight source" },
         .{ .id = "start-the-server", .label = "Start LLMD" },
         .{ .id = "check-the-loaded-model", .label = "List models" },
         .{ .id = "first-request", .label = "Send a request" },
     ],
 },
 ---
+[]($section.id('before-you-start').attrs('llmd-launch-requirements'))
+
+**Before you run**
+
+> []($block.id('llmd-requirements'))
+>
+> Use an Apple Silicon Mac with macOS Tahoe or later and Homebrew. On M1 and M2, use LLMD 20261112.0 or later.
+
+> []($block.id('llmd-tpu-requirements'))
+>
+> The [TPU container](https://docs.cloud.google.com/tpu/docs/run-in-container) uses privileged mode and shares the VM's network. Run the requests below from the TPU VM.
+
+> # [Set up Furiosa device access]($block.collapsible(false).id('llmd-furiosa-requirements'))
+>
+> Use Docker Engine 25 or later. The Container Device Interface (CDI) tools require Linux kernel 6.3 or later and administrator access. Add Furiosa's package repository and install the RNGD driver first. See the [Furiosa host prerequisites](https://developer.furiosa.ai/latest/en/get_started/prerequisites.html).
+>
+> ```sh
+> sudo apt update
+> sudo apt install furiosa-cdi
+> sudo furiosa-cdi generate
+> furiosa-cdi list
+> ```
+>
+> Docker Engine 28.3.0 and later enable CDI by default. On older versions, [enable CDI in Docker](https://docs.docker.com/reference/cli/dockerd/#configure-cdi-devices). Check that `furiosa-cdi list` includes `furiosa.ai/npu=npu0`. The [Docker options reference]($link.page('llmd/reference/docker-options').ref('accelerators-and-shared-memory')) explains the container's device access and security settings.
+
+[]($section.attrs('llmd-launch'))
+
 ```=html
-<div class="llmd-launch" data-llmd-launch>
   <div id="lfm3-fp8-metal"></div>
   <div id="lfm3-fp8-cuda"></div>
   <div id="lfm3-fp8-rocm"></div>
@@ -65,20 +88,7 @@
       </div>
     </section>
 
-    <section class="llmd-launch-requirements" aria-labelledby="before-you-start">
-      <h2 id="before-you-start">Before you run</h2>
-      <p data-requirements>Use an Apple Silicon Mac with macOS Tahoe or later and Homebrew. On M1 and M2, use LLMD 20261112.0 or later.</p>
-      <p data-tpu-requirements hidden>The <a href="https://docs.cloud.google.com/tpu/docs/run-in-container">TPU container</a> uses privileged mode and shares the VM's network. Run the requests below from the TPU VM.</p>
-      <details data-furiosa-requirements hidden>
-        <summary>Set up Furiosa device access</summary>
-        <p>Use Docker Engine 25 or later. The Container Device Interface (CDI) tools require Linux kernel 6.3 or later and administrator access. Add Furiosa's package repository and install the RNGD driver first. See the <a href="https://developer.furiosa.ai/latest/en/get_started/prerequisites.html">Furiosa host prerequisites</a>.</p>
-        <pre><code class="sh">sudo apt update
-sudo apt install furiosa-cdi
-sudo furiosa-cdi generate
-furiosa-cdi list</code></pre>
-        <p>Docker Engine 28.3.0 and later enable CDI by default. On older versions, <a href="https://docs.docker.com/reference/cli/dockerd/#configure-cdi-devices">enable CDI in Docker</a>. Check that <code>furiosa-cdi list</code> includes <code>furiosa.ai/npu=npu0</code>. The <a href="../../reference/docker-options/#accelerators-and-shared-memory">Docker options reference</a> explains the container's device access and security settings.</p>
-      </details>
-    </section>
+
 
     <section aria-labelledby="install-llmd">
       <h2 id="install-llmd" data-setup-title>Install LLMD</h2>
@@ -99,8 +109,8 @@ furiosa-cdi list</code></pre>
       </div>
     </section>
 
-    <section aria-labelledby="choose-drafter" data-launch-control data-pagefind-ignore hidden>
-      <h2 id="choose-drafter">Choose a drafter <span class="llmd-launch-optional">(optional)</span></h2>
+    <section class="llmd-launch-option" aria-labelledby="choose-drafter" data-drafter-control data-launch-control data-pagefind-ignore hidden>
+      <label class="llmd-launch-box-label" id="choose-drafter" for="llmd-launch-drafter">Drafter <span class="llmd-launch-optional">(optional)</span></label>
       <div class="llmd-launch-field">
         <select id="llmd-launch-drafter" name="drafter" aria-labelledby="choose-drafter" aria-describedby="llmd-drafter-hint">
           <option value="">No drafter</option>
@@ -109,11 +119,11 @@ furiosa-cdi list</code></pre>
       <p class="llmd-launch-error" data-link-error role="status" hidden>This link specifies a drafter or launch setting that is unavailable. Check your platform, model, and drafter selections.</p>
     </section>
 
-    <section aria-labelledby="loading-methods" data-launch-control data-pagefind-ignore hidden>
-      <h2 id="loading-methods">Choose a weight source</h2>
+    <section class="llmd-launch-option" aria-labelledby="loading-methods" data-launch-control data-pagefind-ignore hidden>
+      <label class="llmd-launch-box-label" id="loading-methods" for="llmd-launch-source">Weight loading</label>
       <div class="llmd-launch-field">
         <select id="llmd-launch-source" name="source" aria-describedby="llmd-launch-source-hint">
-          <option value="hub">Load at launch</option>
+          <option value="hub">Stream at launch</option>
           <option value="download">Download first</option>
           <option value="local">Already downloaded</option>
         </select>
@@ -239,5 +249,4 @@ furiosa-cdi list</code></pre>
       </div>
     </section>
   </form>
-</div>
 ```

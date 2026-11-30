@@ -1074,7 +1074,6 @@ html:has(.client-example-controls:not([hidden])) { scrollbar-gutter: stable; }
 .prose pre code .token:is(.function, .builtin, .class-name, .property, .key, .attr-name, .variable) { color: var(--code-name); }
 .prose pre code .token:is(.comment, .shebang) { color: var(--code-comment); }
 .prose .bazel-platform-shell .token.zml-command { color: var(--code-keyword); }
-.prose:has(> .llmd-first-run-pair) { container: llmd-first-run / inline-size; }
 .llmd-first-run-prerequisites {
   padding: 0.65rem 0.8rem;
   border-inline-start: 2px solid var(--accent);
@@ -1083,19 +1082,6 @@ html:has(.client-example-controls:not([hidden])) { scrollbar-gutter: stable; }
 }
 .prose .llmd-first-run-prerequisites p { margin: 0; }
 .prose .llmd-first-run-prerequisites p + p { margin-block-start: 0.2rem; color: var(--muted); }
-.llmd-first-run-pair {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 0.8rem 1rem;
-}
-.llmd-first-run-pair > section { min-inline-size: 0; }
-.prose .llmd-first-run-pair h3 { margin-block: 0 0.35rem; }
-.prose .llmd-first-run-pair :is(.code-block, p) { margin-block: 0.45rem; }
-.prose .llmd-first-run-pair pre { padding: 0.7rem 0.75rem; }
-@container llmd-first-run (width >= 40rem) {
-  .llmd-first-run-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 .llmd-launch {
   --llmd-launch-invalid: #ae193f;
   margin-block: 1.5rem;
@@ -1114,7 +1100,7 @@ html:has(.client-example-controls:not([hidden])) { scrollbar-gutter: stable; }
   gap: 0.6rem;
   min-inline-size: 0;
 }
-.prose .llmd-launch h2 { margin: 0; }
+.prose .llmd-launch :is(h2, h3) { margin: 0; }
 .llmd-launch-optional { color: var(--muted); font-size: 0.85rem; font-weight: 400; }
 .llmd-launch-field, .model-catalog-field {
   display: grid;
@@ -1160,6 +1146,29 @@ html:has(.client-example-controls:not([hidden])) { scrollbar-gutter: stable; }
 .command-tabs .llmd-launch-field-hint { flex-basis: 100%; }
 .llmd-launch-field-error { color: var(--llmd-launch-invalid); }
 .llmd-launch-field-error:empty { position: absolute; }
+.llmd-launch-requirements {
+  min-inline-size: 0;
+  padding: 0.65rem 0.8rem;
+  border-inline-start: 2px solid var(--accent);
+  border-radius: 0.35rem;
+  background: var(--selection);
+}
+.llmd-launch-requirements > p:first-child { margin-block-end: 0.35rem; }
+.llmd-launch-box-label { font-weight: 650; }
+.llmd-launch { container: llmd-launch / inline-size; }
+@container llmd-launch (min-width: 34rem) {
+  .llmd-launch form > .llmd-launch-option {
+    grid-template-columns: 8rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    row-gap: 0.35rem;
+  }
+  .llmd-launch-option > .llmd-launch-box-label {
+    align-self: start;
+    padding-block-start: 0.4rem;
+  }
+  .llmd-launch-option > .llmd-launch-field { grid-column: 2; }
+  .llmd-launch-option > :is(.llmd-launch-hint, .llmd-launch-error) { grid-column: 2; }
+}
 .llmd-launch-requirements summary { color: var(--accent); cursor: pointer; font-weight: 650; }
 .prose .llmd-launch-requirements p { margin: 0; }
 .prose .llmd-launch-requirements details p { margin-block: 0.55rem; }
@@ -1702,3 +1711,8 @@ fieldset.batch-controls { border: 0; margin: 1rem 0; padding: 0; }
 .batch-parallel input:checked::after { transform: translateX(0.8rem); background: var(--surface); }
 .batch-parallel input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .batch-parallel input, .batch-parallel input::after { transition: none; } }
+
+/* Keep platform-specific prerequisites hidden before the launch script loads. */
+.prose > .llmd-launch-requirements :is(#llmd-tpu-requirements, #llmd-furiosa-requirements),
+.llmd-launch:not([data-backend="tpu"]) #llmd-tpu-requirements,
+.llmd-launch:not([data-backend="furiosa"]) #llmd-furiosa-requirements { display: none; }

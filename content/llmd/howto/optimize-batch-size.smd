@@ -35,8 +35,8 @@ In particular the cache overlap across different queries is not taken into accou
   <p data-error role="alert" hidden></p>
   <div data-results aria-live="polite">
     <div class="batch-metrics">
-      <div><strong data-tokens></strong><span>cached tokens / server</span></div>
-      <div><strong data-capacity></strong><span>simultaneous requests / server</span></div>
+      <div><strong data-tokens></strong><span>cached tokens</span></div>
+      <div><strong data-capacity></strong><span>simultaneous requests</span></div>
       <div><strong data-cache-gb></strong><span>GB cache / device</span></div>
     </div>
     <p class="batch-caption" data-fit></p>
