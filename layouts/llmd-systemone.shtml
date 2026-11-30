@@ -1,0 +1,52 @@
+<extend template="content.shtml">
+<head id="site-head">
+</head>
+<div id="document-overview">
+</div>
+<div id="document-body">
+  <div class="prose" data-pagefind-body>
+    <ctx :html="$page.contentSection('introduction')"></ctx>
+    <fieldset class="decision-response">
+      <legend>Select an underlined field in the JSON to inspect it.</legend>
+      <div class="decision-response-layout">
+        <div class="command-shell">
+          <span class="command-language icon-code">JSON · Decision response</span>
+                      <pre><code data-copy-label="Copy Decision response">{
+  <span class="token property">"answers"</span>: {
+    <span class="token property">"animal"</span>: {
+      <label class="decision-key"><input type="radio" name="decision-field" value="label" aria-label="label" aria-controls="decision-label-note">"label"</label>: <span class="token string">"cat"</span>,
+      <label class="decision-key"><input type="radio" name="decision-field" value="scores" aria-label="scores" aria-controls="decision-scores-note">"scores"</label>: [
+        {<span class="token property">"label"</span>: <span class="token string">"cat"</span>, <span class="token property">"token_id"</span>: <span class="token number">7</span>,
+         <span class="token property">"logprob"</span>: <span class="token number">-0.916291</span>, <span class="token property">"probability"</span>: <span class="token number">0.8</span>},
+        {<span class="token property">"label"</span>: <span class="token string">"dog"</span>, <span class="token property">"token_id"</span>: <span class="token number">9</span>,
+         <span class="token property">"logprob"</span>: <span class="token number">-2.302585</span>, <span class="token property">"probability"</span>: <span class="token number">0.2</span>}
+      ],
+      <label class="decision-key"><input type="radio" name="decision-field" value="prompt_contribution" aria-label="prompt_contribution" aria-controls="decision-contribution-note" checked>"prompt_contribution"</label>: <span class="token number">0.5</span>
+    }
+  },
+  <span class="token property">"usage"</span>: {<span class="token property">"prompt_tokens"</span>: <span class="token number">48</span>, <span class="token property">"cached_tokens"</span>: <span class="token number">0</span>}
+}
+</code></pre>
+        </div>
+        <div class="decision-annotation">
+          <div aria-live="polite" aria-atomic="true">
+            <div class="decision-field-note" id="decision-label-note" data-field="label">
+              <strong><code>label</code></strong>
+              <ctx :html="$page.contentSection('label-explanation')"></ctx>
+            </div>
+            <div class="decision-field-note" id="decision-scores-note" data-field="scores">
+              <strong><code>scores</code></strong>
+              <ctx :html="$page.contentSection('scores-explanation')"></ctx>
+            </div>
+            <div class="decision-field-note" id="decision-contribution-note" data-field="prompt_contribution">
+              <strong><code>prompt_contribution</code></strong>
+              <ctx :html="$page.contentSection('contribution-explanation')"></ctx>
+            </div>
+          </div>
+          <div class="decision-probabilities"><ctx :html="$page.contentSection('probability-comparison')"></ctx></div>
+        </div>
+      </div>
+    </fieldset>
+    <ctx :html="$page.contentSection('reference-notes')"></ctx>
+  </div>
+</div>

@@ -1,0 +1,15 @@
+<extend template="content.shtml">
+<head id="site-head">
+  <link rel="stylesheet" href="$site.asset('zml-api.css').link()">
+  <link rel="license" href="$site.asset('zml-api-license.txt').link()">
+  <script defer src="$site.asset('zml-api.js').link()"></script>
+</head>
+<div id="document-overview">
+</div>
+<div id="document-body">
+  <div class="prose" data-pagefind-body :html="$page.content()"></div>
+  <div class="zml-api prose" data-zml-api data-pagefind-ignore
+    data-wasm="$build.asset('zml-api/main.wasm').link()"
+    data-sources="$build.asset('zml-api/sources.tar').link()"
+    :html="$site.asset('zml-api.html').bytes()"></div>
+</div>

@@ -1,0 +1,86 @@
+<extend template="content.shtml">
+<head id="site-head">
+  <link rel="stylesheet" href="$site.asset('readiness-path.css').link()">
+  <script defer src="$site.asset('readiness-path.js').link()"></script>
+</head>
+<div id="document-overview">
+</div>
+<div id="document-body">
+  <div class="prose" data-pagefind-body>
+    <ctx :html="$page.contentSection('introduction')"></ctx>
+    <div class="readiness-path" data-readiness-path>
+      <div class="readiness-shortcuts"><ctx :html="$page.contentSection('readiness-shortcuts')"></ctx></div>
+      <ol class="readiness-steps" data-readiness-controls aria-label="Readiness checks" data-pagefind-ignore hidden>
+        <li><button type="button" data-readiness-step="container" aria-controls="readiness-container" aria-pressed="false"><strong>1. Container</strong><small>Startup logs</small></button></li>
+        <li><button type="button" data-readiness-step="listener" aria-controls="readiness-listener" aria-pressed="false"><strong>2. Listener</strong><small>GET /health</small></button></li>
+        <li><button type="button" data-readiness-step="model" aria-controls="readiness-model" aria-pressed="false"><strong>3. Served model</strong><small>GET /v1/models</small></button></li>
+        <li><button type="button" data-readiness-step="inference" aria-controls="readiness-inference" aria-pressed="false"><strong>4. Inference</strong><small>Short request</small></button></li>
+      </ol>
+      <section id="readiness-container" data-readiness-stage="container" aria-labelledby="readiness-container-title">
+        <div class="readiness-stage-heading">
+          <ctx :html="$page.contentSection('readiness-container-content')"></ctx>
+        </div>
+        <div class="readiness-layout">
+          <div class="readiness-choices" data-readiness-choices data-pagefind-ignore hidden></div>
+          <div class="readiness-procedures">
+            <section id="model-access-fails" data-readiness-symptom aria-labelledby="model-access-fails-title">
+              <ctx :html="$page.contentSection('model-access-fails-content')"></ctx>
+            </section>
+            <section id="device-unavailable" data-readiness-symptom aria-labelledby="device-unavailable-title">
+              <ctx :html="$page.contentSection('device-unavailable-content')"></ctx>
+            </section>
+            <section id="startup-out-of-memory" data-readiness-symptom aria-labelledby="startup-out-of-memory-title">
+              <ctx :html="$page.contentSection('startup-out-of-memory-content')"></ctx>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section id="readiness-listener" data-readiness-stage="listener" aria-labelledby="readiness-listener-title">
+        <div class="readiness-stage-heading">
+          <ctx :html="$page.contentSection('readiness-listener-content')"></ctx>
+        </div>
+        <div class="readiness-layout">
+          <div class="readiness-choices" data-readiness-choices data-pagefind-ignore hidden></div>
+          <div class="readiness-procedures">
+            <section id="connection-refused" data-readiness-symptom aria-labelledby="connection-refused-title">
+              <ctx :html="$page.contentSection('connection-refused-content')"></ctx>
+            </section>
+            <section id="port-in-use" data-readiness-symptom aria-labelledby="port-in-use-title">
+              <ctx :html="$page.contentSection('port-in-use-content')"></ctx>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section id="readiness-model" data-readiness-stage="model" aria-labelledby="readiness-model-title">
+        <div class="readiness-stage-heading">
+          <ctx :html="$page.contentSection('readiness-model-content')"></ctx>
+        </div>
+        <div class="readiness-layout">
+          <div class="readiness-choices" data-readiness-choices data-pagefind-ignore hidden></div>
+          <div class="readiness-procedures">
+            <section id="unknown-model" data-readiness-symptom aria-labelledby="unknown-model-title">
+              <ctx :html="$page.contentSection('unknown-model-content')"></ctx>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section id="readiness-inference" data-readiness-stage="inference" aria-labelledby="readiness-inference-title">
+        <div class="readiness-stage-heading">
+          <ctx :html="$page.contentSection('readiness-inference-content')"></ctx>
+        </div>
+        <div class="readiness-layout">
+          <div class="readiness-choices" data-readiness-choices data-pagefind-ignore hidden></div>
+          <div class="readiness-procedures">
+            <section id="context-length-exceeded" data-readiness-symptom aria-labelledby="context-length-exceeded-title">
+              <ctx :html="$page.contentSection('context-length-exceeded-content')"></ctx>
+            </section>
+            <section id="requests-out-of-memory" data-readiness-symptom aria-labelledby="requests-out-of-memory-title">
+              <ctx :html="$page.contentSection('requests-out-of-memory-content')"></ctx>
+            </section>
+          </div>
+        </div>
+      </section>
+    </div>
+    <ctx :html="$page.contentSection('reference-notes')"></ctx>
+  </div>
+</div>

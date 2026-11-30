@@ -1,0 +1,175 @@
+<extend template="content.shtml">
+<head id="site-head">
+  <script type="module" src="$site.asset('llmd-launch.js').link()"></script>
+</head>
+<div id="document-overview">
+</div>
+<div id="document-body">
+  <div class="prose" data-pagefind-body>
+    <ctx :html="$page.contentSection('before-you-start')"></ctx>
+    <div class="llmd-launch">
+      <div id="lfm3-fp8-metal"></div>
+      <div id="lfm3-fp8-cuda"></div>
+      <div id="lfm3-fp8-rocm"></div>
+      <div id="lfm3-bf16-metal"></div>
+      <div id="lfm3-bf16-cuda"></div>
+      <div id="lfm3-bf16-rocm"></div>
+      <div id="lfm3-oneapi"></div>
+      <div id="lfm3-tpu"></div>
+      <div id="lfm3-furiosa"></div>
+      <div id="qwen3-8-27b-fp8-metal"></div>
+      <div id="qwen3-8-27b-cuda"></div>
+      <div id="qwen3-8-27b-rocm"></div>
+      <div id="qwen3-8-27b-cuda-dspine"></div>
+      <div id="qwen3-8-27b-rocm-dspine"></div>
+      <div id="qwen3-8-27b-oneapi"></div>
+      <div id="qwen3-8-27b-tpu"></div>
+      <div id="qwen3-8-27b-nvfp4-metal"></div>
+      <div id="qwen3-8-flash-next-cuda"></div>
+      <div id="qwen3-8-flash-next-rocm"></div>
+      <div id="deepseek-v4-1-flash-cuda"></div>
+      <div id="deepseek-v4-1-flash-rocm"></div>
+      <div id="mistral-large-4-cuda"></div>
+      <div id="gemma-4-31b-it-cuda"></div>
+      <a id="llmd-benchmark" data-moved-topic data-pagefind-ignore href="../../howto/monitoring-and-troubleshooting/#scrape-service-metrics">Scrape service metrics</a>
+      <a id="gated-checkpoints" data-moved-topic data-pagefind-ignore href="../../reference/environment-variables/#gated-model-access">Gated model access</a>
+      <a id="cloud-checkpoints" data-moved-topic data-pagefind-ignore href="../../howto/model-storage/#cloud">S3 and Google Cloud Storage</a>
+      <a id="troubleshooting" data-moved-topic data-pagefind-ignore href="../../howto/monitoring-and-troubleshooting/#diagnose-common-failures">Troubleshoot startup</a>
+      <noscript :html="$page.contentSection('no-script')"></noscript>
+      <form id="llmd-launch-form" aria-label="LLMD quickstart">
+        <section aria-labelledby="choose-platform" data-launch-control data-pagefind-ignore hidden>
+          <ctx :html="$page.contentSection('platform-heading')"></ctx>
+          <div class="llmd-launch-field">
+            <select id="llmd-launch-backend" name="backend" aria-labelledby="choose-platform">
+              <option value="metal">Metal · Apple Silicon</option>
+              <option value="cuda">CUDA · NVIDIA GPU</option>
+              <option value="rocm">ROCm · AMD GPU</option>
+              <option value="oneapi">oneAPI · Intel GPU</option>
+              <option value="tpu">Google TPU</option>
+              <option value="furiosa">Furiosa RNGD</option>
+            </select>
+          </div>
+        </section>
+        <section aria-labelledby="choose-model" data-launch-control data-pagefind-ignore hidden>
+          <span id="llmd-launch-settings-heading"></span>
+          <ctx :html="$page.contentSection('model-heading')"></ctx>
+          <div class="llmd-launch-field llmd-launch-checkpoint">
+            <select id="llmd-launch-checkpoint" name="checkpoint" aria-labelledby="choose-model" aria-describedby="llmd-launch-checkpoint-hint">
+              <optgroup label="LFM">
+                <option selected>LiquidAI/LFM3-1.7B</option>
+              </optgroup>
+            </select>
+          </div>
+        </section>
+        <section class="llmd-launch-option" aria-labelledby="choose-drafter" data-drafter-control data-launch-control data-pagefind-ignore hidden>
+          <label class="llmd-launch-box-label" id="choose-drafter" for="llmd-launch-drafter">Drafter</label>
+          <div class="llmd-launch-field">
+            <select id="llmd-launch-drafter" name="drafter" aria-labelledby="choose-drafter" aria-describedby="llmd-drafter-hint">
+              <option value="">No drafter</option>
+            </select>
+          </div>
+          <p class="llmd-launch-error" data-link-error role="status" hidden>This link specifies a drafter or launch setting that is unavailable. Check your platform, model, and drafter selections.</p>
+        </section>
+        <section class="llmd-launch-option" aria-labelledby="loading-methods" data-launch-control data-pagefind-ignore hidden>
+          <label class="llmd-launch-box-label" id="loading-methods" for="llmd-launch-source">Weight loading</label>
+          <div class="llmd-launch-field">
+            <select id="llmd-launch-source" name="source" aria-describedby="llmd-launch-source-hint">
+              <option value="hub">Stream at launch</option>
+              <option value="download">Download first</option>
+              <option value="local">Already downloaded</option>
+            </select>
+            <span class="llmd-launch-field-hint" id="llmd-launch-source-hint" data-source-hint></span>
+          </div>
+          <div class="llmd-launch-field" data-local hidden>
+            <label for="llmd-launch-directory">Host model directory</label>
+            <textarea id="llmd-launch-directory" name="directory" rows="2" wrap="soft" spellcheck="false" autocomplete="off" aria-required="true" aria-describedby="llmd-launch-directory-hint llmd-launch-directory-error">${HOME}/models/LiquidAI/LFM3-1.7B</textarea>
+            <span class="llmd-launch-field-error" id="llmd-launch-directory-error" data-field-error="directory" aria-live="polite"></span>
+          </div>
+          <div class="llmd-launch-field" data-local-drafter hidden>
+            <label for="llmd-launch-drafter-directory">Host drafter directory</label>
+            <textarea id="llmd-launch-drafter-directory" name="drafterDirectory" rows="2" wrap="soft" spellcheck="false" autocomplete="off" aria-required="true" aria-describedby="llmd-launch-directory-hint llmd-launch-drafter-directory-error"></textarea>
+            <span class="llmd-launch-field-error" id="llmd-launch-drafter-directory-error" data-field-error="drafterDirectory" aria-live="polite"></span>
+          </div>
+          <div class="llmd-launch-hint" :html="$page.contentSection('weight-access')"></div>
+        </section>
+        <section aria-labelledby="download-weights-heading" data-toc-parent="loading-methods" data-download-weights data-pagefind-ignore hidden>
+          <ctx :html="$page.contentSection('download-heading')"></ctx>
+          <div class="llmd-launch-hint" :html="$page.contentSection('download-instructions')"></div>
+          <div class="command-shell" hidden data-command="download" data-copy-label="Copy model download command" :html="$page.contentSection('download-model-command')"></div>
+          <div class="command-shell" hidden data-command="drafter-download" data-copy-label="Copy drafter download command" :html="$page.contentSection('download-drafter-command')"></div>
+        </section>
+        <section aria-labelledby="start-the-server">
+          <span id="llmd-launch-steps"></span>
+          <span id="install-llmd"></span>
+          <ctx :html="$page.contentSection('server-heading')"></ctx>
+          <div class="llmd-launch-field" data-port data-launch-control data-pagefind-ignore hidden>
+            <label for="llmd-launch-port">Host port</label>
+            <input id="llmd-launch-port" name="port" type="text" inputmode="numeric" value="8000" aria-required="true" aria-describedby="llmd-launch-port-error">
+            <span class="llmd-launch-field-error" id="llmd-launch-port-error" data-field-error="port" aria-live="polite"></span>
+          </div>
+          <p class="llmd-launch-error" role="status" data-error data-pagefind-ignore hidden>Correct the settings above to generate the server command.</p>
+          <div class="command-shell" data-command="launch" data-copy-label="Copy LLMD install and start commands" :html="$page.contentSection('server-command')"></div>
+          <div :html="$page.contentSection('server-startup')"></div>
+          <div class="llmd-launch-hint" :html="$page.contentSection('flags-link')"></div>
+        </section>
+        <section aria-labelledby="first-request">
+          <ctx :html="$page.contentSection('request-heading')"></ctx>
+          <div class="llmd-launch-field" data-request-type data-pagefind-ignore hidden>
+            <label for="llmd-request-type">Request type</label>
+            <select id="llmd-request-type" name="request">
+              <option value="chat">Chat</option>
+              <option value="decision">Decision</option>
+            </select>
+          </div>
+          <div id="send-a-chat-request" data-chat-request>
+            <div class="llmd-launch-hint" :html="$page.contentSection('chat-instructions')"></div>
+            <div class="command-shell" data-command="chat" data-copy-label="Copy chat request command" :html="$page.contentSection('chat-command')"></div>
+          </div>
+          <div id="send-a-decision-request" data-decision-request hidden>
+            <div class="llmd-launch-hint" :html="$page.contentSection('decision-instructions')"></div>
+            <div class="command-shell" data-command="decision" data-copy-label="Copy Decision request command" :html="$page.contentSection('decision-command')"></div>
+          </div>
+          <div id="send-an-embeddings-request" data-embeddings-request hidden>
+            <div class="llmd-launch-hint" :html="$page.contentSection('embeddings-instructions')"></div>
+            <div class="command-shell" data-command="embeddings" data-copy-label="Copy embeddings request command" :html="$page.contentSection('embeddings-command')"></div>
+          </div>
+        </section>
+      </form>
+      <div :html="$page.contentSection('launch-response')"></div>
+    </div>
+  </div>
+  <table hidden data-llmd-pairings data-pagefind-ignore>
+    <tbody>
+      <ctx :loop="$site.asset('llmd-drafters.ziggy').ziggy().get('checkpoints')">
+        <tr data-checkpoint="$loop.it.get('id')" data-family="$loop.it.get('family')" data-precision="$loop.it.getOr('precision', '')">
+          <td><ul>
+              <ctx :loop="$loop.it.get('drafters')">
+                <li data-drafter="$loop.it"></li>
+              </ctx>
+            </ul></td>
+        </tr>
+      </ctx>
+    </tbody>
+  </table>
+  <div hidden data-llmd-models data-pagefind-ignore>
+    <ctx routines="$site.asset('llmd-routines.ziggy').ziggy()">
+      <ctx :loop="$ctx.routines.get('checkpoints')">
+        <ctx model="$loop.it">
+          <div data-checkpoint="$ctx.model.get('id')" data-family="$ctx.model.get('family')">
+            <ctx :if="$ctx.model.has('modes')">
+              <ctx :loop="$ctx.model.get('modes')">
+                <span data-decoding="$loop.it" data-drafter="$loop.it.eql('external').then($ctx.model.getOr('drafter', ''), '')"
+                  :text="$ctx.routines.get('modes').get($loop.it)"></span>
+              </ctx>
+            </ctx>
+            <ctx :loop="$ctx.routines.get('capabilities')">
+              <ctx :if="$ctx.model.getOr($loop.it.get('id'), false)">
+                <span data-capability="$loop.it.get('id')"></span>
+              </ctx>
+            </ctx>
+          </div>
+        </ctx>
+      </ctx>
+    </ctx>
+  </div>
+</div>

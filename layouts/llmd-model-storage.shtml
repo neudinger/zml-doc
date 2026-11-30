@@ -1,0 +1,38 @@
+<extend template="content.shtml">
+<head id="site-head">
+</head>
+<div id="document-overview">
+</div>
+<div id="document-body">
+  <div class="prose" data-pagefind-body>
+    <ctx :html="$page.contentSection('introduction')"></ctx>
+    <fieldset class="command-tabs model-walkthrough" data-toc-parent="launch-by-model-source">
+      <legend>Model source</legend>
+      <div class="model-stage">
+        <label id="model-source-local" class="command-tab" data-toc-label="Local directory"><input type="radio" name="model-source" aria-controls="model-command-local" checked><span>Local directory</span></label>
+        <div class="model-stage-panel" id="model-command-local">
+          <ctx :html="$page.contentSection('local-launch-example')"></ctx>
+        </div>
+      </div>
+      <div class="model-stage">
+        <label id="model-source-hugging-face" class="command-tab" data-toc-label="Hugging Face"><input type="radio" name="model-source" aria-controls="model-command-hugging-face"><span>Hugging Face</span></label>
+        <div class="model-stage-panel" id="model-command-hugging-face">
+          <ctx :html="$page.contentSection('hugging-face-launch-example')"></ctx>
+        </div>
+      </div>
+      <div class="model-stage">
+        <label id="model-source-s3" class="command-tab" data-toc-label="S3"><input type="radio" name="model-source" aria-controls="model-command-s3"><span>S3</span></label>
+        <div class="model-stage-panel" id="model-command-s3">
+          <ctx :html="$page.contentSection('s3-launch-example')"></ctx>
+        </div>
+      </div>
+      <div class="model-stage">
+        <label id="model-source-gcs" class="command-tab" data-toc-label="GCS"><input type="radio" name="model-source" aria-controls="model-command-gcs"><span>GCS</span></label>
+        <div class="model-stage-panel" id="model-command-gcs">
+          <ctx :html="$page.contentSection('gcs-launch-example')"></ctx>
+        </div>
+      </div>
+    </fieldset>
+    <ctx :html="$page.contentSection('reference-notes')"></ctx>
+  </div>
+</div>

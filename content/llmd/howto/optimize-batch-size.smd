@@ -2,8 +2,8 @@
 .title = "Optimize batch size",
 .description = "Estimate KV-cache token capacity and simultaneous requests for your hardware and model.",
 .date = .date("2026-11-27T00:00:00"),
-.layout = "content.shtml",
-.custom = .{ .embedded_layout = "optimize-batch-size", .doc_section = "How To" },
+.layout = "llmd-optimize-batch-size.shtml",
+.custom = .{ .doc_section = "How To" },
 ---
 []($section.id('introduction'))
 

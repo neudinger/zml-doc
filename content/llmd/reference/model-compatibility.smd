@@ -2,9 +2,8 @@
 .title = "Model compatibility",
 .description = "Find LLMD models for Chat, Decision, or Embeddings. Look up external drafters and configure a launch on your backend.",
 .date = .date("2026-11-16T00:00:00"),
-.layout = "content.shtml",
-.custom = .{ .embedded_layout = "model-compatibility",
-    .doc_section = "Reference",
+.layout = "llmd-model-compatibility.shtml",
+.custom = .{ .doc_section = "Reference",
     .outline_complete = true,
     .recipe_outline = [
         .{ .id = "choose-a-checkpoint", .label = "Model catalog", .children = [
@@ -26,7 +25,7 @@ and allow memory for both the model weights and KV cache.
 
 []($section.id('catalog-legend'))
 
-BF16, FP8, and similar labels show weight precision. **Target** = precision unspecified · **Pairing** = drafter pairing only · **—** = unlisted under these filters.
+Select a green check to view weight precision, configuration details, and source records. **—** = unlisted under these filters.
 
 []($section.id('reference-notes'))
 
@@ -44,3 +43,11 @@ BF16, FP8, and similar labels show weight precision. **Target** = precision unsp
 > | [`Qwen/Qwen3.8-Flash-Next`](https://huggingface.co/Qwen/Qwen3.8-Flash-Next) | Qwen3.8 | `BF16` · [CUDA recipe · 20261023.0](https://zml.ai/posts/llmd-20261023.0/#try-it-today) · [Configure documented preset]($link.page('llmd/tutorial/start').unsafeRef('qwen3-8-flash-next-cuda').attrs('published-recipe')) | `BF16` · [ROCm recipe · 20261023.0](https://zml.ai/posts/llmd-20261023.0/#try-it-today) · [Configure documented preset]($link.page('llmd/tutorial/start').unsafeRef('qwen3-8-flash-next-rocm').attrs('published-recipe')) | — | — | — | — |
 > | [`deepseek-ai/DeepSeek-V4.1-Flash`](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash) | DeepSeek V4.1 | `MXFP4 + FP8` · [CUDA recipe · 20260929.0](https://zml.ai/posts/llmd-20260929.0/#try-it-today) · [Configure documented preset]($link.page('llmd/tutorial/start').unsafeRef('deepseek-v4-1-flash-cuda').attrs('published-recipe')) | `MXFP4 + FP8` · [ROCm recipe · 20260929.0](https://zml.ai/posts/llmd-20260929.0/#try-it-today) · [Configure documented preset]($link.page('llmd/tutorial/start').unsafeRef('deepseek-v4-1-flash-rocm').attrs('published-recipe')) | — | — | — | — |
 > | [`mistralai/Mistral-Large-4-1T-A52B`](https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B) | Mistral Large 4 | `FP8` · [CUDA recipe · 20261029.0](https://zml.ai/posts/llmd-20261029.0/#mistral-large-4--le-chonk) · [Configure documented preset]($link.page('llmd/tutorial/start').unsafeRef('mistral-large-4-cuda').attrs('published-recipe')) | — | — | — | — | — |
+
+[]($section.id('launch-command'))
+
+[Host shell]($text.attrs('command-language','icon-code'))
+
+```sh
+
+```

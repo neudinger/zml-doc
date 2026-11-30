@@ -1,0 +1,36 @@
+<extend template="content.shtml">
+<head id="site-head">
+  <script defer src="$site.asset('llmd-cli-reference.js').link()"></script>
+</head>
+<div id="document-overview">
+</div>
+<div id="document-body">
+  <div class="prose" data-pagefind-body>
+    <ctx :html="$page.contentSection('introduction')"></ctx>
+    <div class="cli-platform-box" data-cli-options>
+      <fieldset class="cli-platform-tabs command-tabs" aria-label="Docker platforms" data-cli-option-control hidden data-pagefind-ignore>
+        <label class="command-tab"><input type="radio" name="docker-recipe-platform" value="cuda" aria-controls="docker-platform-cuda" checked><span><strong>CUDA</strong><small>NVIDIA GPU</small></span></label>
+        <label class="command-tab"><input type="radio" name="docker-recipe-platform" value="rocm" aria-controls="docker-platform-rocm"><span><strong>ROCm</strong><small>AMD GPU</small></span></label>
+        <label class="command-tab"><input type="radio" name="docker-recipe-platform" value="oneapi" aria-controls="docker-platform-oneapi"><span><strong>oneAPI</strong><small>Intel GPU</small></span></label>
+        <label class="command-tab"><input type="radio" name="docker-recipe-platform" value="tpu" aria-controls="docker-platform-tpu"><span><strong>TPU</strong><small>Google TPU</small></span></label>
+        <label class="command-tab"><input type="radio" name="docker-recipe-platform" value="furiosa" aria-controls="docker-platform-furiosa"><span><strong>Furiosa</strong><small>RNGD NPU</small></span></label>
+      </fieldset>
+      <section id="docker-platform-cuda" data-cli-option="cuda">
+        <ctx :html="$page.contentSection('docker-cuda-options')"></ctx>
+      </section>
+      <section id="docker-platform-rocm" data-cli-option="rocm">
+        <ctx :html="$page.contentSection('docker-rocm-options')"></ctx>
+      </section>
+      <section id="docker-platform-oneapi" data-cli-option="oneapi">
+        <ctx :html="$page.contentSection('docker-oneapi-options')"></ctx>
+      </section>
+      <section id="docker-platform-tpu" data-cli-option="tpu">
+        <ctx :html="$page.contentSection('docker-tpu-options')"></ctx>
+      </section>
+      <section id="docker-platform-furiosa" data-cli-option="furiosa">
+        <ctx :html="$page.contentSection('docker-furiosa-options')"></ctx>
+      </section>
+    </div>
+    <ctx :html="$page.contentSection('reference-notes')"></ctx>
+  </div>
+</div>

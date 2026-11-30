@@ -2,8 +2,8 @@
 .title = "Ask structured questions with Decision",
 .description = "Send a state and typed questions to LLMD, use conditional questions, and read scored labels.",
 .date = .date("2026-11-18T00:00:00"),
-.layout = "content.shtml",
-.custom = .{ .embedded_layout = "ask-structured-questions", .doc_section = "Tutorials" },
+.layout = "llmd-ask-structured-questions.shtml",
+.custom = .{ .doc_section = "Tutorials" },
 ---
 []($section.id('introduction'))
 

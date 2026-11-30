@@ -2,8 +2,8 @@
 .title = "Connect an application to LLMD",
 .description = "Use the OpenAI Python SDK to send a message to LLMD and read its reply.",
 .date = .date("2026-11-18T00:00:00"),
-.layout = "content.shtml",
-.custom = .{ .embedded_layout = "connect-an-application-to-llmd", .doc_section = "How To" },
+.layout = "llmd-connect-an-application-to-llmd.shtml",
+.custom = .{ .doc_section = "How To" },
 ---
 []($section.id('introduction'))
 

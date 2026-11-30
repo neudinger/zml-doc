@@ -2,8 +2,8 @@
 .title = "Monitor and troubleshoot LLMD",
 .description = "Check service readiness, scrape Prometheus metrics, and diagnose startup and request failures.",
 .date = .date("2026-11-16T00:00:00"),
-.layout = "content.shtml",
-.custom = .{ .embedded_layout = "monitoring-and-troubleshooting", .doc_section = "How To" },
+.layout = "llmd-monitoring-and-troubleshooting.shtml",
+.custom = .{ .doc_section = "How To" },
 ---
 []($section.id('introduction'))
 

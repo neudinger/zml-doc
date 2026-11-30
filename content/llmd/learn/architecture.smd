@@ -2,8 +2,8 @@
 .title = "Architecture",
 .description = "Overall LLMD architecture",
 .date = .date("2026-11-19T00:00:00"),
-.layout = "content.shtml",
-.custom = .{ .doc_section = "Learn", .architecture = true },
+.layout = "llmd-architecture.shtml",
+.custom = .{ .doc_section = "Learn", .hide_document_header = true },
 ---
 **[Component references]($text.id('detailed-atlas'))**
 

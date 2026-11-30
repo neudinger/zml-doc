@@ -1,0 +1,8 @@
+<extend template="content.shtml">
+<head id="site-head">
+</head>
+<div id="document-overview">
+</div>
+<div id="document-body">
+  <nav class="home-paths" aria-label="Product guides" :html="$page.content()"></nav>
+</div>

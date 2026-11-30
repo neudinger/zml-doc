@@ -1,3 +1,4 @@
+import { launchCommand } from "./llmd-launch-commands.js";
 import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-families.js";
 
 (() => {
@@ -15,12 +16,7 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
   const status = catalog.querySelector('[role="status"]');
   const empty = catalog.querySelector("[data-model-empty]");
   const navigator = catalog.querySelector(".model-catalog-navigator");
-  const familyButtons = navigator.querySelector(".model-catalog-family-buttons");
-  const familySelect = navigator.querySelector('select[name="family"]');
-  const modelSelect = navigator.querySelector('select[name="catalog-model"]');
   const familyResults = navigator.querySelector("#model-catalog-family");
-  const familyHeading = familyResults.querySelector("#model-catalog-family-heading");
-  const familyCount = familyResults.querySelector("[data-model-family-count]");
   const panel = catalog.querySelector(".model-catalog-recipe");
   const selectedCheckpoint = panel.querySelector("[data-model-checkpoint]");
   const selectedDetails = panel.querySelector("[data-model-details]");
@@ -31,8 +27,12 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
   const requestSelect = panel.querySelector('select[name="request"]');
   const decodingSelect = panel.querySelector('select[name="decoding"]');
   const drafterSelect = panel.querySelector('select[name="drafter"]');
-  const configureLink = panel.querySelector("[data-model-configure]");
+  const launchCode = panel.querySelector("[data-model-launch] code");
   const drafterDetails = panel.querySelector("[data-model-drafter]");
+  const detailRow = document.createElement("tr");
+  detailRow.className = "model-catalog-detail-row";
+  const detailCell = detailRow.insertCell();
+  detailCell.append(panel);
   let selected = null;
 
   const [header, ...rows] = Array.from(table.rows);
@@ -166,7 +166,7 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
       button.setAttribute("aria-label", `${name}, ${backend}, ${precision}${pairingOnly ? ", reported drafter pairing" : ""}`);
       button.setAttribute("aria-controls", panel.id);
       button.setAttribute("aria-pressed", "false");
-      button.textContent = pairingOnly ? "Pairing" : precision === "Unspecified" ? "Target" : precision;
+      button.textContent = "✓";
 
       const dash = document.createElement("span");
       dash.textContent = "—";
@@ -177,28 +177,33 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
       return { cell, recipe };
     });
     if (!families.has(familyName)) {
-      const button = document.createElement("button");
-      button.className = "model-catalog-family-button";
-      button.type = "button";
-      button.setAttribute("aria-controls", familyResults.id);
-      const caption = document.createElement("span");
-      caption.textContent = familyName;
-      const count = document.createElement("small");
-      button.append(caption, count);
-      familyButtons.append(button);
-      const family = { name: familyName, button, count, option: new Option(familyName, familyName), body: table.createTBody(), checkpoints: [] };
-      button.addEventListener("click", () => chooseFamily(family));
+      const family = { name: familyName, body: table.createTBody(), checkpoints: [] };
+      const heading = document.createElement("th");
+      heading.scope = "rowgroup";
+      heading.colSpan = columns.length + 1;
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "model-catalog-family-toggle";
+      toggle.textContent = familyName;
+      toggle.setAttribute("aria-expanded", "true");
+      family.collapsed = false;
+      toggle.addEventListener("click", () => {
+        family.collapsed = !family.collapsed;
+        toggle.setAttribute("aria-expanded", String(!family.collapsed));
+        family.body.classList.toggle("is-collapsed", family.collapsed);
+      });
+      heading.append(toggle);
+      family.body.insertRow().append(heading);
+      heading.parentElement.className = "model-catalog-family-header";
+      family.heading = heading;
       families.set(familyName, family);
     }
     const family = families.get(familyName);
     family.body.append(row);
-    family.checkpoints.push({ row, name, series, cells, option: new Option(name, name) });
+    family.checkpoints.push({ row, name, series, cells });
   }
   if (sourceBody && !sourceBody.rows.length) sourceBody.remove();
   for (const precision of precisions) precisionFilter.add(new Option(precision, precision));
-
-  let preferredFamily = families.values().next().value;
-  let activeFamily;
 
   function quantity(count, singular, plural = singular + "s") {
     return `${count} ${count === 1 ? singular : plural}`;
@@ -212,12 +217,14 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
     selected?.button.setAttribute("aria-pressed", "false");
     selected?.row.removeAttribute("data-selected-model");
     selected = recipe;
+    detailRow.remove();
     panel.hidden = !recipe;
     if (!recipe) return;
 
+    detailCell.colSpan = 1 + columns.filter(({ cell }) => !cell.hidden).length;
+    recipe.row.after(detailRow);
     recipe.button.setAttribute("aria-pressed", "true");
     recipe.row.setAttribute("data-selected-model", "");
-    modelSelect.value = recipe.name;
     selectedCheckpoint.textContent = recipe.name;
     const requestOptions = [...capabilityFilter.options].filter(option => recipe.requests.has(option.value));
     requestSelect.replaceChildren(...requestOptions.map(option => option.cloneNode(true)));
@@ -294,33 +301,16 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
     decodingSelect.parentElement.hidden = !chat || !selected.modes.length;
     drafterSelect.parentElement.hidden = !pairing;
     routineControls.hidden = requestSelect.parentElement.hidden && decodingSelect.parentElement.hidden;
-    configureLink.href = evidence.launch;
-    configureLink.setAttribute("aria-label", `Configure launch for ${selected.name} on ${selected.backend}, ${pairing?.id ?? mode?.label ?? label}`);
+    launchCode.textContent = launchCommand({
+      backend: selected.key,
+      checkpoint: selected.name,
+      drafter: chat ? pairing?.id ?? (mode?.id === "native" ? "native" : mode?.drafter) : "",
+      port: 8000,
+    });
+    launchCode.dispatchEvent(new Event("codechange", { bubbles: true }));
     const drafter = pairing?.id ?? mode?.drafter;
     drafterDetails.textContent = drafter || "";
     drafterDetails.hidden = !drafter;
-  }
-
-  function showFamily(family) {
-    activeFamily = family;
-    for (const group of families.values()) {
-      group.body.hidden = group !== family;
-      group.button.setAttribute("aria-pressed", String(group === family));
-    }
-    if (family) {
-      familySelect.value = family.name;
-      familyHeading.textContent = family.name;
-      familyCount.textContent = quantity(family.checkpointCount, "model");
-    }
-    const visibleModels = family?.checkpoints.filter(model => !model.row.hidden) ?? [];
-    modelSelect.replaceChildren(...visibleModels.map(model => model.option));
-    const matches = family?.matches ?? [];
-    selectRecipe(matches.includes(selected) ? selected : matches.find(recipe => recipe.name === selected?.name) ?? matches[0]);
-  }
-
-  function chooseFamily(family) {
-    preferredFamily = family;
-    showFamily(family);
   }
 
   function updateFilters() {
@@ -337,10 +327,12 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
     });
     matrix.toggleAttribute("data-single-backend", Boolean(backend));
     const offeredFamilies = [];
+    const visibleColumnCount = 1 + visibleColumns.filter(Boolean).length;
     let checkpointCount = 0;
     let recipeCount = 0;
 
     for (const family of families.values()) {
+      family.heading.colSpan = visibleColumnCount;
       const familyMatchesQuery = family.name.toLowerCase().includes(query);
       const matches = [];
       let visibleCheckpoints = 0;
@@ -367,18 +359,14 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
 
       family.matches = matches;
       family.checkpointCount = visibleCheckpoints;
-      family.button.hidden = !visibleCheckpoints;
+      family.body.hidden = !visibleCheckpoints;
       if (!visibleCheckpoints) continue;
 
-      family.count.textContent = String(visibleCheckpoints);
-      family.button.setAttribute("aria-label", `${family.name}, ${quantity(visibleCheckpoints, "model")}`);
-      family.option.textContent = `${family.name} (${visibleCheckpoints})`;
       offeredFamilies.push(family);
       checkpointCount += visibleCheckpoints;
       recipeCount += matches.length;
     }
 
-    familySelect.replaceChildren(...offeredFamilies.map(family => family.option));
     empty.hidden = offeredFamilies.length > 0;
     navigator.hidden = !empty.hidden;
     status.textContent = [
@@ -386,8 +374,8 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
       quantity(checkpointCount, "model"),
       quantity(recipeCount, "model/backend pair"),
     ].join(" · ");
-    showFamily(offeredFamilies.includes(preferredFamily) ? preferredFamily
-      : offeredFamilies.includes(activeFamily) ? activeFamily : offeredFamilies[0]);
+    const matches = offeredFamilies.flatMap(family => family.matches);
+    selectRecipe(matches.includes(selected) ? selected : null);
   }
 
   search.addEventListener("input", updateFilters);
@@ -396,11 +384,6 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
   decodingSelect.addEventListener("change", updateLaunch);
   drafterSelect.addEventListener("change", updateLaunch);
   requestSelect.addEventListener("change", updateLaunch);
-  familySelect.addEventListener("change", () => chooseFamily(families.get(familySelect.value)));
-  modelSelect.addEventListener("change", () => {
-    const cells = activeFamily.matches.filter(recipe => recipe.name === modelSelect.value);
-    selectRecipe(cells.find(recipe => recipe.key === selected?.key) ?? cells[0]);
-  });
   familyResults.insertBefore(matrix, familyResults.querySelector("[data-catalog-legend]"));
   matrix.classList.add("is-interactive");
   // Keep indexed fragment links pointing to the visible catalog after enhancement.

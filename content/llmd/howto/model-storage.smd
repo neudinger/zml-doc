@@ -2,8 +2,8 @@
 .title = "How to store models",
 .description = "Start LLMD using models on local or remote storage",
 .date = .date("2026-11-16T00:00:00"),
-.layout = "content.shtml",
-.custom = .{ .embedded_layout = "model-storage", .doc_section = "How To" },
+.layout = "llmd-model-storage.shtml",
+.custom = .{ .doc_section = "How To" },
 ---
 []($section.id('introduction'))
 

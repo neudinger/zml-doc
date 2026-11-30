@@ -2,7 +2,7 @@
 .title = "Environment variables",
 .description = "Configure model access, runtime diagnostics, and backend settings.",
 .date = .date("2026-11-18T00:00:00"),
-.layout = "content.shtml",
+.layout = "environment-variables.shtml",
 .custom = .{
     .related_reference = "zml/reference/hardware-compatibility",
     .related_note = "to identify the runtime and artifact before applying backend-specific settings.",

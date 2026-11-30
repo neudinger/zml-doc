@@ -2,8 +2,8 @@
 .title = "Docker options",
 .description = "Publish ports, expose accelerators, mount local weights, and manage the LLMD container.",
 .date = .date("2026-11-16T00:00:00"),
-.layout = "content.shtml",
-.custom = .{ .embedded_layout = "docker-options", .doc_section = "Reference" },
+.layout = "llmd-docker-options.shtml",
+.custom = .{ .doc_section = "Reference" },
 ---
 []($section.id('introduction'))
 

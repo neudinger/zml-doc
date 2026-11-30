@@ -4,7 +4,7 @@
 }
 .architecture-overview .document-header { margin-block-end: 1rem; }
 .architecture-overview .description { margin-block: 0.65rem 0; }
-.architecture-overview ~ .document > .prose [id^="component-"]:target {
+.document-overview:has(> .architecture-overview) ~ .document > .document-content > .prose [id^="component-"]:target {
   background: var(--selection);
   outline: 1px solid var(--accent);
   border-radius: 0.15rem;

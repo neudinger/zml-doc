@@ -1,0 +1,183 @@
+<extend template="content.shtml">
+<head id="site-head">
+  <script type="module" src="$site.asset('model-catalog.js').link()"></script>
+</head>
+<div id="document-overview">
+</div>
+<div id="document-body">
+  <div class="prose" data-pagefind-body>
+    <ctx :html="$page.contentSection('introduction')"></ctx>
+    <div data-model-catalog hidden>
+      <div class="model-catalog-toolbar" data-pagefind-ignore>
+        <label class="model-catalog-field">
+          Search models
+          <input type="search" name="checkpoint" placeholder="Model, family, or drafter" autocomplete="off">
+        </label>
+        <details class="model-catalog-filter-panel">
+          <summary>Filters<span data-model-filter-count></span></summary>
+          <div class="model-catalog-filters">
+            <label class="model-catalog-field">
+              Capability
+              <select name="capability">
+                <option value="">All capabilities</option>
+                <option value="chat">Chat</option>
+                <option value="decision">Decision</option>
+                <option value="embeddings">Embeddings</option>
+              </select>
+            </label>
+            <label class="model-catalog-field">
+              Backend
+              <select name="backend"><option value="">All backends</option></select>
+            </label>
+            <label class="model-catalog-field">
+              Precision
+              <select name="precision"><option value="">All precisions</option></select>
+            </label>
+            <label class="model-catalog-pairings"><input type="checkbox" name="pairings"> External drafters only</label>
+          </div>
+        </details>
+      </div>
+      <p class="model-catalog-status" role="status" data-pagefind-ignore></p>
+      <p data-model-empty hidden data-pagefind-ignore>No models match these filters.</p>
+      <div class="model-catalog-navigator" hidden>
+        <div id="model-catalog-family" role="region" aria-label="All models">
+          <div class="model-catalog-legend" data-catalog-legend=""><ctx :html="$page.contentSection('catalog-legend')"></ctx></div>
+          <section id="model-catalog-recipe" class="model-catalog-recipe" aria-label="Selected configuration" hidden data-pagefind-ignore>
+            <div aria-live="polite">
+              <span data-model-details></span>
+              <strong><code data-model-checkpoint></code></strong>
+            </div>
+            <div data-model-routine hidden>
+              <div class="model-catalog-configure">
+                <label class="model-catalog-field" data-model-request hidden>Request type
+                  <select name="request"></select>
+                </label>
+                <label class="model-catalog-field">Decoding mode
+                  <select name="decoding"></select>
+                </label>
+                <label class="model-catalog-field model-catalog-drafter-field" hidden>Drafter model
+                  <select name="drafter" aria-describedby="model-catalog-drafter"></select>
+                </label>
+              </div>
+              <span id="model-catalog-drafter" data-model-drafter></span>
+            </div>
+            <div class="model-catalog-evidence" aria-live="polite" aria-atomic="true">
+              <strong data-model-evidence></strong>
+              <p data-model-note></p>
+            </div>
+            <div class="model-catalog-actions">
+              <div class="model-catalog-links" data-model-links></div>
+            </div>
+            <div class="command-shell" data-model-launch data-copy-label="Copy LLMD install and start commands" :html="$page.contentSection('launch-command')"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+    <ctx :html="$page.contentSection('reference-notes')"></ctx>
+  </div>
+  <section data-llmd-pairings class="prose" data-pagefind-body aria-labelledby="external-drafters">
+    <h2 id="external-drafters">External drafters</h2>
+    <p>Each entry records a reported target and drafter pairing. A recorded run or published recipe identifies the hardware used. <a href="$site.asset('llmd-drafters.ziggy').link()">Pairing source file</a></p>
+    <table>
+      <thead><tr><th scope="col">Target model</th><th scope="col">Drafter model</th></tr></thead>
+      <tbody>
+        <ctx backends="$site.asset('llmd-routines.ziggy').ziggy().get('backends')" configure="$site.page('llmd/tutorial/start').link()"
+          :loop="$site.asset('llmd-drafters.ziggy').ziggy().get('checkpoints')">
+          <ctx model="$loop.it">
+            <tr data-checkpoint="$ctx.model.get('id')" data-family="$ctx.model.get('family')" data-precision="$ctx.model.getOr('precision', '')">
+              <th scope="row"><a href="$ctx.model.get('id').prefix('https://huggingface.co/')" data-pagefind-index-attrs="data-name"
+                  data-name="$ctx.model.get('id').basename()" :text="$ctx.model.get('id')"></a></th>
+              <td><ul>
+                  <ctx :loop="$ctx.model.get('drafters')">
+                    <li data-drafter="$loop.it"><details>
+                        <summary id="$ctx.model.get('id').prefix('pair-').suffix('--', $loop.it)"><code data-pagefind-index-attrs="data-name" data-name="$loop.it.basename()" :text="$loop.it"></code></summary>
+                        <ul data-pagefind-ignore>
+                          <ctx drafter="$loop.it">
+                            <ctx :loop="$ctx.backends">
+                              <li><a data-backend="$loop.it.get('id')"
+                                  href="$ctx.configure.suffix('?model=', $ctx.model.get('id'), '&backend=', $loop.it.get('id'), '&decoding=external&drafter=', $ctx.drafter)"
+                                  :text="$loop.it.get('name').prefix('Configure launch · ')"></a></li>
+                            </ctx>
+                          </ctx>
+                        </ul>
+                      </details></li>
+                  </ctx>
+                </ul></td>
+            </tr>
+          </ctx>
+        </ctx>
+      </tbody>
+    </table>
+  </section>
+  <section data-llmd-routine-list class="prose" data-pagefind-body aria-labelledby="routine-configurations">
+    <h2 id="routine-configurations">Routine test configurations</h2>
+    <p>The test list names a model and decoding mode. A passing result requires a run on the selected backend and LLMD build. <a href="$site.asset('llmd-routines.ziggy').link()">Routine configuration source file</a></p>
+    <table data-llmd-routines>
+      <thead><tr><th scope="col">Model</th><th scope="col">Decoding and launch</th></tr></thead>
+      <tbody>
+        <ctx routines="$site.asset('llmd-routines.ziggy').ziggy()" configure="$site.page('llmd/tutorial/start').link()">
+          <ctx :loop="$ctx.routines.get('checkpoints')">
+            <ctx model="$loop.it" :if="$loop.it.has('modes')">
+              <tr data-checkpoint="$ctx.model.get('id')" data-family="$ctx.model.get('family')" data-precision="$ctx.model.getOr('precision', '')">
+                <th scope="row"><a href="$ctx.model.get('id').prefix('https://huggingface.co/')"
+                    data-pagefind-index-attrs="data-name" data-name="$ctx.model.get('id').basename()" :text="$ctx.model.get('id')"></a></th>
+                <td>
+                  <p :if="$ctx.model.has('drafter')">External drafter <code data-pagefind-index-attrs="data-name"
+                      data-name="$ctx.model.get('drafter').basename()" :text="$ctx.model.get('drafter')"></code></p>
+                  <ctx :loop="$ctx.model.get('modes')">
+                    <ctx mode="$loop.it" drafter="$loop.it.eql('external').then($ctx.model.getOr('drafter', ''), '')">
+                      <details data-decoding="$ctx.mode" data-drafter="$ctx.drafter">
+                        <summary id="$ctx.model.get('id').prefix('routine-').suffix('--', $ctx.mode)" :text="$ctx.routines.get('modes').get($ctx.mode)"></summary>
+                        <ul data-pagefind-ignore>
+                          <ctx :loop="$ctx.routines.get('backends')">
+                            <li><a data-backend="$loop.it.get('id')"
+                                href="$ctx.configure.suffix('?model=', $ctx.model.get('id'), '&backend=', $loop.it.get('id'), '&decoding=', $ctx.mode)"
+                                :text="$loop.it.get('name')"></a></li>
+                          </ctx>
+                        </ul>
+                      </details>
+                    </ctx>
+                  </ctx>
+                </td>
+              </tr>
+            </ctx>
+          </ctx>
+        </ctx>
+      </tbody>
+    </table>
+  </section>
+  <ctx inventory="$site.asset('llmd-routines.ziggy').ziggy()" configure="$site.page('llmd/tutorial/start').link()">
+    <ctx :loop="$ctx.inventory.get('capabilities')">
+      <ctx capability="$loop.it">
+        <section data-llmd-capability-list data-request="$ctx.capability.get('id')" class="prose" data-pagefind-body aria-labelledby="$ctx.capability.get('anchor')">
+          <h2 id="$ctx.capability.get('anchor')" :text="$ctx.capability.get('heading')"></h2>
+          <p :text="$ctx.capability.get('description')"></p>
+          <p><a href="$site.asset('llmd-routines.ziggy').link()">Capability source file</a> · <a href="$site.page($ctx.capability.get('id').eql('decision').then('llmd/tutorial/ask-structured-questions', 'llmd/tutorial/compare-texts-with-embeddings')).link()" :text="$ctx.capability.get('id').eql('decision').then('Decision tutorial', 'Text similarity tutorial')"></a></p>
+          <table>
+            <thead><tr><th scope="col">Model</th><th scope="col">Configure launch</th></tr></thead>
+            <tbody>
+              <ctx :loop="$ctx.inventory.get('checkpoints')">
+                <ctx model="$loop.it" :if="$loop.it.getOr($ctx.capability.get('id'), false)">
+                  <tr data-checkpoint="$ctx.model.get('id')" data-family="$ctx.model.get('family')" data-precision="$ctx.model.getOr('precision', '')">
+                    <th scope="row"><a href="$ctx.model.get('id').prefix('https://huggingface.co/')"
+                        data-pagefind-index-attrs="data-name" data-name="$ctx.model.get('id').basename()" :text="$ctx.model.get('id')"></a></th>
+                    <td><details>
+                        <summary id="$ctx.model.get('id').prefix('request-').suffix('--', $ctx.capability.get('id'))" :text="$ctx.capability.get('label')"></summary>
+                        <ul data-pagefind-ignore>
+                          <ctx :loop="$ctx.inventory.get('backends')">
+                            <li><a data-backend="$loop.it.get('id')"
+                                href="$ctx.configure.suffix('?model=', $ctx.model.get('id'), '&backend=', $loop.it.get('id'), '&decoding=standard&request=', $ctx.capability.get('id'))"
+                                :text="$loop.it.get('name')"></a></li>
+                          </ctx>
+                        </ul>
+                      </details></td>
+                  </tr>
+                </ctx>
+              </ctx>
+            </tbody>
+          </table>
+        </section>
+      </ctx>
+    </ctx>
+  </ctx>
+</div>

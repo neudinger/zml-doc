@@ -2,16 +2,14 @@
 .title = "Any model, any hardware",
 .description = "Detailed instructions for LLMD installation and launch for all supported model and hardware.",
 .date = .date("2026-11-25T00:00:00"),
-.layout = "content.shtml",
+.layout = "llmd-start.shtml",
 .custom = .{
     .doc_section = "Tutorials",
     .outline_complete = true,
-    .launch_tutorial = true,
     .recipe_outline = [
         .{ .id = "choose-platform", .label = "Choose your platform" },
-        .{ .id = "install-llmd", .label = "Install LLMD" },
         .{ .id = "choose-model", .label = "Choose a model" },
-        .{ .id = "start-the-server", .label = "Start LLMD" },
+        .{ .id = "start-the-server", .label = "Install and start LLMD" },
         .{ .id = "first-request", .label = "Send a request" },
     ],
 },
@@ -49,18 +47,6 @@ This quickstart shows the Apple Silicon example. Enable JavaScript to choose oth
 
 # [Choose your platform]($heading.id('choose-platform'))
 
-[]($section.id('setup-heading'))
-
-# [Install LLMD]($heading.id('install-llmd'))
-
-[]($section.id('setup-command'))
-
-[Host shell]($text.attrs('command-language','icon-code'))
-
-```sh
-brew install zml/zml/llmd
-```
-
 []($section.id('model-heading'))
 
 # [Choose a model]($heading.id('choose-model'))
@@ -96,13 +82,14 @@ Run these commands on the LLMD host with [uv]($link.url('https://docs.astral.sh/
 
 []($section.id('server-heading'))
 
-# [Start LLMD]($heading.id('start-the-server'))
+# [Install and start LLMD]($heading.id('start-the-server'))
 
 []($section.id('server-command'))
 
 [Host shell]($text.attrs('command-language','icon-code'))
 
 ```sh
+brew install zml/zml/llmd
 llmd --listen=127.0.0.1:8000 \
   --model=hf://LiquidAI/LFM3-1.7B
 ```

@@ -1,6 +1,6 @@
 ---
 .date = .date("2026-11-18T00:00:00"),
-.layout = "content.shtml",
+.layout = "environment-variables.shtml",
 .custom = .{
     .reference_source = "zml/reference/environment-variables",
     .related_reference = "",
