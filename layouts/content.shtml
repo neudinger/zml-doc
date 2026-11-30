@@ -25,7 +25,7 @@
         <link rel="stylesheet" href="$site.asset('contraction-explorer.css').link()">
         <script defer src="$site.asset('contraction-explorer.js').link()"></script>
       </ctx>
-      <ctx :if="$ctx.html.contains('data-readiness-path')">
+      <ctx :if="$ctx.html.contains('data-readiness-path').or($ctx.article.custom.getOr('embedded_layout', '').eql('monitoring-and-troubleshooting'))">
         <link rel="stylesheet" href="$site.asset('readiness-path.css').link()">
         <script defer src="$site.asset('readiness-path.js').link()"></script>
       </ctx>
@@ -36,16 +36,16 @@
         <script defer data-manual src="$site.asset('prism/prism.min.js').link()"></script>
         <script defer src="$site.asset('code-highlight.js').link()"></script>
       </ctx>
-      <ctx :if="$ctx.html.contains('data-batch-simulator')">
+      <ctx :if="$ctx.html.contains('data-batch-simulator').or($ctx.article.custom.getOr('embedded_layout', '').eql('optimize-batch-size'))">
         <script type="module" src="$site.asset('batch-size-simulator.js').link()"></script>
       </ctx>
-      <ctx :if="$ctx.html.contains('data-cli-options')">
+      <ctx :if="$ctx.html.contains('data-cli-options').or($ctx.article.custom.getOr('embedded_layout', '').eql('docker-options'))">
         <script defer src="$site.asset('llmd-cli-reference.js').link()"></script>
       </ctx>
       <ctx :if="$ctx.html.contains('llmd-launch')">
         <script type="module" src="$site.asset('llmd-launch.js').link()"></script>
       </ctx>
-      <ctx :if="$ctx.html.contains('data-model-catalog')">
+      <ctx :if="$ctx.html.contains('data-model-catalog').or($ctx.article.custom.getOr('embedded_layout', '').eql('model-compatibility'))">
         <script type="module" src="$site.asset('model-catalog.js').link()"></script>
       </ctx>
       <ctx :if="$ctx.environment">
@@ -216,7 +216,7 @@
         </ctx>
         <ctx related_reference="$page.custom.getOr('related_reference', $ctx.article.custom.getOr('related_reference', ''))">
           <ctx :if="$ctx.article.custom.has('environment_groups').not()">
-            <ctx :if="$ctx.article.custom.has('launch_tutorial').not()">
+            <ctx :if="$ctx.article.custom.has('launch_tutorial').not().and($ctx.article.custom.has('embedded_layout').not())">
               <div class="prose" data-pagefind-body :html="$ctx.article.content()"></div>
             </ctx>
             <ctx :if="$ctx.article.custom.has('launch_tutorial')">
@@ -371,6 +371,390 @@
                    :html="$site.asset('zml-api.html').bytes()"></div>
             </ctx>
           </ctx>
+            <!-- Widget controls live here; named SuperMD sections supply static content. -->
+            <ctx :if="$ctx.article.custom.getOr('embedded_layout', '').eql('ask-structured-questions')">
+              <div class="prose" data-pagefind-body>
+                <ctx :html="$ctx.article.contentSection('introduction')"></ctx>
+                <div class="decision-example" data-toc-parent="send-a-decision-request">
+                  <section class="decision-map" aria-labelledby="follow-the-decision">
+                    <ctx :html="$ctx.article.contentSection('decision-heading')"></ctx>
+                    <fieldset class="command-tabs">
+                      <legend>Simulated animal answer</legend>
+                      <label class="command-tab"><input type="radio" name="decision-animal" value="cat" checked><span>Cat</span></label>
+                      <label class="command-tab"><input type="radio" name="decision-animal" value="dog"><span>Dog</span></label>
+                    </fieldset>
+                    <div class="decision-node"><strong><code>animal</code></strong><span>Which animal is it?</span></div>
+                    <div class="decision-gate"><code>ask_if</code></div>
+                    <div class="decision-branches">
+                      <div class="decision-branch" data-animal="cat">
+                        <strong>Cat</strong>
+                        <div class="decision-node"><strong><code>cute</code></strong><span>Ask “Is it cute?”</span></div>
+                      </div>
+                      <div class="decision-branch" data-animal="dog">
+                        <strong>Dog</strong>
+                        <div class="decision-node"><strong><code>cute</code></strong><span>Skip this question</span></div>
+                      </div>
+                    </div>
+                    <div class="decision-node decision-rating"><strong><code>rating</code></strong><span>Eligible on both paths</span></div>
+                    <p class="decision-context" role="status" aria-atomic="true"><code>depends_on</code> ·
+                      <span data-context="cat">With cat, <code>rating</code> receives the <code>cute</code> label when available.</span>
+                      <span data-context="dog">With dog, <code>cute</code> is skipped. <code>rating</code> can still run without its label.</span>
+                    </p>
+                  </section>
+                  <div class="command-shell" id="decision-request" data-toc-label="Copyable request">
+
+                    <ctx :html="$ctx.article.contentSection('decision-request-command')"></ctx>
+                  </div>
+                </div>
+                <ctx :html="$ctx.article.contentSection('reference-notes')"></ctx>
+              </div>
+            </ctx>
+            <ctx :if="$ctx.article.custom.getOr('embedded_layout', '').eql('model-storage')">
+              <div class="prose" data-pagefind-body>
+                <ctx :html="$ctx.article.contentSection('introduction')"></ctx>
+                <fieldset class="command-tabs model-walkthrough" data-toc-parent="launch-by-model-source">
+                  <legend>Model source</legend>
+                  <div class="model-stage">
+                    <label id="model-source-local" class="command-tab" data-toc-label="Local directory"><input type="radio" name="model-source" aria-controls="model-command-local" checked><span>Local directory</span></label>
+                    <div class="model-stage-panel" id="model-command-local">
+                      <ctx :html="$ctx.article.contentSection('local-launch-example')"></ctx>
+
+                    </div>
+                  </div>
+                  <div class="model-stage">
+                    <label id="model-source-hugging-face" class="command-tab" data-toc-label="Hugging Face"><input type="radio" name="model-source" aria-controls="model-command-hugging-face"><span>Hugging Face</span></label>
+                    <div class="model-stage-panel" id="model-command-hugging-face">
+                      <ctx :html="$ctx.article.contentSection('hugging-face-launch-example')"></ctx>
+
+                    </div>
+                  </div>
+                  <div class="model-stage">
+                    <label id="model-source-s3" class="command-tab" data-toc-label="S3"><input type="radio" name="model-source" aria-controls="model-command-s3"><span>S3</span></label>
+                    <div class="model-stage-panel" id="model-command-s3">
+                      <ctx :html="$ctx.article.contentSection('s3-launch-example')"></ctx>
+
+                    </div>
+                  </div>
+                  <div class="model-stage">
+                    <label id="model-source-gcs" class="command-tab" data-toc-label="GCS"><input type="radio" name="model-source" aria-controls="model-command-gcs"><span>GCS</span></label>
+                    <div class="model-stage-panel" id="model-command-gcs">
+                      <ctx :html="$ctx.article.contentSection('gcs-launch-example')"></ctx>
+
+                    </div>
+                  </div>
+                </fieldset>
+                <ctx :html="$ctx.article.contentSection('reference-notes')"></ctx>
+              </div>
+            </ctx>
+            <ctx :if="$ctx.article.custom.getOr('embedded_layout', '').eql('connect-an-application-to-llmd')">
+              <div class="prose" data-pagefind-body>
+                <ctx :html="$ctx.article.contentSection('introduction')"></ctx>
+                <ctx :html="$ctx.article.contentSection('client-basic')"></ctx>
+                <div class="client-example-controls" role="group" aria-label="Application examples" data-pagefind-ignore hidden></div>
+                <ctx :html="$ctx.article.contentSection('client-branch-1')"></ctx>
+              <ctx :html="$ctx.article.contentSection('client-branch-2')"></ctx>
+              </div>
+            </ctx>
+            <ctx :if="$ctx.article.custom.getOr('embedded_layout', '').eql('monitoring-and-troubleshooting')">
+              <div class="prose" data-pagefind-body>
+                <ctx :html="$ctx.article.contentSection('introduction')"></ctx>
+                <div class="readiness-path" data-readiness-path>
+                  <div class="readiness-shortcuts"><ctx :html="$ctx.article.contentSection('readiness-shortcuts')"></ctx></div>
+                  <ol class="readiness-steps" data-readiness-controls aria-label="Readiness checks" data-pagefind-ignore hidden>
+                    <li><button type="button" data-readiness-step="container" aria-controls="readiness-container" aria-pressed="false"><strong>1. Container</strong><small>Startup logs</small></button></li>
+                    <li><button type="button" data-readiness-step="listener" aria-controls="readiness-listener" aria-pressed="false"><strong>2. Listener</strong><small>GET /health</small></button></li>
+                    <li><button type="button" data-readiness-step="model" aria-controls="readiness-model" aria-pressed="false"><strong>3. Served model</strong><small>GET /v1/models</small></button></li>
+                    <li><button type="button" data-readiness-step="inference" aria-controls="readiness-inference" aria-pressed="false"><strong>4. Inference</strong><small>Short request</small></button></li>
+                  </ol>
+
+                  <section id="readiness-container" data-readiness-stage="container" aria-labelledby="readiness-container-title">
+                    <div class="readiness-stage-heading">
+                      <ctx :html="$ctx.article.contentSection('readiness-container-content')"></ctx>
+
+                    </div>
+                    <div class="readiness-layout">
+                      <div class="readiness-choices" data-readiness-choices data-pagefind-ignore hidden></div>
+                      <div class="readiness-procedures">
+                        <section id="model-access-fails" data-readiness-symptom aria-labelledby="model-access-fails-title">
+                          <ctx :html="$ctx.article.contentSection('model-access-fails-content')"></ctx>
+
+                        </section>
+                        <section id="device-unavailable" data-readiness-symptom aria-labelledby="device-unavailable-title">
+                          <ctx :html="$ctx.article.contentSection('device-unavailable-content')"></ctx>
+
+                        </section>
+                        <section id="startup-out-of-memory" data-readiness-symptom aria-labelledby="startup-out-of-memory-title">
+                          <ctx :html="$ctx.article.contentSection('startup-out-of-memory-content')"></ctx>
+
+                        </section>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section id="readiness-listener" data-readiness-stage="listener" aria-labelledby="readiness-listener-title">
+                    <div class="readiness-stage-heading">
+                      <ctx :html="$ctx.article.contentSection('readiness-listener-content')"></ctx>
+
+                    </div>
+                    <div class="readiness-layout">
+                      <div class="readiness-choices" data-readiness-choices data-pagefind-ignore hidden></div>
+                      <div class="readiness-procedures">
+                        <section id="connection-refused" data-readiness-symptom aria-labelledby="connection-refused-title">
+                          <ctx :html="$ctx.article.contentSection('connection-refused-content')"></ctx>
+
+                        </section>
+                        <section id="port-in-use" data-readiness-symptom aria-labelledby="port-in-use-title">
+                          <ctx :html="$ctx.article.contentSection('port-in-use-content')"></ctx>
+
+                        </section>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section id="readiness-model" data-readiness-stage="model" aria-labelledby="readiness-model-title">
+                    <div class="readiness-stage-heading">
+                      <ctx :html="$ctx.article.contentSection('readiness-model-content')"></ctx>
+
+                    </div>
+                    <div class="readiness-layout">
+                      <div class="readiness-choices" data-readiness-choices data-pagefind-ignore hidden></div>
+                      <div class="readiness-procedures">
+                        <section id="unknown-model" data-readiness-symptom aria-labelledby="unknown-model-title">
+                          <ctx :html="$ctx.article.contentSection('unknown-model-content')"></ctx>
+
+                        </section>
+                      </div>
+                    </div>
+                  </section>
+
+                  <section id="readiness-inference" data-readiness-stage="inference" aria-labelledby="readiness-inference-title">
+                    <div class="readiness-stage-heading">
+                      <ctx :html="$ctx.article.contentSection('readiness-inference-content')"></ctx>
+
+                    </div>
+                    <div class="readiness-layout">
+                      <div class="readiness-choices" data-readiness-choices data-pagefind-ignore hidden></div>
+                      <div class="readiness-procedures">
+                        <section id="context-length-exceeded" data-readiness-symptom aria-labelledby="context-length-exceeded-title">
+                          <ctx :html="$ctx.article.contentSection('context-length-exceeded-content')"></ctx>
+
+                        </section>
+                        <section id="requests-out-of-memory" data-readiness-symptom aria-labelledby="requests-out-of-memory-title">
+                          <ctx :html="$ctx.article.contentSection('requests-out-of-memory-content')"></ctx>
+
+                        </section>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+                <ctx :html="$ctx.article.contentSection('reference-notes')"></ctx>
+              </div>
+            </ctx>
+            <ctx :if="$ctx.article.custom.getOr('embedded_layout', '').eql('optimize-batch-size')">
+              <div class="prose" data-pagefind-body>
+                <ctx :html="$ctx.article.contentSection('introduction')"></ctx>
+                <div class="batch-simulator" data-batch-simulator hidden>
+                  <div class="batch-controls">
+                    <label>Hardware<select name="hardware"><option value="192">AMD MI300X - 192 GB</option><option value="288">NVIDIA GB300 - 288 GB</option><option value="32">NVIDIA RTX 5090 - 32 GB</option><option value="custom">Custom hardware</option></select></label>
+                <div data-custom-hardware hidden>    <label>Memory / device (GB)<input name="memory" type="number" value="192" min="1" max="100000" step="any" required></label>
+                </div>
+                    <label>Devices<input name="devices" type="number" value="1" min="1" max="1024" step="1" required></label>
+                    <label>Model<select name="model"><option value="llama">Llama 3.1-8B</option><option value="qwen">Qwen3.8-27B</option><option value="deepseek">DeepSeek-V4.1-Flash</option><option value="custom">Custom model</option></select></label>
+                    <label>Estimated tokens / request<select name="context" aria-describedby="batch-request-basis"><option value="4096">4k</option><option value="16384">16k</option><option value="65536">64k</option><option value="262144">256k</option></select></label>
+                  </div>
+                  <dl class="batch-model" data-model-summary><div><dt>Model size</dt><dd data-model-weights></dd></div><div><dt>KV / token</dt><dd data-model-kv></dd></div><div><dt>State / request / device</dt><dd data-model-state></dd></div><div><dt>Cache layout</dt><dd><span data-model-layout></span><label class="batch-parallel" data-data-parallel-control hidden><input name="data-parallel" type="checkbox" role="switch"><span>Data-parallel</span></label></dd></div></dl>
+                  <fieldset class="batch-controls" data-custom-model hidden><legend>Custom model</legend>
+                    <label>Model size (GB)<input name="weights" type="number" value="16.060522496" min="0.001" max="100000" step="any" required></label>
+                    <label>KV / token (bytes)<input name="kv" type="number" value="131072" min="1" max="100000000" step="any" required></label>
+                    <label>State / request / device (MB)<input name="state" type="number" value="0" min="0" max="100000" step="any" required></label>
+                    <label>Cache layout<select name="layout"><option value="sharded">Sharded</option><option value="replicated">Replicated</option></select></label>
+                  </fieldset>
+                  <details class="batch-settings"><summary>Serving settings</summary><div class="batch-controls">
+                    <label>GPU memory fraction<input name="gpu" type="number" value="0.9" min="0.01" max="1" step="0.01" required></label>
+                    <label>Cache memory fraction<input name="cache" type="number" value="0.95" min="0.01" max="1" step="0.01" required></label>
+                  </div></details>
+                  <p data-error role="alert" hidden></p>
+                  <div data-results aria-live="polite">
+                    <div class="batch-metrics">
+                      <div><strong data-tokens></strong><span>cached tokens</span></div>
+                      <div><strong data-capacity></strong><span>simultaneous requests</span></div>
+                      <div><strong data-cache-gb></strong><span>GB cache / device</span></div>
+                    </div>
+                    <p class="batch-caption" data-fit></p>
+                    <div class="command-shell" data-command hidden>
+                      <span class="command-language">LLMD overrides</span>
+                      <pre><code class="sh" data-flags data-copy-label="Copy LLMD flags"></code></pre>
+                    </div>
+                  </div>
+                  <details class="batch-settings" data-model-details><summary>Selected model details</summary><p data-model-note></p><p class="batch-sources" data-model-sources></p></details>
+                </div>
+                <noscript>Enable JavaScript to use the batch planner.</noscript>
+              </div>
+            </ctx>
+            <ctx :if="$ctx.article.custom.getOr('embedded_layout', '').eql('model-compatibility')">
+              <div class="prose" data-pagefind-body>
+                <ctx :html="$ctx.article.contentSection('introduction')"></ctx>
+                <div data-model-catalog hidden>
+                  <div class="model-catalog-toolbar" data-pagefind-ignore>
+                    <label class="model-catalog-field">
+                      Search models
+                      <input type="search" name="checkpoint" placeholder="Model, family, or drafter" autocomplete="off">
+                    </label>
+                    <details class="model-catalog-filter-panel">
+                      <summary>Filters<span data-model-filter-count></span></summary>
+                      <div class="model-catalog-filters">
+                        <label class="model-catalog-field">
+                          Capability
+                          <select name="capability">
+                            <option value="">All capabilities</option>
+                            <option value="chat">Chat</option>
+                            <option value="decision">Decision</option>
+                            <option value="embeddings">Embeddings</option>
+                          </select>
+                        </label>
+                        <label class="model-catalog-field">
+                          Backend
+                          <select name="backend"><option value="">All backends</option></select>
+                        </label>
+                        <label class="model-catalog-field">
+                          Precision
+                          <select name="precision"><option value="">All precisions</option></select>
+                        </label>
+                        <label class="model-catalog-pairings"><input type="checkbox" name="pairings"> External drafters only</label>
+                      </div>
+                    </details>
+                  </div>
+                  <p class="model-catalog-status" role="status" data-pagefind-ignore></p>
+                  <p data-model-empty hidden data-pagefind-ignore>No models match these filters.</p>
+                  <div class="model-catalog-navigator" hidden>
+                    <div class="model-catalog-family-buttons" role="group" aria-labelledby="model-catalog-family-label" data-pagefind-ignore>
+                      <span id="model-catalog-family-label">Model family</span>
+                    </div>
+                    <label class="model-catalog-field model-catalog-family-select" data-pagefind-ignore>
+                      Model family
+                      <select name="family" aria-controls="model-catalog-family"></select>
+                    </label>
+                    <div id="model-catalog-family" role="region" aria-labelledby="model-catalog-family-heading">
+                      <div class="model-catalog-family-title" data-pagefind-ignore>
+                        <h3 id="model-catalog-family-heading"></h3>
+                        <span data-model-family-count></span>
+                      </div>
+                      <label class="model-catalog-field model-catalog-model-select" data-pagefind-ignore>
+                        Model
+                        <select name="catalog-model" aria-controls="model-catalog-recipe"></select>
+                      </label>
+                      <div class="model-catalog-legend" data-catalog-legend=""><ctx :html="$ctx.article.contentSection('catalog-legend')"></ctx></div>
+                      <section id="model-catalog-recipe" class="model-catalog-recipe" aria-label="Selected configuration" hidden data-pagefind-ignore>
+                        <div aria-live="polite">
+                          <span data-model-details></span>
+                          <strong><code data-model-checkpoint></code></strong>
+                        </div>
+                        <div data-model-routine hidden>
+                          <div class="model-catalog-configure">
+                            <label class="model-catalog-field" data-model-request hidden>Request type
+                              <select name="request"></select>
+                            </label>
+                            <label class="model-catalog-field">Decoding mode
+                              <select name="decoding"></select>
+                            </label>
+                            <label class="model-catalog-field model-catalog-drafter-field" hidden>Drafter model
+                              <select name="drafter" aria-describedby="model-catalog-drafter"></select>
+                            </label>
+                          </div>
+                          <span id="model-catalog-drafter" data-model-drafter></span>
+                        </div>
+                        <div class="model-catalog-evidence" aria-live="polite" aria-atomic="true">
+                          <strong data-model-evidence></strong>
+                          <p data-model-note></p>
+                        </div>
+                        <div class="model-catalog-actions">
+                          <div class="model-catalog-links" data-model-links></div>
+                          <a data-model-configure>Configure launch</a>
+                        </div>
+                      </section>
+                    </div>
+                  </div>
+                </div>
+                <ctx :html="$ctx.article.contentSection('reference-notes')"></ctx>
+              </div>
+            </ctx>
+            <ctx :if="$ctx.article.custom.getOr('embedded_layout', '').eql('docker-options')">
+              <div class="prose" data-pagefind-body>
+                <ctx :html="$ctx.article.contentSection('introduction')"></ctx>
+                <div class="cli-platform-box" data-cli-options>
+                  <fieldset class="cli-platform-tabs command-tabs" aria-label="Docker platforms" data-cli-option-control hidden data-pagefind-ignore>
+                    <label class="command-tab"><input type="radio" name="docker-recipe-platform" value="cuda" aria-controls="docker-platform-cuda" checked><span><strong>CUDA</strong><small>NVIDIA GPU</small></span></label>
+                    <label class="command-tab"><input type="radio" name="docker-recipe-platform" value="rocm" aria-controls="docker-platform-rocm"><span><strong>ROCm</strong><small>AMD GPU</small></span></label>
+                    <label class="command-tab"><input type="radio" name="docker-recipe-platform" value="oneapi" aria-controls="docker-platform-oneapi"><span><strong>oneAPI</strong><small>Intel GPU</small></span></label>
+                    <label class="command-tab"><input type="radio" name="docker-recipe-platform" value="tpu" aria-controls="docker-platform-tpu"><span><strong>TPU</strong><small>Google TPU</small></span></label>
+                    <label class="command-tab"><input type="radio" name="docker-recipe-platform" value="furiosa" aria-controls="docker-platform-furiosa"><span><strong>Furiosa</strong><small>RNGD NPU</small></span></label>
+                  </fieldset>
+                  <section id="docker-platform-cuda" data-cli-option="cuda">
+                    <ctx :html="$ctx.article.contentSection('docker-cuda-options')"></ctx>
+                  </section>
+                  <section id="docker-platform-rocm" data-cli-option="rocm">
+                    <ctx :html="$ctx.article.contentSection('docker-rocm-options')"></ctx>
+                  </section>
+                  <section id="docker-platform-oneapi" data-cli-option="oneapi">
+                    <ctx :html="$ctx.article.contentSection('docker-oneapi-options')"></ctx>
+                  </section>
+                  <section id="docker-platform-tpu" data-cli-option="tpu">
+                    <ctx :html="$ctx.article.contentSection('docker-tpu-options')"></ctx>
+                  </section>
+                  <section id="docker-platform-furiosa" data-cli-option="furiosa">
+                    <ctx :html="$ctx.article.contentSection('docker-furiosa-options')"></ctx>
+                  </section>
+                </div>
+                <ctx :html="$ctx.article.contentSection('reference-notes')"></ctx>
+              </div>
+            </ctx>
+            <ctx :if="$ctx.article.custom.getOr('embedded_layout', '').eql('systemone')">
+              <div class="prose" data-pagefind-body>
+                <ctx :html="$ctx.article.contentSection('introduction')"></ctx>
+                <fieldset class="decision-response">
+                  <legend>Select an underlined field in the JSON to inspect it.</legend>
+                  <div class="decision-response-layout">
+                    <div class="command-shell">
+                      <span class="command-language icon-code">JSON · Decision response</span>
+                      <pre><code data-copy-label="Copy Decision response">{
+  <span class="token property">"answers"</span>: {
+    <span class="token property">"animal"</span>: {
+      <label class="decision-key"><input type="radio" name="decision-field" value="label" aria-label="label" aria-controls="decision-label-note">"label"</label>: <span class="token string">"cat"</span>,
+      <label class="decision-key"><input type="radio" name="decision-field" value="scores" aria-label="scores" aria-controls="decision-scores-note">"scores"</label>: [
+        {<span class="token property">"label"</span>: <span class="token string">"cat"</span>, <span class="token property">"token_id"</span>: <span class="token number">7</span>,
+         <span class="token property">"logprob"</span>: <span class="token number">-0.916291</span>, <span class="token property">"probability"</span>: <span class="token number">0.8</span>},
+        {<span class="token property">"label"</span>: <span class="token string">"dog"</span>, <span class="token property">"token_id"</span>: <span class="token number">9</span>,
+         <span class="token property">"logprob"</span>: <span class="token number">-2.302585</span>, <span class="token property">"probability"</span>: <span class="token number">0.2</span>}
+      ],
+      <label class="decision-key"><input type="radio" name="decision-field" value="prompt_contribution" aria-label="prompt_contribution" aria-controls="decision-contribution-note" checked>"prompt_contribution"</label>: <span class="token number">0.5</span>
+    }
+  },
+  <span class="token property">"usage"</span>: {<span class="token property">"prompt_tokens"</span>: <span class="token number">48</span>, <span class="token property">"cached_tokens"</span>: <span class="token number">0</span>}
+}
+</code></pre>
+                    </div>
+                    <div class="decision-annotation">
+                      <div aria-live="polite" aria-atomic="true">
+                        <div class="decision-field-note" id="decision-label-note" data-field="label">
+                          <strong><code>label</code></strong>
+                          <ctx :html="$ctx.article.contentSection('label-explanation')"></ctx>
+                        </div>
+                        <div class="decision-field-note" id="decision-scores-note" data-field="scores">
+                          <strong><code>scores</code></strong>
+                          <ctx :html="$ctx.article.contentSection('scores-explanation')"></ctx>
+                        </div>
+                        <div class="decision-field-note" id="decision-contribution-note" data-field="prompt_contribution">
+                          <strong><code>prompt_contribution</code></strong>
+                          <ctx :html="$ctx.article.contentSection('contribution-explanation')"></ctx>
+                        </div>
+                      </div>
+                      <div class="decision-probabilities"><ctx :html="$ctx.article.contentSection('probability-comparison')"></ctx></div>
+                    </div>
+                  </div>
+                </fieldset>
+                <ctx :html="$ctx.article.contentSection('reference-notes')"></ctx>
+              </div>
+            </ctx>
           <ctx :if="$ctx.article.content().contains('llmd-launch')">
             <table hidden data-llmd-pairings data-pagefind-ignore>
               <tbody>

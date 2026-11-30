@@ -3,173 +3,191 @@
 .description = "Check service readiness, scrape Prometheus metrics, and diagnose startup and request failures.",
 .date = .date("2026-11-16T00:00:00"),
 .layout = "content.shtml",
-.custom = .{ .doc_section = "How To" },
+.custom = .{ .embedded_layout = "monitoring-and-troubleshooting", .doc_section = "How To" },
 ---
+[]($section.id('introduction'))
+
 # [Diagnose common failures]($heading.id('diagnose-common-failures'))
 
 Follow the checks in order until you find the first failure. Use the host and
 port from your launch command. The examples use `127.0.0.1:8000` and, for Docker,
 the container name `llmd` from [Deploy LLMD](/llmd/howto/deploy-llmd/).
 
-```=html
-<div class="readiness-path" data-readiness-path>
-  <p class="readiness-shortcuts">
-    <a href="#unknown-model">Unknown model</a>
-    <a href="#metrics-dictionary">Metrics dictionary</a>
-  </p>
-  <ol class="readiness-steps" data-readiness-controls aria-label="Readiness checks" data-pagefind-ignore hidden>
-    <li><button type="button" data-readiness-step="container" aria-controls="readiness-container" aria-pressed="false"><strong>1. Container</strong><small>Startup logs</small></button></li>
-    <li><button type="button" data-readiness-step="listener" aria-controls="readiness-listener" aria-pressed="false"><strong>2. Listener</strong><small>GET /health</small></button></li>
-    <li><button type="button" data-readiness-step="model" aria-controls="readiness-model" aria-pressed="false"><strong>3. Served model</strong><small>GET /v1/models</small></button></li>
-    <li><button type="button" data-readiness-step="inference" aria-controls="readiness-inference" aria-pressed="false"><strong>4. Inference</strong><small>Short request</small></button></li>
-  </ol>
+[]($section.id('readiness-shortcuts'))
 
-  <section id="readiness-container" data-readiness-stage="container" aria-labelledby="readiness-container-title">
-    <div class="readiness-stage-heading">
-      <h3 id="readiness-container-title">Container</h3>
-      <p>LLMD stays running and can access its model files and accelerator. For a native launch, check the LLMD process and its terminal output.</p>
-    </div>
-    <div class="readiness-layout">
-      <div class="readiness-choices" data-readiness-choices data-pagefind-ignore hidden></div>
-      <div class="readiness-procedures">
-        <section id="model-access-fails" data-readiness-symptom aria-labelledby="model-access-fails-title">
-          <h4 id="model-access-fails-title">Model access fails</h4>
-          <dl class="readiness-checks">
-            <dt>First check</dt>
-            <dd>Read the model-loading error in the <a href="#check-startup-and-readiness">startup logs</a>. Check the URI, revision, and credentials, or check the local files and mount.</dd>
-            <dt>Expected result</dt>
-            <dd>LLMD can read all files for the selected model revision.</dd>
-            <dt>Recovery</dt>
-            <dd>Confirm <a href="../../reference/environment-variables/#gated-model-access">gated model access</a> and pass the token, or correct the <a href="../../howto/model-storage/#local">local model directory</a> and bind mount.</dd>
-          </dl>
-        </section>
-        <section id="device-unavailable" data-readiness-symptom aria-labelledby="device-unavailable-title">
-          <h4 id="device-unavailable-title">Device unavailable</h4>
-          <dl class="readiness-checks">
-            <dt>First check</dt>
-            <dd>Check <a href="#inspect-accelerator-usage">device visibility on the host</a>. With CUDA in Docker, run the <a href="https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/sample-workload.html">NVIDIA Container Toolkit sample workload</a> to check container access.</dd>
-            <dt>Expected result</dt>
-            <dd>The selected accelerator is visible on the host and accessible to the LLMD runtime.</dd>
-            <dt>Recovery</dt>
-            <dd>Verify the host driver, image backend, and Docker device options against <a href="../../reference/hardware-compatibility/">Hardware compatibility</a>.</dd>
-          </dl>
-        </section>
-        <section id="startup-out-of-memory" data-readiness-symptom aria-labelledby="startup-out-of-memory-title">
-          <h4 id="startup-out-of-memory-title">Out of memory during startup</h4>
-          <dl class="readiness-checks">
-            <dt>First check</dt>
-            <dd>Compare the weights at the selected precision with available device memory. In Docker, also check the container exit state.
-              <pre><code class="sh" data-copy-label="Copy Docker OOM check">docker inspect --format '{{.State.OOMKilled}}' llmd</code></pre>
-            </dd>
-            <dt>Expected result</dt>
-            <dd>The weights fit in device memory. If <code>OOMKilled</code> is <code>true</code>, Docker recorded a container memory kill.</dd>
-            <dt>Recovery</dt>
-            <dd>Use a smaller compatible model if device memory is insufficient. For a container memory kill, check the container’s memory limit and available host memory.</dd>
-          </dl>
-        </section>
-      </div>
-    </div>
-  </section>
+[Unknown model]($link.unsafeRef('unknown-model')) [Metrics dictionary]($link.ref('metrics-dictionary'))
 
-  <section id="readiness-listener" data-readiness-stage="listener" aria-labelledby="readiness-listener-title">
-    <div class="readiness-stage-heading">
-      <h3 id="readiness-listener-title">Listener</h3>
-      <p><code>GET /health</code> returns <code>OK</code> on the host and port your client uses.</p>
-    </div>
-    <div class="readiness-layout">
-      <div class="readiness-choices" data-readiness-choices data-pagefind-ignore hidden></div>
-      <div class="readiness-procedures">
-        <section id="connection-refused" data-readiness-symptom aria-labelledby="connection-refused-title">
-          <h4 id="connection-refused-title">Connection refused or health check times out</h4>
-          <dl class="readiness-checks">
-            <dt>First check</dt>
-            <dd><pre><code class="sh" data-copy-label="Copy health check">curl --max-time 5 -fsS http://127.0.0.1:8000/health</code></pre></dd>
-            <dt>Expected result</dt>
-            <dd>The HTTP handler returns <code>OK</code>.</dd>
-            <dt>Recovery</dt>
-            <dd>Let model loading and compilation finish. For Docker, confirm the published host port with <code>docker port llmd 8000/tcp</code> if the container listens on port 8000. If startup failed, resolve the first error in the <a href="#check-startup-and-readiness">startup logs</a>.</dd>
-          </dl>
-        </section>
-        <section id="port-in-use" data-readiness-symptom aria-labelledby="port-in-use-title">
-          <h4 id="port-in-use-title">Port already in use</h4>
-          <dl class="readiness-checks">
-            <dt>First check</dt>
-            <dd>Read the bind error from LLMD or Docker to identify the address and port already in use.</dd>
-            <dt>Expected result</dt>
-            <dd>The selected host port is free and the health request succeeds after startup.</dd>
-            <dt>Recovery</dt>
-            <dd>Choose a free <strong>Host port</strong> under <strong>Launch options</strong> in <a href="../../tutorial/start/">Any model, any platform</a>. Use it for the model check and API requests.</dd>
-          </dl>
-        </section>
-      </div>
-    </div>
-  </section>
+[]($section.id('readiness-container-content'))
 
-  <section id="readiness-model" data-readiness-stage="model" aria-labelledby="readiness-model-title">
-    <div class="readiness-stage-heading">
-      <h3 id="readiness-model-title">Served model</h3>
-      <p><code>GET /v1/models</code> lists the model ID your client should send.</p>
-    </div>
-    <div class="readiness-layout">
-      <div class="readiness-choices" data-readiness-choices data-pagefind-ignore hidden></div>
-      <div class="readiness-procedures">
-        <section id="unknown-model" data-readiness-symptom aria-labelledby="unknown-model-title">
-          <h4 id="unknown-model-title">Request names an unknown model</h4>
-          <dl class="readiness-checks">
-            <dt>First check</dt>
-            <dd>Query the same server and port your client used.
-              <pre><code class="sh" data-copy-label="Copy GET /v1/models">curl --max-time 5 -fsS http://127.0.0.1:8000/v1/models</code></pre>
-            </dd>
-            <dt>Expected result</dt>
-            <dd><code>data[0].id</code> contains the served model ID. For the deployment example, it is <code>lfm3</code>.
-              <span class="command-language">JSON · Example response</span>
-              <pre><code class="json" data-copy-label="Copy example models response">{ "data": [{ "id": "lfm3" }] }</code></pre>
-            </dd>
-            <dt>Recovery</dt>
-            <dd>Use that value verbatim as the <code>model</code> field in your request, for example <code>"model": "lfm3"</code>. The <a href="../../reference/v1/endpoints/#read-the-model-id">API endpoints reference</a> explains how <code>--model-name</code> sets the served ID.</dd>
-          </dl>
-        </section>
-      </div>
-    </div>
-  </section>
+## [Container]($heading.id('readiness-container-title'))
 
-  <section id="readiness-inference" data-readiness-stage="inference" aria-labelledby="readiness-inference-title">
-    <div class="readiness-stage-heading">
-      <h3 id="readiness-inference-title">Inference</h3>
-      <p>A short request supported by the loaded model returns a valid result before you route traffic to the instance.</p>
-    </div>
-    <div class="readiness-layout">
-      <div class="readiness-choices" data-readiness-choices data-pagefind-ignore hidden></div>
-      <div class="readiness-procedures">
-        <section id="context-length-exceeded" data-readiness-symptom aria-labelledby="context-length-exceeded-title">
-          <h4 id="context-length-exceeded-title">400 with <code>context_length_exceeded</code></h4>
-          <dl class="readiness-checks">
-            <dt>First check</dt>
-            <dd>Compare the tokenized conversation, including the chat template, with the configured context length.</dd>
-            <dt>Expected result</dt>
-            <dd>The complete prompt is shorter than the context limit.</dd>
-            <dt>Recovery</dt>
-            <dd>Shorten the conversation and retry the request. See <a href="../../reference/v1/chat/completions/#errors">Chat completion errors</a>.</dd>
-          </dl>
-        </section>
-        <section id="requests-out-of-memory" data-readiness-symptom aria-labelledby="requests-out-of-memory-title">
-          <h4 id="requests-out-of-memory-title">Requests exhaust memory after startup</h4>
-          <dl class="readiness-checks">
-            <dt>First check</dt>
-            <dd>Watch <code>requests_rejected_oom</code> alongside request sizes and device usage while replaying the workload.
-              <pre><code class="sh" data-copy-label="Copy metrics check">curl --max-time 5 -fsS http://127.0.0.1:8000/metrics</code></pre>
-            </dd>
-            <dt>Expected result</dt>
-            <dd>The rejection counter stays flat while those requests run.</dd>
-            <dt>Recovery</dt>
-            <dd>Reduce concurrency or context length and retest the same workload. See <a href="../optimize-batch-size/">Optimize batch size</a>.</dd>
-          </dl>
-        </section>
-      </div>
-    </div>
-  </section>
-</div>
+LLMD stays running and can access its model files and accelerator. For a native launch, check the LLMD process and its terminal output.
+
+[]($section.id('model-access-fails-content').attrs('readiness-checks'))
+
+### [Model access fails]($heading.id('model-access-fails-title'))
+
+**First check**
+
+Read the model-loading error in the [startup logs]($link.ref('check-startup-and-readiness')). Check the URI, revision, and credentials, or check the local files and mount.
+
+**Expected result**
+
+LLMD can read all files for the selected model revision.
+
+**Recovery**
+
+Confirm [gated model access]($link.page('llmd/reference/environment-variables').unsafeRef('gated-model-access')) and pass the token, or correct the [local model directory]($link.page('llmd/howto/model-storage').ref('local')) and bind mount.
+
+[]($section.id('device-unavailable-content').attrs('readiness-checks'))
+
+### [Device unavailable]($heading.id('device-unavailable-title'))
+
+**First check**
+
+Check [device visibility on the host]($link.ref('inspect-accelerator-usage')). With CUDA in Docker, run the [NVIDIA Container Toolkit sample workload](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/sample-workload.html) to check container access.
+
+**Expected result**
+
+The selected accelerator is visible on the host and accessible to the LLMD runtime.
+
+**Recovery**
+
+Verify the host driver, image backend, and Docker device options against [Hardware compatibility]($link.page('llmd/reference/hardware-compatibility')).
+
+[]($section.id('startup-out-of-memory-content').attrs('readiness-checks'))
+
+### [Out of memory during startup]($heading.id('startup-out-of-memory-title'))
+
+**First check**
+
+Compare the weights at the selected precision with available device memory. In Docker, also check the container exit state.
+
+```sh
+docker inspect --format '{{.State.OOMKilled}}' llmd
 ```
+
+**Expected result**
+
+The weights fit in device memory. If `OOMKilled` is `true`, Docker recorded a container memory kill.
+
+**Recovery**
+
+Use a smaller compatible model if device memory is insufficient. For a container memory kill, check the container’s memory limit and available host memory.
+
+[]($section.id('readiness-listener-content'))
+
+## [Listener]($heading.id('readiness-listener-title'))
+
+`GET /health` returns `OK` on the host and port your client uses.
+
+[]($section.id('connection-refused-content').attrs('readiness-checks'))
+
+### [Connection refused or health check times out]($heading.id('connection-refused-title'))
+
+**First check**
+
+```sh
+curl --max-time 5 -fsS http://127.0.0.1:8000/health
+```
+
+**Expected result**
+
+The HTTP handler returns `OK`.
+
+**Recovery**
+
+Let model loading and compilation finish. For Docker, confirm the published host port with `docker port llmd 8000/tcp` if the container listens on port 8000. If startup failed, resolve the first error in the [startup logs]($link.ref('check-startup-and-readiness')).
+
+[]($section.id('port-in-use-content').attrs('readiness-checks'))
+
+### [Port already in use]($heading.id('port-in-use-title'))
+
+**First check**
+
+Read the bind error from LLMD or Docker to identify the address and port already in use.
+
+**Expected result**
+
+The selected host port is free and the health request succeeds after startup.
+
+**Recovery**
+
+Choose a free **Host port** under **Launch options** in [Any model, any platform]($link.page('llmd/tutorial/start')). Use it for the model check and API requests.
+
+[]($section.id('readiness-model-content'))
+
+## [Served model]($heading.id('readiness-model-title'))
+
+`GET /v1/models` lists the model ID your client should send.
+
+[]($section.id('unknown-model-content').attrs('readiness-checks'))
+
+### [Request names an unknown model]($heading.id('unknown-model-title'))
+
+**First check**
+
+Query the same server and port your client used.
+
+```sh
+curl --max-time 5 -fsS http://127.0.0.1:8000/v1/models
+```
+
+**Expected result**
+
+`data[0].id` contains the served model ID. For the deployment example, it is `lfm3`. JSON · Example response
+
+```json
+{ "data": [{ "id": "lfm3" }] }
+```
+
+**Recovery**
+
+Use that value verbatim as the `model` field in your request, for example `"model": "lfm3"`. The [API endpoints reference]($link.page('llmd/reference/v1/endpoints').ref('read-the-model-id')) explains how `--model-name` sets the served ID.
+
+[]($section.id('readiness-inference-content'))
+
+## [Inference]($heading.id('readiness-inference-title'))
+
+A short request supported by the loaded model returns a valid result before you route traffic to the instance.
+
+[]($section.id('context-length-exceeded-content').attrs('readiness-checks'))
+
+### [400 with `context_length_exceeded`]($heading.id('context-length-exceeded-title'))
+
+**First check**
+
+Compare the tokenized conversation, including the chat template, with the configured context length.
+
+**Expected result**
+
+The complete prompt is shorter than the context limit.
+
+**Recovery**
+
+Shorten the conversation and retry the request. See [Chat completion errors]($link.page('llmd/reference/v1/chat/completions').ref('errors')).
+
+[]($section.id('requests-out-of-memory-content').attrs('readiness-checks'))
+
+### [Requests exhaust memory after startup]($heading.id('requests-out-of-memory-title'))
+
+**First check**
+
+Watch `requests_rejected_oom` alongside request sizes and device usage while replaying the workload.
+
+```sh
+curl --max-time 5 -fsS http://127.0.0.1:8000/metrics
+```
+
+**Expected result**
+
+The rejection counter stays flat while those requests run.
+
+**Recovery**
+
+Reduce concurrency or context length and retest the same workload. See [Optimize batch size]($link.page('llmd/howto/optimize-batch-size')).
+
+[]($section.id('reference-notes'))
 
 # [Check startup and readiness]($heading.id('check-startup-and-readiness'))
 

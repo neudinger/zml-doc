@@ -3,56 +3,61 @@
 .description = "Start LLMD using models on local or remote storage",
 .date = .date("2026-11-16T00:00:00"),
 .layout = "content.shtml",
-.custom = .{ .doc_section = "How To" },
+.custom = .{ .embedded_layout = "model-storage", .doc_section = "How To" },
 ---
+[]($section.id('introduction'))
 
 # [Launch by model source]($heading.id('launch-by-model-source'))
 
-```=html
-<fieldset class="command-tabs model-walkthrough" data-toc-parent="launch-by-model-source">
-  <legend>Model source</legend>
-  <div class="model-stage">
-    <label id="model-source-local" class="command-tab" data-toc-label="Local directory"><input type="radio" name="model-source" aria-controls="model-command-local" checked><span>Local directory</span></label>
-    <div class="model-stage-panel" id="model-command-local">
-      <pre><code class="sh" data-copy-label="Copy local launch command">llmd --model="${HOME}/models/Qwen/Qwen3-4B" \
+[]($section.id('local-launch-example'))
+
+[local launch command](<$text.attrs('command-language','icon-code').title('Copy local launch command')>)
+
+```sh
+llmd --model="${HOME}/models/Qwen/Qwen3-4B" \
   --model-name=qwen3-4b \
   --listen=127.0.0.1:8000
-</code></pre>
-      <p>Point LLMD to a directory with the <a href="#local">configuration, tokenizer and weights</a>.</p>
-    </div>
-  </div>
-  <div class="model-stage">
-    <label id="model-source-hugging-face" class="command-tab" data-toc-label="Hugging Face"><input type="radio" name="model-source" aria-controls="model-command-hugging-face"><span>Hugging Face</span></label>
-    <div class="model-stage-panel" id="model-command-hugging-face">
-      <pre><code class="sh" data-copy-label="Copy Hugging Face launch command">llmd --model=hf://Qwen/Qwen3-4B \
-  --model-name=qwen3-4b \
-  --listen=127.0.0.1:8000
-</code></pre>
-      <p>Append <code>@revision</code> to pin a revision. Set <code>HF_TOKEN</code> for gated access.</p>
-    </div>
-  </div>
-  <div class="model-stage">
-    <label id="model-source-s3" class="command-tab" data-toc-label="S3"><input type="radio" name="model-source" aria-controls="model-command-s3"><span>S3</span></label>
-    <div class="model-stage-panel" id="model-command-s3">
-      <pre><code class="sh" data-copy-label="Copy S3 launch command">llmd --model=s3://my-bucket/llm/Qwen3-4B \
-  --model-name=qwen3-4b \
-  --listen=127.0.0.1:8000
-</code></pre>
-      <p>Replace the bucket and prefix. For private storage, configure <a href="#cloud">AWS credentials</a>.</p>
-    </div>
-  </div>
-  <div class="model-stage">
-    <label id="model-source-gcs" class="command-tab" data-toc-label="GCS"><input type="radio" name="model-source" aria-controls="model-command-gcs"><span>GCS</span></label>
-    <div class="model-stage-panel" id="model-command-gcs">
-      <pre><code class="sh" data-copy-label="Copy GCS launch command">llmd --model=gs://my-bucket/llm/Qwen3-4B \
-  --model-name=qwen3-4b \
-  --listen=127.0.0.1:8000
-</code></pre>
-      <p>Replace the bucket and prefix. For private storage, configure <a href="#cloud">Google Cloud credentials</a>.</p>
-    </div>
-  </div>
-</fieldset>
 ```
+
+Point LLMD to a directory with the [configuration, tokenizer and weights]($link.ref('local')).
+
+[]($section.id('hugging-face-launch-example'))
+
+[Hugging Face launch command](<$text.attrs('command-language','icon-code').title('Copy Hugging Face launch command')>)
+
+```sh
+llmd --model=hf://Qwen/Qwen3-4B \
+  --model-name=qwen3-4b \
+  --listen=127.0.0.1:8000
+```
+
+Append `@revision` to pin a revision. Set `HF_TOKEN` for gated access.
+
+[]($section.id('s3-launch-example'))
+
+[S3 launch command](<$text.attrs('command-language','icon-code').title('Copy S3 launch command')>)
+
+```sh
+llmd --model=s3://my-bucket/llm/Qwen3-4B \
+  --model-name=qwen3-4b \
+  --listen=127.0.0.1:8000
+```
+
+Replace the bucket and prefix. For private storage, configure [AWS credentials]($link.ref('cloud')).
+
+[]($section.id('gcs-launch-example'))
+
+[GCS launch command](<$text.attrs('command-language','icon-code').title('Copy GCS launch command')>)
+
+```sh
+llmd --model=gs://my-bucket/llm/Qwen3-4B \
+  --model-name=qwen3-4b \
+  --listen=127.0.0.1:8000
+```
+
+Replace the bucket and prefix. For private storage, configure [Google Cloud credentials]($link.ref('cloud')).
+
+[]($section.id('reference-notes'))
 
 # [Model storage prerequisites]($heading.id('model-storage-prerequisites'))
 

@@ -1604,3 +1604,19 @@ fieldset.batch-controls { border: 0; margin: 1rem 0; padding: 0; }
 .prose > .llmd-launch-requirements :is(#llmd-tpu-requirements, #llmd-furiosa-requirements),
 .llmd-launch:not([data-backend="tpu"]) #llmd-tpu-requirements,
 .llmd-launch:not([data-backend="furiosa"]) #llmd-furiosa-requirements { display: none; }
+
+.decision-probabilities p:has(> strong:only-child) { margin: 0.85rem 0 0.15rem; }
+.decision-probabilities p:nth-child(even) { margin: 0 0 0.7rem; color: var(--muted); }
+.decision-probabilities p:nth-child(even)::before {
+  content: "";
+  display: block;
+  block-size: 0.45rem;
+  margin-block-end: 0.25rem;
+  border-radius: 0.2rem;
+  background: linear-gradient(to right, var(--accent) 0 var(--cat), var(--code-string) var(--cat) var(--offered), var(--border) var(--offered) 100%);
+}
+.decision-probabilities p:nth-child(2) { --cat: 40%; --offered: 50%; }
+.decision-probabilities p:nth-child(4) { --cat: 80%; --offered: 100%; }
+
+.cli-platform-box .docker-platform-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.65rem; }
+.prose .cli-platform-box .docker-platform-heading p { margin: 0; }

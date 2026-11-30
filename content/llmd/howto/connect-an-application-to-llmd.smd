@@ -3,9 +3,11 @@
 .description = "Use the OpenAI Python SDK to send a message to LLMD and read its reply.",
 .date = .date("2026-11-18T00:00:00"),
 .layout = "content.shtml",
-.custom = .{ .doc_section = "How To" },
+.custom = .{ .embedded_layout = "connect-an-application-to-llmd", .doc_section = "How To" },
 ---
-[]($section.attrs('client-basic'))
+[]($section.id('introduction'))
+
+[]($section.id('client-basic').attrs('client-basic'))
 
 Start a chat model with the [LLMD quickstart](/llmd/). Install the SDK in your Python environment with `python3 -m pip install openai`.
 
@@ -66,11 +68,7 @@ The SDK reads the [served model ID](/llmd/reference/v1/endpoints/#read-the-model
 > > {"choices": [{"message": {"role": "assistant", "content": "Hello!"}}]}
 > > ```
 
-```=html
-<div class="client-example-controls" role="group" aria-label="Application examples" data-pagefind-ignore hidden></div>
-```
-
-[]($section.attrs('client-branch'))
+[]($section.id('client-branch-1').attrs('client-branch'))
 
 # [Stream the reply]($heading.id('stream-a-chat-completion'))
 
@@ -90,7 +88,7 @@ The SDK reads the [served model ID](/llmd/reference/v1/endpoints/#read-the-model
 >
 > Each text delta extends the same line. An optional usage event has empty `choices`. The SDK stops at `[DONE]`. [Streaming HTTP example](/llmd/reference/v1/chat/completions/#stream-a-chat-completion)
 
-[]($section.attrs('client-branch'))
+[]($section.id('client-branch-2').attrs('client-branch'))
 
 # [Handle a tool call]($heading.id('call-tools-from-a-client'))
 

@@ -3,8 +3,10 @@
 .description = "Publish ports, expose accelerators, mount local weights, and manage the LLMD container.",
 .date = .date("2026-11-16T00:00:00"),
 .layout = "content.shtml",
-.custom = .{ .doc_section = "Reference" },
+.custom = .{ .embedded_layout = "docker-options", .doc_section = "Reference" },
 ---
+[]($section.id('introduction'))
+
 Pass Docker options before the image name and LLMD flags after it. The CUDA
 example below shows how a host port and model directory reach LLMD.
 
@@ -15,7 +17,6 @@ example below shows how a host port and model directory reach LLMD.
 | Host address | `127.0.0.1:8080` |
 | Container port | `8000/tcp` |
 | LLMD listener | `--listen=0.0.0.0:8000` |
-
 
 Connect from the host at `http://127.0.0.1:8080`. Docker forwards requests
 to port `8000`, where LLMD listens inside the container.
@@ -28,7 +29,6 @@ to port `8000`, where LLMD listens inside the container.
 | Container directory | `/model` (read-only) |
 | LLMD model path | `--model=/model` |
 
-
 # [Run a local model]($heading.id('run-a-local-checkpoint'))
 
 Use **Download first** in the [CUDA launch preset]($link.page('llmd/tutorial/start').unsafeRef('lfm3-fp8-cuda'))
@@ -38,7 +38,6 @@ to download the example model. If the files are elsewhere, change the mount's
 ```text
 docker run [Docker options] zmlai/llmd:cuda [LLMD flags]
 ```
-
 
 ```sh
 docker run --rm --name llmd \
@@ -77,54 +76,67 @@ and [daemon defaults](https://docs.docker.com/reference/cli/dockerd/).
 Docker requests no extra accelerator devices by default. Use the device flags
 for your backend. On Apple Silicon, use the native Homebrew build.
 
-```=html
-<div class="cli-platform-box" data-cli-options>
-  <fieldset class="cli-platform-tabs command-tabs" aria-label="Docker platforms" data-cli-option-control hidden data-pagefind-ignore>
-    <label class="command-tab"><input type="radio" name="docker-recipe-platform" value="cuda" aria-controls="docker-platform-cuda" checked><span><strong>CUDA</strong><small>NVIDIA GPU</small></span></label>
-    <label class="command-tab"><input type="radio" name="docker-recipe-platform" value="rocm" aria-controls="docker-platform-rocm"><span><strong>ROCm</strong><small>AMD GPU</small></span></label>
-    <label class="command-tab"><input type="radio" name="docker-recipe-platform" value="oneapi" aria-controls="docker-platform-oneapi"><span><strong>oneAPI</strong><small>Intel GPU</small></span></label>
-    <label class="command-tab"><input type="radio" name="docker-recipe-platform" value="tpu" aria-controls="docker-platform-tpu"><span><strong>TPU</strong><small>Google TPU</small></span></label>
-    <label class="command-tab"><input type="radio" name="docker-recipe-platform" value="furiosa" aria-controls="docker-platform-furiosa"><span><strong>Furiosa</strong><small>RNGD NPU</small></span></label>
-  </fieldset>
-  <section id="docker-platform-cuda" data-cli-option="cuda">
-    <header><h3>CUDA</h3><code>zmlai/llmd:cuda</code></header>
-    <ul>
-      <li><code>--gpus=all</code> exposes NVIDIA GPUs through NVIDIA Container Toolkit. You can select specific GPUs.</li>
-    </ul>
-    <p><strong>Optional shared memory</strong> <code>--shm-size=256GB</code></p>
-  </section>
-  <section id="docker-platform-rocm" data-cli-option="rocm">
-    <header><h3>ROCm</h3><code>zmlai/llmd:rocm</code></header>
-    <ul>
-      <li><code>--device=/dev/kfd</code> exposes the AMD compute device.</li>
-      <li><code>--device=/dev/dri</code> exposes the GPU device nodes.</li>
-    </ul>
-    <p><strong>Optional shared memory</strong> <code>--shm-size=256GB</code></p>
-  </section>
-  <section id="docker-platform-oneapi" data-cli-option="oneapi">
-    <header><h3>oneAPI</h3><code>zmlai/llmd:oneapi</code></header>
-    <ul>
-      <li><code>--device=/dev/dri</code> exposes the Intel GPU device nodes.</li>
-    </ul>
-  </section>
-  <section id="docker-platform-tpu" data-cli-option="tpu">
-    <header><h3>TPU</h3><code>zmlai/llmd:tpu</code></header>
-    <ul>
-      <li><code>--net=host</code> shares the host network. Connect directly to the LLMD listener and omit port publishing.</li>
-      <li><code>--privileged</code> grants broad host-device access in this recipe. Docker leaves it off by default.</li>
-    </ul>
-  </section>
-  <section id="docker-platform-furiosa" data-cli-option="furiosa">
-    <header><h3>Furiosa</h3><code>zmlai/llmd:furiosa</code></header>
-    <p>The Docker recipe is pending hardware validation.</p>
-    <ul>
-      <li><code>--device=furiosa.ai/npu=npu0</code> selects an NPU through the Container Device Interface (CDI).</li>
-      <li><code>--device=/dev/dma_heap/system</code> exposes the system DMA heap.</li>
-      <li><code>--security-opt=seccomp=unconfined</code> allows driver syscalls by disabling the container's seccomp filter. A custom profile that allows the required syscalls can retain filtering.</li>
-    </ul>
-  </section>
-</div>
-```
+[]($section.id('docker-cuda-options'))
+
+> []($block.attrs('docker-platform-heading'))
+>
+> ## CUDA
+>
+> `zmlai/llmd:cuda`
+
+- `--gpus=all` exposes NVIDIA GPUs through NVIDIA Container Toolkit. You can select specific GPUs.
+
+**Optional shared memory** `--shm-size=256GB`
+
+[]($section.id('docker-rocm-options'))
+
+> []($block.attrs('docker-platform-heading'))
+>
+> ## ROCm
+>
+> `zmlai/llmd:rocm`
+
+- `--device=/dev/kfd` exposes the AMD compute device.
+- `--device=/dev/dri` exposes the GPU device nodes.
+
+**Optional shared memory** `--shm-size=256GB`
+
+[]($section.id('docker-oneapi-options'))
+
+> []($block.attrs('docker-platform-heading'))
+>
+> ## oneAPI
+>
+> `zmlai/llmd:oneapi`
+
+- `--device=/dev/dri` exposes the Intel GPU device nodes.
+
+[]($section.id('docker-tpu-options'))
+
+> []($block.attrs('docker-platform-heading'))
+>
+> ## TPU
+>
+> `zmlai/llmd:tpu`
+
+- `--net=host` shares the host network. Connect directly to the LLMD listener and omit port publishing.
+- `--privileged` grants broad host-device access in this recipe. Docker leaves it off by default.
+
+[]($section.id('docker-furiosa-options'))
+
+> []($block.attrs('docker-platform-heading'))
+>
+> ## Furiosa
+>
+> `zmlai/llmd:furiosa`
+
+The Docker recipe is pending hardware validation.
+
+- `--device=furiosa.ai/npu=npu0` selects an NPU through the Container Device Interface (CDI).
+- `--device=/dev/dma_heap/system` exposes the system DMA heap.
+- `--security-opt=seccomp=unconfined` allows driver syscalls by disabling the container's seccomp filter. A custom profile that allows the required syscalls can retain filtering.
+
+[]($section.id('reference-notes'))
 
 `--shm-size` sets `/dev/shm`. Its default comes from the daemon, normally
 `64 MiB`. The shared-memory value in a recipe is adjustable and can vary by model.

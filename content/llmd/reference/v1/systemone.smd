@@ -3,8 +3,10 @@
 .description = "Score typed questions about a shared input with POST /v1/systemone. Read labels, probabilities, and conditional results.",
 .date = .date("2026-11-18T00:00:00"),
 .layout = "content.shtml",
-.custom = .{ .doc_section = "Reference" },
+.custom = .{ .embedded_layout = "systemone", .doc_section = "Reference" },
 ---
+[]($section.id('introduction'))
+
 # [Send a Decision request]($heading.id('decision'))
 
 `POST /v1/systemone` accepts a JSON object and returns scored labels for the
@@ -41,54 +43,29 @@ question must return a label in its corresponding array for the question to run.
 `answers` maps question IDs to results. This example asks only for `animal`
 with `"ask": ["animal"]`. Token IDs, scores and counts are illustrative.
 
-```=html
-<fieldset class="decision-response">
-  <legend>Select an underlined field in the JSON to inspect it.</legend>
-  <div class="decision-response-layout">
-    <div class="command-shell">
-      <span class="command-language icon-code">JSON · Decision response</span>
-      <pre><code data-copy-label="Copy Decision response">{
-  <span class="token property">"answers"</span>: {
-    <span class="token property">"animal"</span>: {
-      <label class="decision-key"><input type="radio" name="decision-field" value="label" aria-label="label" aria-controls="decision-label-note">"label"</label>: <span class="token string">"cat"</span>,
-      <label class="decision-key"><input type="radio" name="decision-field" value="scores" aria-label="scores" aria-controls="decision-scores-note">"scores"</label>: [
-        {<span class="token property">"label"</span>: <span class="token string">"cat"</span>, <span class="token property">"token_id"</span>: <span class="token number">7</span>,
-         <span class="token property">"logprob"</span>: <span class="token number">-0.916291</span>, <span class="token property">"probability"</span>: <span class="token number">0.8</span>},
-        {<span class="token property">"label"</span>: <span class="token string">"dog"</span>, <span class="token property">"token_id"</span>: <span class="token number">9</span>,
-         <span class="token property">"logprob"</span>: <span class="token number">-2.302585</span>, <span class="token property">"probability"</span>: <span class="token number">0.2</span>}
-      ],
-      <label class="decision-key"><input type="radio" name="decision-field" value="prompt_contribution" aria-label="prompt_contribution" aria-controls="decision-contribution-note" checked>"prompt_contribution"</label>: <span class="token number">0.5</span>
-    }
-  },
-  <span class="token property">"usage"</span>: {<span class="token property">"prompt_tokens"</span>: <span class="token number">48</span>, <span class="token property">"cached_tokens"</span>: <span class="token number">0</span>}
-}
-</code></pre>
-    </div>
-    <div class="decision-annotation">
-      <div aria-live="polite" aria-atomic="true">
-        <div class="decision-field-note" id="decision-label-note" data-field="label">
-          <strong><code>label</code></strong>
-          <p>The winning label is <code>"cat"</code>. It has the highest probability among the offered labels.</p>
-        </div>
-        <div class="decision-field-note" id="decision-scores-note" data-field="scores">
-          <strong><code>scores</code></strong>
-          <p>Each entry names a label and its first <code>token_id</code>. <code>logprob</code> is that token’s log probability across the full vocabulary. <code>probability</code> is its share among the offered labels.</p>
-        </div>
-        <div class="decision-field-note" id="decision-contribution-note" data-field="prompt_contribution">
-          <strong><code>prompt_contribution</code></strong>
-          <p>The first tokens for cat and dog together account for half the probability mass. Cat’s share among those two labels is <code>0.4 / 0.5 = 0.8</code>.</p>
-        </div>
-      </div>
-      <dl class="decision-probabilities">
-        <dt>Across the full vocabulary</dt>
-        <dd><span aria-hidden="true" class="decision-bar" style="--cat: 40%; --offered: 50%"></span>Cat 40% · Dog 10% · Other tokens 50%</dd>
-        <dt>Among the offered labels</dt>
-        <dd><span aria-hidden="true" class="decision-bar" style="--cat: 80%; --offered: 100%"></span>Cat 80% · Dog 20%</dd>
-      </dl>
-    </div>
-  </div>
-</fieldset>
-```
+[]($section.id('label-explanation'))
+
+The winning label is `"cat"`. It has the highest probability among the offered labels.
+
+[]($section.id('scores-explanation'))
+
+Each entry names a label and its first `token_id`. `logprob` is that token’s log probability across the full vocabulary. `probability` is its share among the offered labels.
+
+[]($section.id('contribution-explanation'))
+
+The first tokens for cat and dog together account for half the probability mass. Cat’s share among those two labels is `0.4 / 0.5 = 0.8`.
+
+[]($section.id('probability-comparison'))
+
+**Across the full vocabulary**
+
+Cat 40% · Dog 10% · Other tokens 50%
+
+**Among the offered labels**
+
+Cat 80% · Dog 20%
+
+[]($section.id('reference-notes'))
 
 `usage` totals prompt and cached tokens across the questions that ran.
 
