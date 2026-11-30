@@ -1672,3 +1672,33 @@ html:has(.client-example-controls:not([hidden])) { scrollbar-gutter: stable; }
   .model-catalog-actions [data-model-configure], .model-catalog-filter-panel summary, .model-catalog-pairings { min-block-size: 44px; }
   .model-catalog-field :is(input, select) { font-size: 1rem; }
 }
+
+/* Batch size simulator */
+.batch-simulator { margin-block: 1.5rem; font: inherit; }
+.batch-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; }
+fieldset.batch-controls { border: 0; margin: 1rem 0; padding: 0; }
+.batch-controls legend { margin-bottom: 0.75rem; font-weight: 650; }
+.batch-controls label { display: grid; gap: 0.4rem; align-content: start; font-size: inherit; font-weight: 550; }
+.batch-controls :is(select, input) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 2.6rem; border: 1px solid var(--search-border); border-radius: 0.4rem; padding: 0.5rem 0.65rem; font: inherit; color: var(--text); background: var(--background); }
+.batch-controls input[aria-invalid="true"], .batch-simulator [data-error] { color: light-dark(#a41d36, #ffa7bb); }
+.batch-model { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; padding-block: 1rem; margin-block: 1rem; border-block: 1px solid var(--border); }
+.batch-model dt, .batch-metrics span { color: var(--muted); font-size: inherit; }
+.batch-model dd { margin: 0.25rem 0 0; font-variant-numeric: tabular-nums; }
+.batch-settings { margin-block: 1rem; font-size: inherit; }
+.batch-settings summary { cursor: pointer; color: var(--muted); }
+.batch-settings > .batch-controls { margin-top: 1rem; }
+.batch-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; padding-block: 1rem; }
+.batch-metrics > div { display: grid; gap: 0.25rem; }
+.batch-metrics strong { font-size: inherit; color: var(--accent); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.batch-caption { font-size: inherit; }
+.batch-sources { display: flex; flex-wrap: wrap; gap: 1rem; }
+.batch-simulator [hidden] { display: none; }
+@media (max-width: 480px) { .batch-metrics { grid-template-columns: 1fr; } }
+
+.batch-parallel { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 1.75rem; font-size: inherit; cursor: pointer; }
+.batch-parallel input { appearance: none; position: relative; flex: 0 0 auto; width: 2rem; height: 1.15rem; margin: 0; border: 1px solid var(--border); border-radius: 2rem; background: var(--code); cursor: pointer; transition: background 150ms ease; }
+.batch-parallel input::after { content: ""; position: absolute; width: 0.75rem; height: 0.75rem; top: calc(50% - 0.375rem); left: 0.15rem; border-radius: 50%; background: var(--muted); transition: transform 150ms ease, background 150ms ease; }
+.batch-parallel input:checked { background: var(--accent); border-color: var(--accent); }
+.batch-parallel input:checked::after { transform: translateX(0.8rem); background: var(--surface); }
+.batch-parallel input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .batch-parallel input, .batch-parallel input::after { transition: none; } }

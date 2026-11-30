@@ -45,7 +45,7 @@ docker run -d --name llmd --restart unless-stopped \
 
 This command requests every available NVIDIA GPU and sets the `/dev/shm`
 limit from the published CUDA recipe. See [Docker options]($link.page('llmd/reference/docker-options'))
-for device selection and [Batching and memory]($link.page('llmd/reference/batching-and-memory'))
+for device selection and [Optimize batch size]($link.page('llmd/howto/optimize-batch-size'))
 for the server’s context and memory limits. The container and its logs
 remain available after it exits. Docker's restart policy starts the container
 again after an unexpected exit, subject to

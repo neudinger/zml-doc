@@ -1,0 +1,51 @@
+---
+.title = "Optimize batch size",
+.description = "Estimate KV-cache token capacity and simultaneous requests for your hardware and model.",
+.date = .date("2026-11-27T00:00:00"),
+.layout = "content.shtml",
+.custom = .{ .doc_section = "How To" },
+---
+
+Choose your hardware, model, and estimated tokens per request to see
+how many simultaneous requests the server can support.
+Those number are indicatives and should be tuned to a specific dataset/utilization pattern.
+In particular the cache overlap across different queries is not taken into account in this simulation.
+
+```=html
+<div class="batch-simulator" data-batch-simulator hidden>
+  <div class="batch-controls">
+    <label>Hardware<select name="hardware"><option value="192">AMD MI300X - 192 GB</option><option value="288">NVIDIA GB300 - 288 GB</option><option value="32">NVIDIA RTX 5090 - 32 GB</option><option value="custom">Custom hardware</option></select></label>
+<div data-custom-hardware hidden>    <label>Memory / device (GB)<input name="memory" type="number" value="192" min="1" max="100000" step="any" required></label>
+</div>
+    <label>Devices<input name="devices" type="number" value="1" min="1" max="1024" step="1" required></label>
+    <label>Model<select name="model"><option value="llama">Llama 3.1-8B</option><option value="qwen">Qwen3.8-27B</option><option value="deepseek">DeepSeek-V4.1-Flash</option><option value="custom">Custom model</option></select></label>
+    <label>Estimated tokens / request<select name="context" aria-describedby="batch-request-basis"><option value="4096">4k</option><option value="16384">16k</option><option value="65536">64k</option><option value="262144">256k</option></select></label>
+  </div>
+  <dl class="batch-model" data-model-summary><div><dt>Model size</dt><dd data-model-weights></dd></div><div><dt>KV / token</dt><dd data-model-kv></dd></div><div><dt>State / request / device</dt><dd data-model-state></dd></div><div><dt>Cache layout</dt><dd><span data-model-layout></span><label class="batch-parallel" data-data-parallel-control hidden><input name="data-parallel" type="checkbox" role="switch"><span>Data-parallel</span></label></dd></div></dl>
+  <fieldset class="batch-controls" data-custom-model hidden><legend>Custom model</legend>
+    <label>Model size (GB)<input name="weights" type="number" value="16.060522496" min="0.001" max="100000" step="any" required></label>
+    <label>KV / token (bytes)<input name="kv" type="number" value="131072" min="1" max="100000000" step="any" required></label>
+    <label>State / request / device (MB)<input name="state" type="number" value="0" min="0" max="100000" step="any" required></label>
+    <label>Cache layout<select name="layout"><option value="sharded">Sharded</option><option value="replicated">Replicated</option></select></label>
+  </fieldset>
+  <details class="batch-settings"><summary>Serving settings</summary><div class="batch-controls">
+    <label>GPU memory fraction<input name="gpu" type="number" value="0.9" min="0.01" max="1" step="0.01" required></label>
+    <label>Cache memory fraction<input name="cache" type="number" value="0.95" min="0.01" max="1" step="0.01" required></label>
+  </div></details>
+  <p data-error role="alert" hidden></p>
+  <div data-results aria-live="polite">
+    <div class="batch-metrics">
+      <div><strong data-tokens></strong><span>cached tokens / server</span></div>
+      <div><strong data-capacity></strong><span>simultaneous requests / server</span></div>
+      <div><strong data-cache-gb></strong><span>GB cache / device</span></div>
+    </div>
+    <p class="batch-caption" data-fit></p>
+    <div class="command-shell" data-command hidden>
+      <span class="command-language">LLMD overrides</span>
+      <pre><code class="sh" data-flags data-copy-label="Copy LLMD flags"></code></pre>
+    </div>
+  </div>
+  <details class="batch-settings" data-model-details><summary>Selected model details</summary><p data-model-note></p><p class="batch-sources" data-model-sources></p></details>
+</div>
+<noscript>Enable JavaScript to use the batch planner.</noscript>
+```

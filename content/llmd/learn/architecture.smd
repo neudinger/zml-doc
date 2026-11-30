@@ -67,7 +67,7 @@ The [engine]($text.id('component-engine')) prepares input, schedules model execu
 </dl>
 ```
 
-See [Batching and memory]($link.page('llmd/reference/batching-and-memory')) for scheduler and cache flags,
+See [Optimize batch size]($link.page('llmd/howto/optimize-batch-size')) for scheduler and cache flags,
 and [External drafters]($link.page('llmd/reference/model-compatibility').unsafeRef('external-drafters')) for model pairings.
 
 ## [Execution setup]($heading.id('engine-execution-setup'))
