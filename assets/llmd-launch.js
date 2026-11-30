@@ -159,9 +159,14 @@ import { compareCheckpoints, compareNames, modelFamily, modelName as servedModel
     form.querySelector('[aria-labelledby="choose-platform"]').after(
       root.previousElementSibling,
     );
-    const part = name => root.querySelector(`[data-${name}], #llmd-${name}`);
+    const part = name => root.querySelector(`[data-${name}], #llmd-${name}, #${name}`);
     const field = name => form.elements.namedItem(name);
-    const codeBlocks = [...root.querySelectorAll("code[data-command]")];
+    const codeBlocks = [...root.querySelectorAll(".command-shell[data-command] code")];
+    for (const code of codeBlocks) {
+      const shell = code.closest(".command-shell");
+      code.dataset.command = shell.dataset.command;
+      code.dataset.copyLabel = shell.dataset.copyLabel;
+    }
     const checkpointField = field("checkpoint");
     const backendField = field("backend");
     const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
@@ -222,7 +227,7 @@ import { compareCheckpoints, compareNames, modelFamily, modelName as servedModel
     }
 
     function setText(name, value) {
-      for (const element of root.querySelectorAll(`[data-${name}], #llmd-${name}`)) {
+      for (const element of root.querySelectorAll(`[data-${name}], #llmd-${name}, #${name}`)) {
         if (element.textContent !== value) element.textContent = value;
       }
     }
@@ -398,7 +403,7 @@ import { compareCheckpoints, compareNames, modelFamily, modelName as servedModel
       show("tpu-requirements", backend === "tpu");
       show("chat-request", requestType === "chat");
 
-      setText("setup-title", native ? "Install LLMD" : "Pull the LLMD image");
+      setText("install-llmd", native ? "Install LLMD" : "Pull the LLMD image");
       const sourceHints = {
         hub: "Stream weights from Hugging Face on startup",
         download: "Download weights before startup",

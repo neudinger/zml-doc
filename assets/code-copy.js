@@ -27,7 +27,7 @@
     button.type = "button";
     button.className = "code-copy";
     button.textContent = "Copy";
-    button.setAttribute("aria-label", code.dataset.copyLabel || label.title || "Copy code");
+    button.setAttribute("aria-label", code.dataset.copyLabel || code.closest("[data-copy-label]")?.dataset.copyLabel || label.title || "Copy code");
 
     let resetTimer;
     let copying = false;

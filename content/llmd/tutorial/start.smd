@@ -6,6 +6,7 @@
 .custom = .{
     .doc_section = "Tutorials",
     .outline_complete = true,
+    .launch_tutorial = true,
     .recipe_outline = [
         .{ .id = "choose-platform", .label = "Choose your platform" },
         .{ .id = "install-llmd", .label = "Install LLMD" },
@@ -40,162 +41,108 @@
 >
 > Docker Engine 28.3.0 and later enable CDI by default. On older versions, [enable CDI in Docker](https://docs.docker.com/reference/cli/dockerd/#configure-cdi-devices). Check that `furiosa-cdi list` includes `furiosa.ai/npu=npu0`. The [Docker options reference](/llmd/reference/docker-options/#accelerators-and-shared-memory) explains the container's device access and security settings.
 
-[]($section.attrs('llmd-launch'))
+[]($section.id('no-script'))
 
-```=html
-  <div id="lfm3-fp8-metal"></div>
-  <div id="lfm3-fp8-cuda"></div>
-  <div id="lfm3-fp8-rocm"></div>
-  <div id="lfm3-bf16-metal"></div>
-  <div id="lfm3-bf16-cuda"></div>
-  <div id="lfm3-bf16-rocm"></div>
-  <div id="lfm3-oneapi"></div>
-  <div id="lfm3-tpu"></div>
-  <div id="lfm3-furiosa"></div>
-  <div id="qwen3-8-27b-fp8-metal"></div>
-  <div id="qwen3-8-27b-cuda"></div>
-  <div id="qwen3-8-27b-rocm"></div>
-  <div id="qwen3-8-27b-cuda-dspine"></div>
-  <div id="qwen3-8-27b-rocm-dspine"></div>
-  <div id="qwen3-8-27b-oneapi"></div>
-  <div id="qwen3-8-27b-tpu"></div>
-  <div id="qwen3-8-27b-nvfp4-metal"></div>
-  <div id="qwen3-8-flash-next-cuda"></div>
-  <div id="qwen3-8-flash-next-rocm"></div>
-  <div id="deepseek-v4-1-flash-cuda"></div>
-  <div id="deepseek-v4-1-flash-rocm"></div>
-  <div id="mistral-large-4-cuda"></div>
-  <div id="gemma-4-31b-it-cuda"></div>
-  <a id="llmd-benchmark" data-moved-topic data-pagefind-ignore href="../../howto/monitoring-and-troubleshooting/#scrape-service-metrics">Scrape service metrics</a>
-  <a id="gated-checkpoints" data-moved-topic data-pagefind-ignore href="../../reference/environment-variables/#gated-model-access">Gated model access</a>
-  <a id="cloud-checkpoints" data-moved-topic data-pagefind-ignore href="../../howto/model-storage/#cloud">S3 and Google Cloud Storage</a>
-  <a id="troubleshooting" data-moved-topic data-pagefind-ignore href="../../howto/monitoring-and-troubleshooting/#diagnose-common-failures">Troubleshoot startup</a>
-  <noscript><p>This quickstart shows the Apple Silicon example. Enable JavaScript to choose other platforms and models.</p></noscript>
-  <form id="llmd-launch-form" aria-label="LLMD quickstart">
-    <section aria-labelledby="choose-platform" data-launch-control data-pagefind-ignore hidden>
-      <h2 id="choose-platform">Choose your platform</h2>
-      <div class="llmd-launch-field">
-        <select id="llmd-launch-backend" name="backend" aria-labelledby="choose-platform">
-          <option value="metal">Metal · Apple Silicon</option>
-          <option value="cuda">CUDA · NVIDIA GPU</option>
-          <option value="rocm">ROCm · AMD GPU</option>
-          <option value="oneapi">oneAPI · Intel GPU</option>
-          <option value="tpu">Google TPU</option>
-          <option value="furiosa">Furiosa RNGD</option>
-        </select>
-      </div>
-    </section>
+This quickstart shows the Apple Silicon example. Enable JavaScript to choose other platforms and models.
 
+[]($section.id('platform-heading'))
 
+# [Choose your platform]($heading.id('choose-platform'))
 
-    <section aria-labelledby="install-llmd">
-      <h2 id="install-llmd" data-setup-title>Install LLMD</h2>
-      <div class="command-shell">
-        <span class="command-language icon-code">Host shell</span>
-        <pre><code class="sh" data-command="setup" data-copy-label="Copy LLMD setup command">brew install zml/zml/llmd</code></pre>
-      </div>
-    </section>
+[]($section.id('setup-heading'))
 
-    <section aria-labelledby="choose-model" data-launch-control data-pagefind-ignore hidden>
-      <h2 id="choose-model"><span id="llmd-launch-settings-heading"></span>Choose a model</h2>
-      <div class="llmd-launch-field llmd-launch-checkpoint">
-        <select id="llmd-launch-checkpoint" name="checkpoint" aria-labelledby="choose-model" aria-describedby="llmd-launch-checkpoint-hint">
-          <optgroup label="LFM">
-            <option selected>LiquidAI/LFM3-1.7B</option>
-          </optgroup>
-        </select>
-      </div>
-    </section>
+# [Install LLMD]($heading.id('install-llmd'))
 
-    <section class="llmd-launch-option" aria-labelledby="choose-drafter" data-drafter-control data-launch-control data-pagefind-ignore hidden>
-      <label class="llmd-launch-box-label" id="choose-drafter" for="llmd-launch-drafter">Drafter <span class="llmd-launch-optional">(optional)</span></label>
-      <div class="llmd-launch-field">
-        <select id="llmd-launch-drafter" name="drafter" aria-labelledby="choose-drafter" aria-describedby="llmd-drafter-hint">
-          <option value="">No drafter</option>
-        </select>
-      </div>
-      <p class="llmd-launch-error" data-link-error role="status" hidden>This link specifies a drafter or launch setting that is unavailable. Check your platform, model, and drafter selections.</p>
-    </section>
+[]($section.id('setup-command'))
 
-    <section class="llmd-launch-option" aria-labelledby="loading-methods" data-launch-control data-pagefind-ignore hidden>
-      <label class="llmd-launch-box-label" id="loading-methods" for="llmd-launch-source">Weight loading</label>
-      <div class="llmd-launch-field">
-        <select id="llmd-launch-source" name="source" aria-describedby="llmd-launch-source-hint">
-          <option value="hub">Stream at launch</option>
-          <option value="download">Download first</option>
-          <option value="local">Already downloaded</option>
-        </select>
-        <span class="llmd-launch-field-hint" id="llmd-launch-source-hint" data-source-hint></span>
-      </div>
-      <div class="llmd-launch-field" data-local hidden>
-        <label for="llmd-launch-directory">Host model directory</label>
-        <textarea id="llmd-launch-directory" name="directory" rows="2" wrap="soft" spellcheck="false" autocomplete="off" aria-required="true" aria-describedby="llmd-launch-directory-hint llmd-launch-directory-error">${HOME}/models/LiquidAI/LFM3-1.7B</textarea>
-        <span class="llmd-launch-field-error" id="llmd-launch-directory-error" data-field-error="directory" aria-live="polite"></span>
-      </div>
-      <div class="llmd-launch-field" data-local-drafter hidden>
-        <label for="llmd-launch-drafter-directory">Host drafter directory</label>
-        <textarea id="llmd-launch-drafter-directory" name="drafterDirectory" rows="2" wrap="soft" spellcheck="false" autocomplete="off" aria-required="true" aria-describedby="llmd-launch-directory-hint llmd-launch-drafter-directory-error"></textarea>
-        <span class="llmd-launch-field-error" id="llmd-launch-drafter-directory-error" data-field-error="drafterDirectory" aria-live="polite"></span>
-      </div>
-      <p class="llmd-launch-hint">
-        <a href="../../reference/environment-variables/#gated-model-access">Set up Hugging Face access for gated weights</a>.
-        <a href="../../howto/model-storage/#local">Required model files</a>
-      </p>
-    </section>
+[Host shell]($text.attrs('command-language','icon-code'))
 
-    <section aria-labelledby="download-weights-heading" data-toc-parent="loading-methods" data-download-weights data-pagefind-ignore hidden>
-      <h2 id="download-weights-heading" data-toc-label="Download weights">Download weights</h2>
-      <p class="llmd-launch-hint">Run these commands on the LLMD host with <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> installed.</p>
-      <div class="command-shell" hidden>
-        <span class="command-language icon-code" id="download-checkpoint">Download model · Host shell</span>
-        <pre><code class="sh" data-command="download" data-copy-label="Copy model download command"></code></pre>
-      </div>
-      <div class="command-shell" hidden>
-        <span class="command-language icon-code" id="download-drafter">Download drafter · Host shell</span>
-        <pre><code class="sh" data-command="drafter-download" data-copy-label="Copy drafter download command"></code></pre>
-      </div>
-    </section>
+```sh
+brew install zml/zml/llmd
+```
 
-    <section aria-labelledby="start-the-server">
-      <h2 id="start-the-server"><span id="llmd-launch-steps"></span>Start LLMD</h2>
-      <div class="llmd-launch-field" data-port data-launch-control data-pagefind-ignore hidden>
-        <label for="llmd-launch-port">Host port</label>
-        <input id="llmd-launch-port" name="port" type="text" inputmode="numeric" value="8000" aria-required="true" aria-describedby="llmd-launch-port-error">
-        <span class="llmd-launch-field-error" id="llmd-launch-port-error" data-field-error="port" aria-live="polite"></span>
-      </div>
-      <p class="llmd-launch-error" role="status" data-error data-pagefind-ignore hidden>Correct the settings above to generate the server command.</p>
-      <div class="command-shell">
-        <span class="command-language icon-code">Host shell</span>
-        <pre><code class="sh" data-command="launch" data-copy-label="Copy LLMD server command">llmd --listen=127.0.0.1:8000 \
-  --model=hf://LiquidAI/LFM3-1.7B</code></pre>
-      </div>
-      <p>The server will first read the model metadata, compile the kernels for the current device and copy the weights to the accelerator. Then it will display <code>info(llmd): Listening on 0.0.0.0:8000</code> and start serving.</p>
-      <p class="llmd-launch-hint"><a href="/llmd/reference/flags/">Flags reference</a></p>
-    </section>
+[]($section.id('model-heading'))
 
-    <section aria-labelledby="first-request">
-      <h2 id="first-request">Send a request</h2>
-      <div class="llmd-launch-field" data-request-type data-pagefind-ignore hidden>
-        <label for="llmd-request-type">Request type</label>
-        <select id="llmd-request-type" name="request">
-          <option value="chat">Chat</option>
-          <option value="decision">Decision</option>
-        </select>
-      </div>
-      <div id="send-a-chat-request" data-chat-request>
-        <p class="llmd-launch-hint">Read the reply in <code>choices[0].message.content</code>. <a href="../../reference/v1/chat/completions/">Chat API</a></p>
-        <div class="command-shell">
-          <span class="command-language icon-code">Host shell</span>
-          <pre><code class="sh" data-command="chat" data-copy-label="Copy chat request command">curl -fsS http://127.0.0.1:8000/v1/chat/completions \
+# [Choose a model]($heading.id('choose-model'))
+
+[]($section.id('weight-access'))
+
+[Set up Hugging Face access for gated weights]($link.page('llmd/reference/environment-variables').unsafeRef('gated-model-access')).
+[Required model files]($link.page('llmd/howto/model-storage').ref('local'))
+
+[]($section.id('download-heading'))
+
+# [Download weights]($heading.id('download-weights-heading'))
+
+[]($section.id('download-instructions'))
+
+Run these commands on the LLMD host with [uv]($link.url('https://docs.astral.sh/uv/getting-started/installation/')) installed.
+
+[]($section.id('download-model-command'))
+
+[Download model · Host shell]($text.attrs('command-language','icon-code').id('download-checkpoint'))
+
+```sh
+
+```
+
+[]($section.id('download-drafter-command'))
+
+[Download drafter · Host shell]($text.attrs('command-language','icon-code').id('download-drafter'))
+
+```sh
+
+```
+
+[]($section.id('server-heading'))
+
+# [Start LLMD]($heading.id('start-the-server'))
+
+[]($section.id('server-command'))
+
+[Host shell]($text.attrs('command-language','icon-code'))
+
+```sh
+llmd --listen=127.0.0.1:8000 \
+  --model=hf://LiquidAI/LFM3-1.7B
+```
+
+[]($section.id('server-startup'))
+
+The server will first read the model metadata, compile the kernels for the current device and copy the weights to the accelerator. Then it will display `info(llmd): Listening on 0.0.0.0:8000` and start serving.
+
+[]($section.id('flags-link'))
+
+[Flags reference]($link.page('llmd/reference/flags'))
+
+[]($section.id('request-heading'))
+
+# [Send a request]($heading.id('first-request'))
+
+[]($section.id('chat-instructions'))
+
+Read the reply in `choices[0].message.content`. [Chat API]($link.page('llmd/reference/v1/chat/completions'))
+
+[]($section.id('chat-command'))
+
+[Host shell]($text.attrs('command-language','icon-code'))
+
+```sh
+curl -fsS http://127.0.0.1:8000/v1/chat/completions \
   -H 'Content-Type: application/json' \
-  -d '{"model":"LFM3-1.7B","messages":[{"role":"user","content":"Reply with one short greeting."}]}'</code></pre>
-        </div>
-      </div>
-      <div id="send-a-decision-request" data-decision-request hidden>
-        <p class="llmd-launch-hint">Read the selected animal in <code>answers.animal.label</code>. <a href="../ask-structured-questions/">Decision tutorial</a> · <a href="../../reference/v1/systemone/">API reference</a></p>
-        <div class="command-shell">
-          <span class="command-language icon-code">Host shell</span>
-          <pre><code class="sh" data-command="decision" data-copy-label="Copy Decision request command">curl -sS --fail-with-body http://127.0.0.1:8000/v1/systemone \
+  -d '{"model":"LFM3-1.7B","messages":[{"role":"user","content":"Reply with one short greeting."}]}'
+```
+
+[]($section.id('decision-instructions'))
+
+Read the selected animal in `answers.animal.label`. [Decision tutorial]($link.page('llmd/tutorial/ask-structured-questions')) · [API reference]($link.page('llmd/reference/v1/systemone'))
+
+[]($section.id('decision-command'))
+
+[Host shell]($text.attrs('command-language','icon-code'))
+
+```sh
+curl -sS --fail-with-body http://127.0.0.1:8000/v1/systemone \
   -H 'Content-Type: application/json' \
   -d '{
     "state": "The animal sits on the mat, purrs and chases a red laser dot.",
@@ -204,24 +151,27 @@
       "cute": {"kind": "noul", "instructions": "Is it cute?", "ask_if": {"animal": ["cat"]}},
       "rating": {"kind": "score", "instructions": "How playful is it?", "criteria": ["low", "medium", "high"], "depends_on": ["cute"]}
     }
-  }'</code></pre>
-        </div>
-      </div>
-      <div id="send-an-embeddings-request" data-embeddings-request hidden>
-        <p class="llmd-launch-hint">Read the first vector in <code>data[0].embedding</code>. <a href="../compare-texts-with-embeddings/">Text similarity tutorial</a> · <a href="../../reference/v1/embeddings/">API reference</a></p>
-        <div class="command-shell">
-          <span class="command-language icon-code">Host shell</span>
-          <pre><code class="sh" data-command="embeddings" data-copy-label="Copy embeddings request command">curl -sS --fail-with-body http://127.0.0.1:8000/v1/embeddings \
+  }'
+```
+
+[]($section.id('embeddings-instructions'))
+
+Read the first vector in `data[0].embedding`. [Text similarity tutorial]($link.page('llmd/tutorial/compare-texts-with-embeddings')) · [API reference]($link.page('llmd/reference/v1/embeddings'))
+
+[]($section.id('embeddings-command'))
+
+[Host shell]($text.attrs('command-language','icon-code'))
+
+```sh
+curl -sS --fail-with-body http://127.0.0.1:8000/v1/embeddings \
   -H 'Content-Type: application/json' \
   -d '{
     "input": "The quick brown fox jumps over the lazy dog.",
     "encoding_format": "float"
-  }'</code></pre>
-        </div>
-      </div>
-    </section>
-  </form>
+  }'
 ```
+
+[]($section.id('launch-response'))
 
 > []($block.id('example-chat-response').attrs('command-shell'))
 >
