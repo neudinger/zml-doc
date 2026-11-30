@@ -7,7 +7,7 @@
 ---
 []($section.attrs('client-basic'))
 
-Start a chat model with the [LLMD quickstart]($link.page('llmd')). Install the SDK in your Python environment with `python3 -m pip install openai`.
+Start a chat model with the [LLMD quickstart](/llmd/). Install the SDK in your Python environment with `python3 -m pip install openai`.
 
 # [Send a chat message]($heading.id('send-a-chat-message'))
 
@@ -39,7 +39,7 @@ Hello!
 
 Save as `client.py` and run `python3 client.py`. The greeting will vary.
 
-The SDK reads the [served model ID]($link.page('llmd/reference/v1/endpoints').ref('read-the-model-id')), including custom names. `local` is a placeholder for a local server without authentication. For a protected deployment, supply its base URL and token.
+The SDK reads the [served model ID](/llmd/reference/v1/endpoints/#read-the-model-id), including custom names. `local` is a placeholder for a local server without authentication. For a protected deployment, supply its base URL and token.
 
 > []($block.data('toc-parent','send-a-chat-message'))
 >
@@ -88,7 +88,7 @@ The SDK reads the [served model ID]($link.page('llmd/reference/v1/endpoints').re
 > print()
 > ```
 >
-> Each text delta extends the same line. An optional usage event has empty `choices`. The SDK stops at `[DONE]`. [Streaming HTTP example]($link.page('llmd/reference/v1/chat/completions').ref('stream-a-chat-completion'))
+> Each text delta extends the same line. An optional usage event has empty `choices`. The SDK stops at `[DONE]`. [Streaming HTTP example](/llmd/reference/v1/chat/completions/#stream-a-chat-completion)
 
 []($section.attrs('client-branch'))
 
@@ -133,4 +133,4 @@ The SDK reads the [served model ID]($link.page('llmd/reference/v1/endpoints').re
 > print(reply.choices[0].message.content)
 > ```
 >
-> The second request includes the original assistant message and one tool result per call. Each `tool_call_id` matches the ID LLMD supplied. [Tool call fields and schema]($link.page('llmd/reference/v1/chat/completions').ref('call-tools-from-a-client'))
+> The second request includes the original assistant message and one tool result per call. Each `tool_call_id` matches the ID LLMD supplied. [Tool call fields and schema](/llmd/reference/v1/chat/completions/#call-tools-from-a-client)

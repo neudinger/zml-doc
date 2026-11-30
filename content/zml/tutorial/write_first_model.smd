@@ -26,7 +26,7 @@ So, let's get started, shall we?
 
 
 
-**If you haven't done so already, please [install bazel]($link.page('zml/tutorial/getting_started'))**.
+**If you haven't done so already, please [install bazel](/zml/tutorial/getting_started/)**.
 
 
 
@@ -82,7 +82,7 @@ and outputs of a computation done with an _Executable_.
 - get the result back to CPU memory and print it
 
 If you like to read more about the underlying concepts of the above, please see
-[ZML Concepts]($link.page('zml/learn/concepts')).
+[ZML Concepts](/zml/learn/concepts/).
 
 
 # [The code]($heading.id('the-code'))
@@ -417,8 +417,8 @@ pub fn main(init: std.process.Init) !void {
 
 # [Where to go from here]($heading.id('where-to-go-from-here'))
 
-- [Run the model on GPU]($link.page('zml/tutorial/getting_started'))
-- [Deploy the model on a server]($link.page('zml/howto/deploy_on_server'))
-- [Dockerize this model]($link.page('zml/howto/dockerize_models'))
-- [Learn more about ZML concepts]($link.page('zml/learn/concepts'))
-- [Find out how to best port PyTorch models]($link.page('zml/howto/howto_torch2zml'))
+- [Run the model on GPU](/zml/tutorial/getting_started/)
+- [Deploy the model on a server](/zml/howto/deploy_on_server/)
+- [Dockerize this model](/zml/howto/dockerize_models/)
+- [Learn more about ZML concepts](/zml/learn/concepts/)
+- [Find out how to best port PyTorch models](/zml/howto/howto_torch2zml/)

@@ -10,7 +10,7 @@ out your project’s repository and compile it on every target. Instead, you mor
 likely want to cross-compile right from your development machine, **for every**
 supported target architecture and accelerator.
 
-See [Getting Started with ZML]($link.page('zml/tutorial/getting_started')) if you need more
+See [Getting Started with ZML](/zml/tutorial/getting_started/) if you need more
 information on how to compile a model.
 
 **Here's a quick recap:**

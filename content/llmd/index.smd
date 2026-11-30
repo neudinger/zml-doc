@@ -17,7 +17,7 @@ You can even try it on your laptop.
 >
 > On M1 and M2, use LLMD 20261112.0 or later.
 
-For another accelerator, see [Any model, any hardware]($link.page('llmd/tutorial/start')).
+For another accelerator, see [Any model, any hardware](/llmd/tutorial/start/).
 
 # [Run the server]($heading.id('run-local-server'))
 
@@ -63,4 +63,4 @@ curl -fsS http://127.0.0.1:8000/v1/chat/completions \
 
 Read the reply in `choices[0].message.content`.
 
-[Troubleshoot startup]($link.page('llmd/howto/monitoring-and-troubleshooting').ref('diagnose-common-failures'))
+[Troubleshoot startup](/llmd/howto/monitoring-and-troubleshooting/#diagnose-common-failures)

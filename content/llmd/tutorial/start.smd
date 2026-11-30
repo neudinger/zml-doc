@@ -39,7 +39,7 @@
 > furiosa-cdi list
 > ```
 >
-> Docker Engine 28.3.0 and later enable CDI by default. On older versions, [enable CDI in Docker](https://docs.docker.com/reference/cli/dockerd/#configure-cdi-devices). Check that `furiosa-cdi list` includes `furiosa.ai/npu=npu0`. The [Docker options reference]($link.page('llmd/reference/docker-options').ref('accelerators-and-shared-memory')) explains the container's device access and security settings.
+> Docker Engine 28.3.0 and later enable CDI by default. On older versions, [enable CDI in Docker](https://docs.docker.com/reference/cli/dockerd/#configure-cdi-devices). Check that `furiosa-cdi list` includes `furiosa.ai/npu=npu0`. The [Docker options reference](/llmd/reference/docker-options/#accelerators-and-shared-memory) explains the container's device access and security settings.
 
 []($section.attrs('llmd-launch'))
 
@@ -68,7 +68,6 @@
   <div id="mistral-large-4-cuda"></div>
   <div id="gemma-4-31b-it-cuda"></div>
   <a id="llmd-benchmark" data-moved-topic data-pagefind-ignore href="../../howto/monitoring-and-troubleshooting/#scrape-service-metrics">Scrape service metrics</a>
-  <a id="decoding-mode" data-moved-topic data-pagefind-ignore href="../../reference/sampling-and-decoding/#choose-a-decoding-mode">Compare decoding modes</a>
   <a id="gated-checkpoints" data-moved-topic data-pagefind-ignore href="../../reference/environment-variables/#gated-model-access">Gated model access</a>
   <a id="cloud-checkpoints" data-moved-topic data-pagefind-ignore href="../../howto/model-storage/#cloud">S3 and Google Cloud Storage</a>
   <a id="troubleshooting" data-moved-topic data-pagefind-ignore href="../../howto/monitoring-and-troubleshooting/#diagnose-common-failures">Troubleshoot startup</a>

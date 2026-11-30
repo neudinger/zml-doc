@@ -9,7 +9,7 @@
 
 Follow the checks in order until you find the first failure. Use the host and
 port from your launch command. The examples use `127.0.0.1:8000` and, for Docker,
-the container name `llmd` from [Deploy LLMD]($link.page('llmd/howto/deploy-llmd')).
+the container name `llmd` from [Deploy LLMD](/llmd/howto/deploy-llmd/).
 
 ```=html
 <div class="readiness-path" data-readiness-path>
@@ -194,7 +194,7 @@ curl --max-time 5 -fsS http://127.0.0.1:8000/v1/models
 ```
 
 `/health` returns `OK` when its handler responds. Check the expected model ID in
-`/v1/models`, then send a [short chat request]($link.page('llmd/reference/v1/chat/completions').ref('create-a-chat-completion')) and verify
+`/v1/models`, then send a [short chat request](/llmd/reference/v1/chat/completions/#create-a-chat-completion) and verify
 that it generates a reply before routing traffic to the instance.
 
 # [Scrape service metrics]($heading.id('scrape-service-metrics'))
@@ -250,7 +250,7 @@ Use [zml-smi](https://zml.ai/posts/zml-smi/) on a supported host to list
 devices, and run `zml-smi --top` to view available utilization, memory, and
 temperature readings. With CUDA, `nvidia-smi` provides a host-side device and
 driver check. Compare those readings with the LLMD queue and token metrics for
-the same time window. See [Environment variables]($link.page('llmd/reference/environment-variables'))
+the same time window. See [Environment variables](/llmd/reference/environment-variables/)
 for runtime diagnostics.
 
 # [Record the failure]($heading.id('record-the-failure'))

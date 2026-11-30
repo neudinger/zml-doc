@@ -9,7 +9,7 @@
 
 `POST /v1/systemone` accepts a JSON object and returns scored labels for the
 requested questions. The loaded model must support Decision. Use the
-[worked request]($link.page('llmd/tutorial/ask-structured-questions').ref('send-a-decision-request'))
+[worked request](/llmd/tutorial/ask-structured-questions/#send-a-decision-request)
 or copy one from [Any model, any platform]($link.page('llmd/tutorial/start').unsafeRef('send-a-decision-request')).
 
 | Request field | Type | Meaning |
@@ -116,4 +116,4 @@ Its Decision path is enabled for the LFM3 model implementation.
 See the [Decision catalog]($link.page('llmd/reference/model-compatibility').unsafeRef('decision-checkpoints'))
 for available model.
 
-Per-request concurrency can be set with [`--systemone-window`]($link.page('llmd/reference/flags').ref('systemone')).
+Per-request concurrency can be set with [`--systemone-window`](/llmd/reference/flags/#systemone).

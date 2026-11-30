@@ -16,7 +16,7 @@
 
 | LLMD option | Default | Effect |
 | --- | --- | --- |
-| `--model=<path>` | Required | Path to the model repository. See [Model storage]($link.page('llmd/howto/model-storage')) for directories and supported URIs. |
+| `--model=<path>` | Required | Path to the model repository. See [Model storage](/llmd/howto/model-storage/) for directories and supported URIs. |
 | `--model-name=<string>` | Derived from model path | Model name reported in the OpenAI API. |
 | `--speculative-drafter-model=<path>` | `null` (disabled) | Drafter repository path, or `native` for a built-in drafter. |
 
@@ -106,7 +106,7 @@ Availability can vary by model, backend, and release.
 # [Sampling]($heading.id('sampling'))
 
 `--top-k` acts as an upper bound on the sampled tokens.
-`--temperature`, `--top-p` and `--min-p` can be set per-request using [Chat completion API]($link.page('llmd/reference/v1/chat/completions'))
+`--temperature`, `--top-p` and `--min-p` can be set per-request using [Chat completion API](/llmd/reference/v1/chat/completions/)
 The model defaults generally come from model authors in the "model card".
 
 | LLMD option | Fallback | Effect |

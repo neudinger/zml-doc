@@ -9,7 +9,7 @@
 
 We assume you already have a working ZML project,
 and you can run it with a Bazel command like `bazel run //my_project:torch2zml`.
-You can refer to [write your first model]($link.page('zml/tutorial/write_first_model')) to do so.
+You can refer to [write your first model](/zml/tutorial/write_first_model/) to do so.
 We also assume that you know enough Python to run the reference implementation.
 
 # [Overview]($heading.id('overview'))
@@ -301,7 +301,7 @@ During this phase, you have three kinds of errors that can appear:
 
 * Zig compilation errors: we've all been there, learning a new language
   can be tough. Normally, the compiler should help you figure out what's wrong.
-  You can also check [ZML concepts]($link.page('zml/learn/concepts')) that explains types used
+  You can also check [ZML concepts](/zml/learn/concepts/) that explains types used
   by ZML.
 * Buffer not found errors: be careful that you need to use
   the naming scheme of the inference pipeline when loading the activations.
@@ -335,4 +335,4 @@ During this phase, you have three kinds of errors that can appear:
   `x.withTags(.{.c, .w, .h})`, and use those tags (eg `.c`) to refer to axes
   instead of offsets. E.g. in Pytorch: `x.sum(0) # reduce over channel axis`
   becomes `x.sum(.c)`. More on this topic in
-  the [tensor discussion]($link.page('zml/learn/concepts').ref('tensor-bros')).
+  the [tensor discussion](/zml/learn/concepts/#tensor-bros).

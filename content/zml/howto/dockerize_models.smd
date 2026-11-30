@@ -5,7 +5,7 @@
 .layout = "content.shtml",
 .custom = .{ .doc_section = "How To" },
 ---
-A convenient way of [deploying a model]($link.page('zml/howto/deploy_on_server')) is packaging
+A convenient way of [deploying a model](/zml/howto/deploy_on_server/) is packaging
 it up in a Docker container. Thanks to bazel, this is really easy to do. You
 just have to append a few lines to your model's `BUILD.bazel`. Here is how it's
 done.
@@ -14,8 +14,8 @@ done.
 matter if it's **Docker or e.g. Podman.**  Also, we'll create images in the
 [OCI](https://github.com/opencontainers/image-spec) open image format.
 
-Let's try containerizing our [first model]($link.page('zml/tutorial/write_first_model')), as it
-doesn't need any additional weights files. We'll see [down below]($link.ref('adding-weights-and-data'))
+Let's try containerizing our [first model](/zml/tutorial/write_first_model/), as it
+doesn't need any additional weights files. We'll see [down below](#adding-weights-and-data)
 how to add those. We'll also see how to add GPU/TPU support for our container
 there.
 
@@ -25,12 +25,12 @@ The steps required for containerization are:
 
 1. Let bazel create a MANIFEST for the tar file to come.
 2. Let bazel create a TAR archive of everything needed for the model to run.
-    - see also: [Deploying Models on a Server]($link.page('zml/howto/deploy_on_server')), where
+    - see also: [Deploying Models on a Server](/zml/howto/deploy_on_server/), where
       we prepare a TAR file, and copy it to and run it on a remote GPU server.
 3. Let bazel create a container image for Linux X86_64.
 4. Let bazel load the image _(OPTIONAL)_.
 5. Let bazel push the image straight to the Docker registry.
-6. Let bazel [add weights and data]($link.ref('adding-weights-and-data')), GPU/TPU support
+6. Let bazel [add weights and data](#adding-weights-and-data), GPU/TPU support
    _(OPTIONAL)_.
 
 **Note:** every TAR archive we create (one in this example) becomes its own

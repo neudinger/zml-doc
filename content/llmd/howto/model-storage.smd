@@ -67,13 +67,13 @@ Point `--model` to the directory containing `config.json`. Keep the tokenizer,
 Safetensors weights, weight index and all its shards, and any supplied chat
 template or generation settings together from the same revision.
 
-In the [start page]($link.page('llmd/tutorial/start')), 
+In the [start page](/llmd/tutorial/start/),
 selecting `Download first` in [Choose a weight source]($link.page('llmd/tutorial/start').unsafeRef('loading-methods'))
 generates a host command that saves the model under `${HOME}/models/<org>/<model>`.
 
 To pin a download, add `--revision <commit>` to that command and give each
 revision its own local directory. Native LLMD reads the host path directly.
-For Docker, see [Run a local model]($link.page('llmd/reference/docker-options').ref('run-a-local-checkpoint')).
+For Docker, see [Run a local model](/llmd/reference/docker-options/#run-a-local-checkpoint).
 
 ## [Cloud model URIs]($heading.id('cloud'))
 

@@ -15,7 +15,7 @@ generates an embeddings request with the selected host port.
 
 Both examples request 32 dimensions. The illustrative outputs show the
 index, vector length, and first four values using the filter under
-[Read the response]($link.ref('embedding-response')).
+[Read the response](#embedding-response).
 
 ## [Single input]($heading.id('single-input'))
 
@@ -102,7 +102,7 @@ this command to reproduce the output format above.
 jq '[.data[] | {index, dimensions: (.embedding | length), first_four: .embedding[:4]}]'
 ```
 
-See [Compare texts with embeddings]($link.page('llmd/tutorial/compare-texts-with-embeddings'))
+See [Compare texts with embeddings](/llmd/tutorial/compare-texts-with-embeddings/)
 for a client that ranks passages using the returned vectors.
 
 # [Limits and errors]($heading.id('embedding-limits-and-errors'))

@@ -17,7 +17,7 @@
 },
 ---
 Choose a model for your accelerator. Check the
-[host and backend requirements]($link.page('llmd/reference/hardware-compatibility'))
+[host and backend requirements](/llmd/reference/hardware-compatibility/)
 and allow memory for both the model weights and KV cache.
 
 # [Model catalog]($heading.id('choose-a-checkpoint'))
