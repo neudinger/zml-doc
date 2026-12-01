@@ -187,26 +187,6 @@ pub fn preflight(allocator: std.mem.Allocator, io: std.Io, directory: []const u8
     _ = try files.list(allocator, io, try std.fs.path.join(allocator, &.{ directory, "layouts" }));
 }
 
-/// Share the authored metadata with LLMD even when Zine skips the ZML section.
-fn prepareEnvironmentData(allocator: std.mem.Allocator, io: std.Io, directory: []const u8) !void {
-    const source = try std.fs.path.join(allocator, &.{ directory, "content/zml/reference/environment-variables.smd" });
-    const page = try std.mem.replaceOwned(u8, allocator, try files.read(allocator, io, source), "\r\n", "\n");
-    const body = std.mem.cutPrefix(u8, std.mem.trimStart(u8, page, &std.ascii.whitespace), "---\n") orelse
-        return error.MissingEnvironmentFrontmatter;
-    const header = if (std.mem.cut(u8, body, "\n---\n")) |parts| parts[0] else std.mem.cutSuffix(u8, body, "\n---") orelse return error.MissingEnvironmentFrontmatter;
-
-    const asset = try std.fs.path.join(allocator, &.{ directory, "assets/zml-environment-frontmatter.ziggy" });
-    const previous = files.read(allocator, io, asset) catch |failure| switch (failure) {
-        error.FileNotFound => "",
-        else => return failure,
-    };
-    if (std.mem.eql(u8, header, previous)) return;
-    var file = try std.Io.Dir.cwd().createFileAtomic(io, asset, .{ .replace = true });
-    defer file.deinit(io);
-    try file.file.writeStreamingAll(io, header);
-    try file.replace(io);
-}
-
 /// A null output selects the loopback development server; releases use staging.
 fn arguments(
     allocator: std.mem.Allocator,
@@ -262,7 +242,6 @@ fn indexSearch(allocator: std.mem.Allocator, io: std.Io, staging: []const u8, ex
 /// validation failures preserve the previous output; failed renames restore it.
 pub fn build(allocator: std.mem.Allocator, io: std.Io, options: Options) !Result {
     try preflight(allocator, io, options.site_directory);
-    try prepareEnvironmentData(allocator, io, options.site_directory);
     const destination = try std.fs.path.resolveAlloc(allocator, &.{
         try std.process.currentPathAlloc(io, allocator), options.output_directory,
     });

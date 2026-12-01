@@ -4,14 +4,235 @@
 .date = .date("2026-11-18T00:00:00"),
 .layout = "environment-variables.shtml",
 .custom = .{
-    // .reference_source = "zml/reference/environment-variables",
-    // .related_reference = "",
     .product = "LLMD",
     .doc_section = "Reference",
     .environment_initial_variable = "GOOGLE_APPLICATION_CREDENTIALS",
     .launch_modes = [
         .{ .id = "docker", .label = "Docker", .command_label = "Docker options before the image", .flow = ["Host environment", "Docker options", "LLMD container"] },
         .{ .id = "native", .label = "Native", .command_label = "Shell", .flow = ["Host shell", "LLMD process"] },
+    ],
+    .environment_groups = [
+        .{ .id = "model-storage-and-credentials", .label = "Model access", .variables = [
+            .{
+                .name = "HF_TOKEN",
+                .llmd_aliases = ["model-storage-setup", "gated-model-access"],
+                .fallback = "When unset, the loader tries $HOME/.cache/huggingface/token, then uses anonymous access if no token is available.",
+                .effect = "An explicit value overrides the token file. An empty value skips the token file.",
+                .example = "bazel run //tools/hf -- auth login",
+                .launch = .{
+                    .docker = .{
+                        .id = "docker-forward-hf-token",
+                        .aliases = ["pass-variables-to-docker", "pass-variables-to-docker-heading"],
+                        .hint = "For a gated model, request access and export an approved read token as HF_TOKEN on the host. Docker forwards the host value when it is exported.",
+                        .command = "-e HF_TOKEN",
+                    },
+                    .native = .{
+                        .id = "native-hf-token",
+                        .aliases = ["native-process-environment", "native-process-environment-heading"],
+                        .hint = "For a gated model, request access and export an approved read token as HF_TOKEN before launch. Replace org/repo with your model.",
+                        .command = "llmd --model=hf://org/repo",
+                    },
+                },
+            },
+            .{
+                .name = "AWS_ACCESS_KEY_ID",
+                .fallback = "Unset. The S3 loader uses anonymous requests if either access key variable is unset.",
+                .effect = "Supplies the access key ID for signing S3 requests together with AWS_SECRET_ACCESS_KEY.",
+            },
+            .{
+                .name = "AWS_SECRET_ACCESS_KEY",
+                .fallback = "Unset. The S3 loader uses anonymous requests if either access key variable is unset.",
+                .effect = "Supplies the secret key for signing S3 requests together with AWS_ACCESS_KEY_ID.",
+            },
+            .{
+                .name = "AWS_ENDPOINT_URL",
+                .fallback = "First choice, ahead of AWS_ENDPOINT_URL_S3. With both unset, the default is https://s3.amazonaws.com.",
+                .effect = "Selects the S3 endpoint.",
+            },
+            .{
+                .name = "AWS_ENDPOINT_URL_S3",
+                .fallback = "Used when AWS_ENDPOINT_URL is unset. With both unset, the default is https://s3.amazonaws.com.",
+                .effect = "Selects the S3 endpoint.",
+            },
+            .{
+                .name = "AWS_REGION",
+                .fallback = "First choice, ahead of AWS_DEFAULT_REGION. With both unset, the default is us-east-1.",
+                .effect = "Selects the region for S3 request signing.",
+                .example = "export AWS_REGION=us-east-1",
+            },
+            .{
+                .name = "AWS_DEFAULT_REGION",
+                .fallback = "Used when AWS_REGION is unset. With both unset, the default is us-east-1.",
+                .effect = "Selects the region for S3 request signing.",
+            },
+            .{
+                .name = "GOOGLE_APPLICATION_CREDENTIALS",
+                .fallback = "When unset, the loader tries $HOME/.config/gcloud/application_default_credentials.json on Linux and macOS. With no usable file, it can try GCE metadata, then anonymous access.",
+                .effect = "Selects the Application Default Credentials file for the Google Cloud Storage loader.",
+                .example = "export GOOGLE_APPLICATION_CREDENTIALS=/path/to/adc.json",
+                .launch = .{
+                    .docker = .{
+                        .id = "docker-gcs-credentials",
+                        .hint = "Replace the host file path. Mount it read-only and pass the container path.",
+                        .command = "--mount type=bind,source=/absolute/path/to/adc.json,target=/run/gcs-adc.json,readonly \\\n-e GOOGLE_APPLICATION_CREDENTIALS=/run/gcs-adc.json",
+                    },
+                    .native = .{
+                        .id = "native-gcs-credentials",
+                        .hint = "Use a credentials file the LLMD process can read. Export its path before launch.",
+                        .command = "export GOOGLE_APPLICATION_CREDENTIALS=/absolute/path/to/adc.json",
+                    },
+                },
+            },
+        ] },
+        .{ .id = "llmd-outbound-proxies", .label = "Network", .llmd_only = true, .variables = [
+            .{
+                .name = "https_proxy",
+                .fallback = "Checks https_proxy, HTTPS_PROXY, all_proxy, and ALL_PROXY in order. The first nonempty value wins. Default is a direct connection.",
+                .effect = "Routes HTTPS model downloads from LLMD through a proxy.",
+                .launch = .{
+                    .docker = .{ .hint = "Export your proxy URL as https_proxy on the host first.", .command = "-e https_proxy" },
+                    .native = .{ .hint = "Replace the example with your proxy URL.", .command = "export https_proxy=http://proxy.example:3128" },
+                },
+            },
+            .{
+                .name = "HTTPS_PROXY",
+                .fallback = "Used when https_proxy is unset or empty. Takes precedence over all_proxy and ALL_PROXY.",
+                .effect = "Routes HTTPS model downloads from LLMD through a proxy.",
+            },
+            .{
+                .name = "http_proxy",
+                .fallback = "Checks http_proxy, HTTP_PROXY, all_proxy, and ALL_PROXY in order. The first nonempty value wins. Default is a direct connection.",
+                .effect = "Routes HTTP model downloads from LLMD through a proxy.",
+                .launch = .{
+                    .docker = .{ .hint = "Export your proxy URL as http_proxy on the host first.", .command = "-e http_proxy" },
+                    .native = .{ .hint = "Replace the example with your proxy URL.", .command = "export http_proxy=http://proxy.example:3128" },
+                },
+            },
+            .{
+                .name = "HTTP_PROXY",
+                .fallback = "Used when http_proxy is unset or empty. Takes precedence over all_proxy and ALL_PROXY.",
+                .effect = "Routes HTTP model downloads from LLMD through a proxy.",
+            },
+            .{
+                .name = "all_proxy",
+                .fallback = "Used when both protocol-specific variables are unset or empty. Takes precedence over ALL_PROXY.",
+                .effect = "Supplies a fallback proxy for HTTP and HTTPS model downloads.",
+            },
+            .{
+                .name = "ALL_PROXY",
+                .fallback = "Used when the protocol-specific variables and all_proxy are unset or empty.",
+                .effect = "Supplies a fallback proxy for HTTP and HTTPS model downloads.",
+            },
+        ] },
+        .{ .id = "perf", .label = "Performance tuning", .variables = [
+            .{
+                .name = "XLA_FLAGS",
+                .fallback = "Uses the selected backend's defaults when unset.",
+                .effect = "Passes compiler flags for XLA based plugins. Can eg be used to save compiler outputs, or tweak compiler optimizations.",
+                .example = "export XLA_FLAGS=\"--xla_dump_to=/path/to/dumps --xla_dump_hlo_as_text\"",
+                .source = "https://openxla.org/xla/flags_guidance",
+                .source_label = "OpenXLA flags list",
+            },
+            .{
+                .name = "NEURON_CC_FLAGS",
+                .fallback = "Default Neuron compiler behavior",
+                .effect = "An explicit value overrides the AWS Neuron compiler flags.",
+            },
+            .{
+                .name = "LLMD_PROFILE_DEVICE_ONLY",
+                .llmd_only = true,
+                .llmd_aliases = ["llmd-profiling"],
+                .fallback = "Host traces included",
+                .effect = "Controls how to set the ",
+                .launch = .{
+                    .docker = .{ .hint = "Pass the value to the LLMD container.", .command = "-e LLMD_PROFILE_DEVICE_ONLY=1" },
+                    .native = .{ .hint = "Set the value before starting LLMD.", .command = "export LLMD_PROFILE_DEVICE_ONLY=1" },
+                },
+            },
+            .{
+                .name = "SKIP_PJRT_PROFILER",
+                .fallback = "Unset.",
+                .effect = "When using a vendor profiler like nsys or rocprof to profile a ZML program (or LLMD), it's best to disable PJRT profiling that can interfer.",
+                .example = "export SKIP_PJRT_PROFILER=true",
+                .source = "https://openxla.org/xla/flags_guidance",
+                .source_label = "OpenXLA flags list",
+            },
+        ] },
+        .{ .id = "llmd-reporting-controls", .label = "Reporting", .llmd_only = true, .variables = [
+            .{
+                .name = "DO_NOT_TRACK",
+                .fallback = "Usage statistics and crash reporting are enabled by default.",
+                .effect = "Set to 1 to disable usage statistics and crash reporting. Also available as LLMD_NO_USAGE_STATS",
+                .launch = .{
+                    .docker = .{ .hint = "Pass the value to the LLMD container.", .command = "-e DO_NOT_TRACK=1" },
+                    .native = .{ .hint = "Set the value before starting LLMD.", .command = "export DO_NOT_TRACK=1" },
+                },
+            },
+            .{
+                .name = "SENTRY_DSN",
+                .fallback = "zml.ai sentry dashboard",
+                .effect = "Supplies the DSN required to enable crash reporting.",
+            },
+            .{
+                .name = "LLMD_USAGE_STATS_ENDPOINT",
+                .fallback = "zml.ai post hog endpoint",
+                .effect = "Supplies the endpoint required to enable usage statistics together with LLMD_POSTHOG_TOKEN.",
+            },
+            .{
+                .name = "LLMD_SENTRY_HANDLER_PATH",
+                .fallback = "Uses the packaged crash handler path when unset.",
+                .effect = "Allows maintainers to override the crash handler path.",
+            },
+        ] },
+        .{ .id = "backend-specific-settings", .label = "Backend settings", .variables = [
+            .{
+                .name = "TF_CPP_MIN_LOG_LEVEL",
+                .fallback = "No logs (3)",
+                .effect = "Control verbosity of XLA runtime. 0: all messages are logged, 1: warnings and erros are logged, 2: errors are logged, 3: no logs",
+                .example = "export TF_CPP_MIN_LOG_LEVEL=1",
+            },
+            .{
+                .name = "ROCPROFILER_LOG_LEVEL",
+                .fallback = "error when unset.",
+                .effect = "Controls ROCm profiler logging.",
+            },
+            .{
+                .name = "CCL_LOG_LEVEL",
+                .fallback = "error when unset.",
+                .effect = "Controls Intel oneAPI collective library logging.",
+            },
+            .{
+                .name = "NEURON_RT_LOG_LEVEL",
+                .fallback = "error when unset.",
+                .effect = "Controls AWS Neuron runtime logging.",
+                .launch = .{
+                    .docker = .{ .hint = "Pass the log level to the LLMD container.", .command = "-e NEURON_RT_LOG_LEVEL=error" },
+                    .native = .{ .hint = "Set the log level before starting LLMD.", .command = "export NEURON_RT_LOG_LEVEL=error" },
+                },
+            },
+            .{
+                .name = "FURIOSA_SDK_ROOT",
+                .fallback = "Set by the pinned loader.",
+                .effect = "Points to the packaged Furiosa SDK.",
+            },
+        ] },
+        .{ .id = "vanity", .label = "Vanity", .variables = [
+            .{
+                .name = "NO_COLOR",
+                .effect = "Disable loco colors",
+                .fallback = "use colors only in tty",
+            },
+            .{
+                .name = "CLICOLOR_FORCE",
+                .effect = "Force loco colors",
+                .fallback = "use colors only in tty",
+            },
+            .{
+                .name = "COLORTERM / TERM",
+                .effect = "Helps select the logo's color depth.",
+                .fallback = "Ansi colors",
+            },
+        ] },
     ],
 },
 ---

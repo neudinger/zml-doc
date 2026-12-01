@@ -49,7 +49,7 @@
                 <ctx :if="$ctx.environment">
                   <ul>
                     <ctx :if="$ctx.llmd_environment"><li><a href="#launch-context">Variable index</a></li></ctx>
-                    <ctx :loop="$site.asset('zml-environment-frontmatter.ziggy').ziggy().get('custom').get('environment_groups')">
+                    <ctx :loop="$page.custom.get('environment_groups')">
                       <ctx :if="$ctx.llmd_environment.or($loop.it.has('llmd_only').not()).and($ctx.llmd_environment.not().or($loop.it.has('zml_only').not()))">
                         <li><a href="$loop.it.get('id').prefix('#')" :text="$loop.it.get('label')"></a></li>
                       </ctx>

@@ -23,7 +23,7 @@
         <div class="environment-index-layout">
           <div class="environment-index-names" role="group" aria-label="Variables in this group" hidden></div>
           <div class="environment-index-records">
-            <ctx :loop="$site.asset('zml-environment-frontmatter.ziggy').ziggy().get('custom').get('environment_groups')">
+            <ctx :loop="$page.custom.get('environment_groups')">
               <ctx :if="$ctx.llmd_environment.or($loop.it.has('llmd_only').not()).and($ctx.llmd_environment.not().or($loop.it.has('zml_only').not()))">
                 <section class="environment-index-group" aria-labelledby="$loop.it.get('id')" data-group="$loop.it.get('label')">
                   <h2 id="$loop.it.get('id')" :text="$loop.it.get('label')"></h2>
