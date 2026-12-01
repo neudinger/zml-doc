@@ -10,11 +10,6 @@
         .{ .id = "tpu", .name = "Google TPU" },
         .{ .id = "furiosa", .name = "Furiosa RNGD" },
     ],
-    .catalogs = [
-        .{ .id = "chat", .heading = "Chat", .description = "Choose a model and backend to configure a launch. Drafters include native support and reported external pairings; a configuration link does not establish a passing hardware test.", .anchor = "choose-a-checkpoint" },
-        .{ .id = "decision", .heading = "Decision", .description = "Configure a server for /v1/systemone. StartLux requires an LLMD build with StartLux Decision support. Backend-specific Decision results are pending.", .anchor = "decision-checkpoints" },
-        .{ .id = "embeddings", .heading = "Embeddings", .description = "Configure a server for /v1/embeddings. Use an LLMD build with the embeddings endpoint. Backend-specific results for this model are pending.", .anchor = "embedding-checkpoints" },
-    ],
     .chat = [
         .{
             .id = "Qwen/Qwen3.8-27B",

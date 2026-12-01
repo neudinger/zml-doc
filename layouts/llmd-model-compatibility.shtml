@@ -5,17 +5,13 @@
 </head>
 <div id="document-overview"></div>
 <div id="document-body">
-  <div class="prose" data-pagefind-body>
-    <ctx :html="$page.contentSection('introduction')"></ctx>
-    <ctx :html="$page.contentSection('catalog-legend')"></ctx>
-  </div>
   <ctx inventory="$site.asset('models.ziggy').ziggy()" configure="$site.page('llmd/tutorial/start').link()">
-    <ctx :loop="$ctx.inventory.get('catalogs')">
-      <ctx group="$loop.it">
-        <section class="prose" data-model-catalog="$ctx.group.get('id')" data-pagefind-body aria-labelledby="$ctx.group.get('anchor')">
-          <h2 id="$ctx.group.get('anchor')" :text="$ctx.group.get('heading')"></h2>
-          <p :text="$ctx.group.get('description')"></p>
-          <ctx :if="$ctx.group.get('id').eql('chat')">
+    <ctx :loop="$ctx.inventory.iterate()">
+      <ctx group="$loop.it.key" :if="$loop.it.key.eql('backends').not()">
+        <ctx anchor="$ctx.group.eql('chat').then('choose-a-checkpoint', $ctx.group.eql('decision').then('decision-checkpoints', 'embedding-checkpoints'))">
+        <section class="prose" data-model-catalog="$ctx.group" data-pagefind-body aria-labelledby="$ctx.anchor">
+          <ctx :html="$page.contentSection($ctx.group.prefix('catalog-'))"></ctx>
+          <ctx :if="$ctx.group.eql('chat')">
             <span id="external-drafters" data-toc-alias></span>
             <span id="routine-configurations" data-toc-alias></span>
           </ctx>
@@ -32,32 +28,32 @@
                 <label class="model-catalog-field">Precision
                   <select name="precision"><option value="">All precisions</option></select>
                 </label>
-                <label class="model-catalog-pairings" :if="$ctx.group.get('id').eql('chat')"><input type="checkbox" name="pairings"> External drafters only</label>
+                <label class="model-catalog-pairings" :if="$ctx.group.eql('chat')"><input type="checkbox" name="pairings"> External drafters only</label>
               </div>
             </details>
           </div>
           <p class="model-catalog-status" role="status" data-pagefind-ignore></p>
           <p data-model-empty hidden data-pagefind-ignore>No models match these filters.</p>
           <div class="model-catalog-navigator">
-            <div data-model-results role="region" aria-label="$ctx.group.get('heading')">
+            <div data-model-results role="region" aria-labelledby="$ctx.anchor">
               <div class="model-catalog-table">
                 <table>
                   <thead><tr><th>Model</th><th>Family</th>
                     <ctx :loop="$ctx.inventory.get('backends')"><th :text="$loop.it.get('name')"></th></ctx>
                   </tr></thead>
                   <tbody>
-                    <ctx :loop="$ctx.inventory.get($ctx.group.get('id'))">
+                    <ctx :loop="$ctx.inventory.get($ctx.group)">
                       <ctx model="$loop.it">
                         <tr data-checkpoint="$ctx.model.get('id')" data-family="$ctx.model.get('family')" data-precision="$ctx.model.get('precision')">
                           <td>
                             <a href="$ctx.model.get('id').prefix('https://huggingface.co/')"><code :text="$ctx.model.get('id')"></code></a>
-                            <ctx :if="$ctx.group.get('id').eql('chat')">
+                            <ctx :if="$ctx.group.eql('chat')">
                               <span id="$ctx.model.get('id').prefix('routine-').suffix('--standard')"></span>
                               <span id="$ctx.model.get('id').prefix('routine-').suffix('--native')"></span>
                               <span id="$ctx.model.get('id').prefix('routine-').suffix('--external')"></span>
                             </ctx>
-                            <span :if="$ctx.group.get('id').eql('chat').not()" id="$ctx.model.get('id').prefix('request-').suffix('--', $ctx.group.get('id'))"></span>
-                            <ul data-model-drafters :if="$ctx.group.get('id').eql('chat')">
+                            <span :if="$ctx.group.eql('chat').not()" id="$ctx.model.get('id').prefix('request-').suffix('--', $ctx.group)"></span>
+                            <ul data-model-drafters :if="$ctx.group.eql('chat')">
                               <ctx :loop="$ctx.model.get('drafters')"><li id="$ctx.model.get('id').prefix('pair-').suffix('--', $loop.it)" data-drafter="$loop.it" :text="$loop.it"></li></ctx>
                             </ul>
                             <ul data-model-sources>
@@ -74,7 +70,7 @@
                               <td>
                                 <ctx :if="$ctx.model.get('backends').has($ctx.backend)">
                                   <code :text="$ctx.model.get('backends').get($ctx.backend)"></code>
-                                  <a data-backend="$ctx.backend" href="$ctx.configure.suffix('?model=', $ctx.model.get('id'), '&backend=', $ctx.backend, '&request=', $ctx.group.get('id'))">Configure launch</a>
+                                  <a data-backend="$ctx.backend" href="$ctx.configure.suffix('?model=', $ctx.model.get('id'), '&backend=', $ctx.backend, '&request=', $ctx.group)">Configure launch</a>
                                 </ctx>
                                 <span :if="$ctx.model.get('backends').has($ctx.backend).not()">—</span>
                               </td>
@@ -87,13 +83,14 @@
                 </table>
               </div>
 
-              <section id="$ctx.group.get('id').prefix('model-catalog-recipe-')" class="model-catalog-recipe" aria-label="Selected configuration" hidden data-pagefind-ignore>
+              <section id="$ctx.group.prefix('model-catalog-recipe-')" class="model-catalog-recipe" aria-label="Selected configuration" hidden data-pagefind-ignore>
                 <div class="command-shell" data-model-launch data-copy-label="Copy LLMD install and start commands"><p><span class="command-language icon-code">Host shell</span></p><pre><code class="sh"></code></pre></div>
                 <select class="model-catalog-drafter" name="drafter" aria-label="Drafter"></select>
               </section>
             </div>
           </div>
         </section>
+        </ctx>
       </ctx>
     </ctx>
   </ctx>

@@ -141,8 +141,8 @@
   </div>
   <div hidden data-llmd-models data-pagefind-ignore>
     <ctx inventory="$site.asset('models.ziggy').ziggy()">
-      <ctx :loop="$ctx.inventory.get('catalogs')">
-        <ctx capability="$loop.it.get('id')">
+      <ctx :loop="$ctx.inventory.iterate()">
+        <ctx capability="$loop.it.key" :if="$loop.it.key.eql('backends').not()">
           <ctx :loop="$ctx.inventory.get($ctx.capability)">
             <div data-checkpoint="$loop.it.get('id')" data-family="$loop.it.get('family')" data-capability="$ctx.capability">
               <ctx :if="$ctx.capability.eql('chat')">
