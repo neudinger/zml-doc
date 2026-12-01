@@ -79,7 +79,7 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
     return { cell, backend };
   });
 
-  // Every row is rendered from the corresponding list in models.ziggy.
+  // Every row is rendered from the models.ziggy inventory using its capability flags.
   const profiles = new Map(rows.map(row => {
     const drafters = Array.from(row.querySelectorAll("[data-drafter]"), item => ({ id: item.dataset.drafter }));
     for (const item of row.querySelectorAll("[data-drafter][id]")) {

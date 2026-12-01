@@ -6,8 +6,8 @@
 <div id="document-overview"></div>
 <div id="document-body">
   <ctx inventory="$site.asset('models.ziggy').ziggy()" configure="$site.page('llmd/tutorial/start').link()">
-    <ctx :loop="$ctx.inventory.iterate()">
-      <ctx group="$loop.it.key" :if="$loop.it.key.eql('backends').not()">
+    <ctx :loop="$ctx.inventory.get('capabilities')">
+      <ctx group="$loop.it">
         <ctx anchor="$ctx.group">
         <section class="prose" data-model-catalog="$ctx.group" data-pagefind-body aria-labelledby="$ctx.anchor">
           <span id="$ctx.group.eql('chat').then('choose-a-checkpoint', $ctx.group.eql('decision').then('decision-checkpoints', 'embedding-checkpoints'))" data-toc-alias></span>
@@ -43,8 +43,8 @@
                     <ctx :loop="$ctx.inventory.get('backends')"><th :text="$loop.it.get('name')"></th></ctx>
                   </tr></thead>
                   <tbody>
-                    <ctx :loop="$ctx.inventory.get($ctx.group)">
-                      <ctx model="$loop.it">
+                    <ctx :loop="$ctx.inventory.get('models')">
+                      <ctx model="$loop.it" :if="$loop.it.get($ctx.group)">
                         <tr data-checkpoint="$ctx.model.get('id')" data-family="$ctx.model.get('family')" data-precision="$ctx.model.get('precision')">
                           <td>
                             <a href="$ctx.model.get('id').prefix('https://huggingface.co/')"><code :text="$ctx.model.get('id')"></code></a>
