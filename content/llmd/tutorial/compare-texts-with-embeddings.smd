@@ -8,7 +8,7 @@
 # [Start the embedding model]($heading.id('start-the-embedding-model'))
 
 Choose `Qwen/Qwen3-Embedding-8B` and your backend in the
-[Embeddings catalog]($link.page('llmd/reference/model-compatibility').unsafeRef('embedding-checkpoints')),
+[Embeddings catalog]($link.page('llmd/reference/models').ref('embeddings')),
 then choose **Configure launch**. Use an LLMD build with the embeddings
 endpoint. Start the server and send the
 [first embeddings request]($link.page('llmd/tutorial/start').unsafeRef('send-an-embeddings-request'))

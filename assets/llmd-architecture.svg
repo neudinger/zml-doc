@@ -481,7 +481,7 @@
     <text x="970" y="1030" class="n-sub" text-anchor="start">computation partitioned by XLA</text>
   </g>
   <g data-component="platforms" data-section="platforms" aria-label="Platforms">
-    <desc>The diagram lists eight framework targets reached through PJRT plugins and custom kernel languages. Published LLMD launch combinations are listed in Model compatibility.</desc>
+    <desc>The diagram lists eight framework targets reached through PJRT plugins and custom kernel languages. Published LLMD launch combinations are listed in Models.</desc>
     <rect x="10" y="1070" width="1220" height="128" rx="14" class="band plat" />
     <text x="24" y="1094" class="panel-title plat" text-anchor="start">Platforms</text>
   </g>

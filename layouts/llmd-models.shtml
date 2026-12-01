@@ -1,15 +1,16 @@
 <extend template="content.shtml">
 <head id="site-head">
   <link rel="modulepreload" href="$site.asset('llmd-launch-commands.js').link()">
-  <script type="module" src="$site.asset('model-catalog.js').link()"></script>
+  <script type="module" src="$site.asset('llmd-models.js').link()"></script>
 </head>
 <div id="document-overview"></div>
 <div id="document-body">
   <ctx inventory="$site.asset('models.ziggy').ziggy()" configure="$site.page('llmd/tutorial/start').link()">
     <ctx :loop="$ctx.inventory.iterate()">
       <ctx group="$loop.it.key" :if="$loop.it.key.eql('backends').not()">
-        <ctx anchor="$ctx.group.eql('chat').then('choose-a-checkpoint', $ctx.group.eql('decision').then('decision-checkpoints', 'embedding-checkpoints'))">
+        <ctx anchor="$ctx.group">
         <section class="prose" data-model-catalog="$ctx.group" data-pagefind-body aria-labelledby="$ctx.anchor">
+          <span id="$ctx.group.eql('chat').then('choose-a-checkpoint', $ctx.group.eql('decision').then('decision-checkpoints', 'embedding-checkpoints'))" data-toc-alias></span>
           <ctx :html="$page.contentSection($ctx.group.prefix('catalog-'))"></ctx>
           <ctx :if="$ctx.group.eql('chat')">
             <span id="external-drafters" data-toc-alias></span>

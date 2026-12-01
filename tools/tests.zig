@@ -143,7 +143,7 @@ test "URL normalization rejects invalid escapes and paths outside the site root"
 
 fn checkDrafterHandoffs(fixture: *Fixture) !void {
     const allocator = fixture.arena.allocator();
-    const html = try files.read(allocator, std.testing.io, try fixture.path("dist/llmd/reference/model-compatibility/index.html"));
+    const html = try files.read(allocator, std.testing.io, try fixture.path("dist/llmd/reference/models/index.html"));
     const catalog_start = std.mem.cut(u8, html, "data-model-catalog=\"chat\"") orelse return error.MissingCatalog;
     const catalog = (std.mem.cut(u8, catalog_start[1], "</table>") orelse return error.MissingCatalog)[0];
     const launch_route = "/llmd/tutorial/start/";
@@ -225,7 +225,7 @@ fn checkProductLinks(fixture: *Fixture, zml_hidden: bool) !void {
     try std.testing.expectEqual(!zml_hidden, std.mem.indexOf(u8, home, "id=\"build-with-zml\"") != null);
     for ([_][]const u8{
         "dist/llmd/index.html",
-        "dist/llmd/reference/model-compatibility/index.html",
+        "dist/llmd/reference/models/index.html",
         "dist/llmd/reference/environment-variables/index.html",
     }) |path| {
         const page = try files.read(allocator, std.testing.io, try fixture.path(path));

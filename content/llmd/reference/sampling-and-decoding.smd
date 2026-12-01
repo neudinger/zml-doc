@@ -34,13 +34,13 @@ llmd --model=hf://Qwen/Qwen3-4B \
 Standard decoding takes only the target model. Native multi-token prediction
 (MTP) uses the target's own drafter, as shown with `Qwen/Qwen3.8-Flash-Next`.
 The external example loads a compatible target and drafter from Hugging Face at launch.
-See [Model compatibility](/llmd/reference/model-compatibility/) for other models and modes.
+See [Models](/llmd/reference/models/) for other models and modes.
 
 
 # [External drafter options]($heading.id('external-drafter-options'))
 
 Select the exact model, backend, and drafter under
-[External drafters]($link.page('llmd/reference/model-compatibility').unsafeRef('external-drafters')),
+[External drafters]($link.page('llmd/reference/models').unsafeRef('external-drafters')),
 then choose **Configure launch**. External pairings use LLMD's defaults unless
 you supply an override or select a preset with its own settings.
 Omit `--speculative-draft-count` to use the count derived from the model

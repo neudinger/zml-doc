@@ -65,7 +65,7 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
     "Google TPU": { key: "tpu", short: "TPU" },
     "Furiosa RNGD": { key: "furiosa", short: "RNGD" },
   };
-  table.setAttribute("aria-label", "Model compatibility by backend");
+  table.setAttribute("aria-label", "Models by backend");
   table.setAttribute("role", "table");
   table.createTHead().append(header);
   header.cells[0].scope = "col";

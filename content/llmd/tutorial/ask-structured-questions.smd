@@ -13,7 +13,7 @@ asks a follow-up for cats, and rates playfulness on a three-label scale.
 
 # [Send a Decision request]($heading.id('send-a-decision-request'))
 
-In the [Decision catalog]($link.page('llmd/reference/model-compatibility').unsafeRef('decision-checkpoints')),
+In the [Decision catalog]($link.page('llmd/reference/models').ref('decision')),
 choose `LiquidAI/LFM3-1.7B` and your backend, then choose **Configure launch**.
 The catalog also lists the StartLux Decision v1.1 Instant and AutoThink
 models. Use the generated commands to start LLMD

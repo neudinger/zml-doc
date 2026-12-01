@@ -45,7 +45,7 @@ The [engine]($text.id('component-engine')) prepares input, schedules model execu
 
 
 See [Optimize batch size](/llmd/howto/optimize-batch-size/) for scheduler and cache flags,
-and [External drafters]($link.page('llmd/reference/model-compatibility').unsafeRef('external-drafters')) for model pairings.
+and [External drafters]($link.page('llmd/reference/models').unsafeRef('external-drafters')) for model pairings.
 
 ## [Execution setup]($heading.id('engine-execution-setup'))
 
@@ -81,7 +81,7 @@ The optional [DSpark drafter]($text.id('component-dspark-drafter')) uses one dec
 | [mHC]($text.id('component-mhc')) | Mixes residual streams before and after attention and expert computation. |
 | [Paged caches]($text.id('component-paged-caches')) | Window KV uses FP8. Compressed KV and indexer keys use FP4. |
 
-The [model compatibility catalog](/llmd/reference/model-compatibility/) lists the published launch recipes for this model.
+The [models catalog](/llmd/reference/models/) lists the published launch recipes for this model.
 
 # [Kernel implementations]($heading.id('kernels'))
 
@@ -151,7 +151,7 @@ Flash Linear Attention, DeepGEMM mHC and DeepSelect as examples of kernel implem
 
 The [framework targets]($text.id('component-platforms')) below show each platform’s runtime and kernel languages.
 To deploy a server, check the [LLMD distributions](/llmd/reference/hardware-compatibility/)
-and the [model recipes](/llmd/reference/model-compatibility/) for your hardware.
+and the [model recipes](/llmd/reference/models/) for your hardware.
 
 | Framework target | Runtime or architecture | Kernel languages shown |
 | --- | --- | --- |

@@ -1,0 +1,25 @@
+---
+.title = "Models",
+.description = "Supported models, platforms, and launch configurations.",
+.date = .date("2026-11-16T00:00:00"),
+.layout = "llmd-models.shtml",
+.custom = .{ .doc_section = "Reference" },
+---
+
+[]($section.id('catalog-chat'))
+
+# [Chat]($heading.id('chat'))
+
+Choose a chat model, platform and a drafter to generate a launch command.
+
+[]($section.id('catalog-decision'))
+
+# [Decision]($heading.id('decision'))
+
+Choose a decision model and platform to generate a launch command.
+
+[]($section.id('catalog-embeddings'))
+
+# [Embeddings]($heading.id('embeddings'))
+
+Choose an embedding model and platform to generate a launch command.

@@ -107,7 +107,7 @@
                 .{
                     .label = "Compatibility",
                     .pages = [
-                        .{ .path = "llmd/reference/model-compatibility", .label = "Model compatibility", .icon = "icon-boxes" },
+                        .{ .path = "llmd/reference/models", .label = "Models", .icon = "icon-boxes" },
                         .{ .path = "llmd/reference/hardware-compatibility", .label = "Hardware compatibility", .icon = "icon-cpu" },
                     ],
                 },
