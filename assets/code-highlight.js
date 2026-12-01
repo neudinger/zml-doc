@@ -2,6 +2,14 @@
   const prism = window.Prism;
   if (!prism) return;
 
+  prism.languages.insertBefore("bash", "parameter", {
+    "zml-long-option": {
+      pattern: /(^|\s)--[a-zA-Z][\w-]*(?=[=\s]|$)/,
+      lookbehind: true,
+      alias: "variable",
+    },
+  });
+
   prism.languages.insertBefore("bash", "function", {
     "zml-command": {
       pattern: /(^[ \t]*)(?:bazel|bazelisk|brew|docker|llmd|nvidia-smi|uvx|zml-smi)(?=\s|$)/m,

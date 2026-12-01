@@ -19,6 +19,37 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
   const familyResults = navigator.querySelector("#model-catalog-family");
   const panel = catalog.querySelector(".model-catalog-recipe");
   const drafterSelect = panel.querySelector('select[name="drafter"]');
+  drafterSelect.hidden = true;
+  const drafterButton = document.createElement("button");
+  drafterButton.type = "button";
+  drafterButton.className = "model-catalog-drafter";
+  drafterButton.setAttribute("aria-label", "Choose drafter");
+  drafterButton.setAttribute("aria-haspopup", "menu");
+  const drafterMenu = document.createElement("div");
+  drafterMenu.id = "model-catalog-drafter-menu";
+  drafterMenu.className = "model-catalog-drafter-menu";
+  drafterMenu.setAttribute("popover", "auto");
+  drafterMenu.setAttribute("role", "menu");
+  drafterMenu.setAttribute("aria-label", "Drafter");
+  drafterButton.setAttribute("popovertarget", drafterMenu.id);
+  panel.append(drafterButton, drafterMenu);
+  drafterMenu.addEventListener("keydown", event => {
+    const items = [...drafterMenu.querySelectorAll("button")];
+    const index = items.indexOf(document.activeElement);
+    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+      event.preventDefault();
+      const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1
+        : (index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+      items[next].focus();
+    }
+  });
+  drafterMenu.addEventListener("toggle", event => {
+    drafterButton.setAttribute("aria-expanded", String(event.newState === "open"));
+    if (event.newState === "open") {
+      positionDrafter();
+      drafterMenu.querySelector('[aria-checked="true"]')?.focus();
+    }
+  });
   const launchCode = panel.querySelector("[data-model-launch] code");
   const detailRow = document.createElement("tr");
   detailRow.className = "model-catalog-detail-row";
@@ -200,7 +231,7 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
   }
 
   function selectRecipe(recipe) {
-    const previousDrafter = selected?.name === recipe?.name ? drafterSelect.value : "";
+    const previousDrafter = selected?.name === recipe?.name ? drafterSelect.value : undefined;
     selected?.button.setAttribute("aria-pressed", "false");
     selected?.row.removeAttribute("data-selected-model");
     selected = recipe;
@@ -214,30 +245,87 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
     recipe.row.after(detailRow);
     recipe.button.setAttribute("aria-pressed", "true");
     recipe.row.setAttribute("data-selected-model", "");
-    const options = [new Option("No drafter", "")];
-    if (recipe.modes.some(mode => mode.id === "native")) options.push(new Option("Native", "native"));
+    const options = [new Option("none", "")];
+    if (recipe.modes.some(mode => mode.id === "native")) options.push(new Option("native", "native"));
     const external = new Set(recipe.drafters.map(drafter => drafter.id));
     for (const mode of recipe.modes) {
       if (mode.id === "external" && mode.drafter) external.add(mode.drafter);
     }
     for (const id of external) options.push(new Option(id, id));
     drafterSelect.replaceChildren(...options);
-    drafterSelect.value = options.some(option => option.value === previousDrafter) ? previousDrafter : "";
+    drafterSelect.value = options.some(option => option.value === previousDrafter) ? previousDrafter
+      : recipe.modes.some(mode => mode.id === "native") ? "native" : "";
     updateLaunch();
   }
 
   function updateLaunch() {
     const chat = (!capabilityFilter.value || capabilityFilter.value === "chat") && selected.requests.has("chat");
-    drafterSelect.hidden = !chat;
+    const hasDrafters = chat && drafterSelect.options.length > 1;
+    drafterButton.hidden = !hasDrafters;
+    if (drafterMenu.matches(":popover-open")) drafterMenu.hidePopover();
+    drafterMenu.replaceChildren(...[...drafterSelect.options].map(option => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.textContent = option.textContent;
+      item.setAttribute("role", "menuitemradio");
+      item.setAttribute("aria-checked", String(option.selected));
+      item.addEventListener("click", () => {
+        drafterSelect.value = option.value;
+        updateLaunch();
+        drafterButton.focus();
+      });
+      return item;
+    }));
     launchCode.textContent = launchCommand({
       backend: selected.key,
       checkpoint: selected.name,
-      drafter: chat ? drafterSelect.value : "",
-      hasDrafters: chat && drafterSelect.options.length > 1,
+      drafter: hasDrafters ? drafterSelect.value : "",
+      hasDrafters,
       port: 8000,
     });
     launchCode.dispatchEvent(new Event("codechange", { bubbles: true }));
+    drafterMenu.style.fontSize = getComputedStyle(launchCode).fontSize;
+    if (hasDrafters) {
+      const anchor = document.createElement("span");
+      anchor.className = "model-catalog-drafter-anchor";
+      anchor.setAttribute("aria-hidden", "true");
+      launchCode.append(anchor);
+      // Wrap the final argument without adding any text to the copied command.
+      const walker = document.createTreeWalker(launchCode, NodeFilter.SHOW_TEXT);
+      let start;
+      let node;
+      while ((node = walker.nextNode())) {
+        const newline = node.textContent.lastIndexOf("\n");
+        if (newline !== -1) start = { node, offset: newline + 1 };
+      }
+      if (start) {
+        const range = document.createRange();
+        range.setStart(start.node, start.offset);
+        range.setEndAfter(anchor);
+        const line = document.createElement("span");
+        line.className = "model-catalog-drafter-line";
+        line.append(range.extractContents());
+        range.insertNode(line);
+      }
+      drafterButton.title = drafterSelect.selectedOptions[0].textContent;
+      positionDrafter();
+    }
+
   }
+
+  function positionDrafter() {
+    const anchor = launchCode.querySelector(".model-catalog-drafter-line");
+    if (!anchor || drafterButton.hidden) return;
+    const box = panel.getBoundingClientRect();
+    const point = anchor.getBoundingClientRect();
+    drafterButton.style.left = `${point.left - box.left - panel.clientLeft}px`;
+    drafterButton.style.top = `${point.top - box.top - panel.clientTop}px`;
+    drafterButton.style.width = `${point.width}px`;
+    drafterButton.style.height = `${point.height}px`;
+    drafterMenu.style.left = `${Math.max(8, Math.min(point.left, innerWidth - Math.min(640, innerWidth - 16) - 8))}px`;
+    drafterMenu.style.top = `${point.bottom + 4}px`;
+  }
+  new ResizeObserver(positionDrafter).observe(panel);
 
   function updateFilters() {
     const query = search.value.trim().toLowerCase();
