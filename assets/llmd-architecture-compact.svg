@@ -1,4 +1,4 @@
-<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" id="llmd-compact-source-map" role="img" aria-label="LLMD on ZML. One LLMD engine serves OpenAI-compatible HTTP APIs and runs many models. Each model is written once in Zig from reusable components; Qwen 3.5 is shown as an embedding, a decoder layer of RMSNorm, Gated DeltaNet or attention, RMSNorm and MoE repeated N times, an LM head and sampling. Each operation picks the best kernel per platform, such as DeepGEMM MegaMoE, FlashMLA or FlashAttention, written in the most appropriate DSL. ZML compiles the models and kernels and runs them through the PJRT C API on NVIDIA, AMD, Google TPU, Trainium, Intel, Apple, Furiosa and CPU.">
+<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" id="llmd-compact-source-map" role="img" aria-label="LLMD on ZML. One LLMD engine serves OpenAI-compatible HTTP APIs and runs many models. Each model is written once in Zig from reusable components; Qwen 3.5 is shown as an embedding, a decoder layer of RMSNorm, Gated DeltaNet or attention, RMSNorm and MoE repeated N times, an LM head and sampling. Each operation picks the best kernel per platform, including Paged attention, Gated DeltaNet, MLA, mHC and Deepseek Indexer. ZML compiles the models and kernels and runs them through the Platform API on NVIDIA, AMD, Google TPU, Trainium, Intel, Apple, Furiosa and CPU.">
 <style>
 /* Source bands and typography from LLMD-ZML-compact.html. The in-page map
    inherits the site theme. The standalone image follows the system setting. */
@@ -71,7 +71,6 @@
 <text x="1448.5" y="130.2" class="l-item" text-anchor="middle">Observability · Prometheus</text>
 <rect x="197" y="23" width="511" height="36" rx="8" class="item client" data-source-group="Applications" data-source-title="Applications and agents" data-source-detail="Applications and agents send HTTP requests to LLMD. Chat clients can receive generated content as a stream." data-source-reference="component-applications"/>
 <text x="452.5" y="46.2" text-anchor="middle"><tspan class="l-strong">Applications and agents</tspan><tspan class="sub" dx="10" data-source-copy="client-type" data-annotation="">OpenAI-compatible clients</tspan></text>
-<text x="276.5" y="78.4" class="note" text-anchor="end" data-source-copy="client-protocol" data-annotation="">HTTP · streaming</text>
 <text x="44" y="175" class="t-group" text-anchor="start">Engine</text>
 <rect x="44" y="189" width="175" height="36" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="The Jinja2 engine in Zig formats conversation messages into the prompt expected by the selected chat model." data-source-reference="component-chat-templates"/>
 <text x="131.5" y="212.2" class="l-item" text-anchor="middle">Chat templates</text>
@@ -85,14 +84,14 @@
 <text x="131.5" y="388.2" class="l-item" text-anchor="middle">Mixed batching</text>
 <rect x="229" y="189" width="175" height="36" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="The engine stores attention keys and values in pages. Requests with a common prefix can reuse cached state." data-source-reference="component-paged-kv-cache"/>
 <text x="316.5" y="212.2" class="l-item" text-anchor="middle">Paged KV cache</text>
-<rect x="229" y="233" width="175" height="36" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="A drafter proposes candidate tokens for the target model to verify." data-source-reference="component-speculative-decoding"/>
-<text x="316.5" y="256.2" class="l-item" text-anchor="middle">Speculative decoding</text>
-<rect x="229" y="277" width="175" height="36" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="The host prepares the next execution step while the device runs the current one." data-source-reference="component-async-execution"/>
-<text x="316.5" y="300.2" class="l-item" text-anchor="middle">Async execution</text>
-<rect x="229" y="321" width="175" height="36" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="LLMD can divide tensors or experts across devices, or distribute inputs across model replicas." data-source-reference="component-parallelism"/>
-<text x="316.5" y="344.2" class="l-item" text-anchor="middle">Parallelism</text>
-<rect x="229" y="365" width="175" height="36" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="The engine prepares weights in the layout expected by the selected kernel." data-source-reference="component-weight-preparation"/>
-<text x="316.5" y="388.2" class="l-item" text-anchor="middle">Weight preparation</text>
+<rect x="229" y="233" width="175" height="36" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="The host prepares the next execution step while the device runs the current one." data-source-reference="component-async-execution"/>
+<text x="316.5" y="256.2" class="l-item" text-anchor="middle">Async execution</text>
+<rect x="229" y="277" width="175" height="36" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="LLMD can divide tensors or experts across devices, or distribute inputs across model replicas." data-source-reference="component-parallelism"/>
+<text x="316.5" y="300.2" class="l-item" text-anchor="middle">Parallelism</text>
+<rect x="229" y="321" width="175" height="36" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="The engine prepares weights in the layout expected by the selected kernel." data-source-reference="component-weight-preparation"/>
+<text x="316.5" y="344.2" class="l-item" text-anchor="middle">Weight preparation</text>
+<rect x="229" y="365" width="175" height="36" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="Requests with a common prompt prefix can reuse cached keys and values." data-source-reference="component-paged-kv-cache"/>
+<text x="316.5" y="388.2" class="l-item" text-anchor="middle">Prefix sharing</text>
 <path d="M424,157 L424,401" class="divider"/>
 <text x="444" y="175" class="t-group" text-anchor="start">Models</text>
 <text x="524" y="175" class="tagline" text-anchor="start" data-source-copy="model-tagline" data-annotation="">Each model is written once in Zig</text>
@@ -120,24 +119,20 @@
 <text x="1389" y="224.2" class="l-item" text-anchor="middle">LM head</text>
 <rect x="1464" y="201" width="92" height="36" rx="8" class="item comp" data-source-group="Qwen 3.5" data-source-reference="qwen-3-5" data-source-detail="The sampler uses the model’s output scores to select tokens for generation."/>
 <text x="1510" y="224.2" class="l-item" text-anchor="middle">Sampling</text>
-<rect x="565" y="289" width="112.9" height="36" rx="8" class="item comp" data-source-group="Reusable components" data-source-reference="qwen-3-5" data-source-detail="The embedding stage looks up a vector for each token ID and passes those vectors to the decoder."/>
-<text x="621.4" y="312.2" class="l-item" text-anchor="middle">Embedding</text>
-<rect x="685.9" y="289" width="103.9" height="36" rx="8" class="item comp" data-source-group="Reusable components" data-source-detail="The Qwen 3.5 row shows RMSNorm before the sequence operation and again before MoE." data-source-reference="qwen-3-5"/>
-<text x="737.8" y="312.2" class="l-item" text-anchor="middle">RMSNorm</text>
-<rect x="797.8" y="289" width="70.9" height="36" rx="8" class="item comp" data-source-group="Reusable components" data-source-detail="RoPE appears in the slide’s row of reusable model components." data-source-reference="qwen-3-5"/>
-<text x="833.2" y="312.2" class="l-item" text-anchor="middle">RoPE</text>
-<rect x="876.7" y="289" width="98.9" height="36" rx="8" class="item comp" data-source-group="Reusable components" data-source-detail="Attention appears both in the Qwen 3.5 decoder example and among the reusable components." data-source-reference="qwen-3-5"/>
-<text x="926.1" y="312.2" class="l-item" text-anchor="middle">Attention</text>
-<rect x="983.6" y="289" width="140.9" height="36" rx="8" class="item comp" data-source-group="Reusable components" data-source-detail="Gated DeltaNet appears both in the Qwen 3.5 decoder example and among the reusable components." data-source-reference="qwen-3-5"/>
-<text x="1054" y="312.2" class="l-item" text-anchor="middle">Gated DeltaNet</text>
-<rect x="1132.4" y="289" width="115.9" height="36" rx="8" class="item comp" data-source-group="Reusable components" data-source-detail="Sparse MLA appears in the slide’s row of reusable model components." data-source-reference="qwen-3-5"/>
-<text x="1190.4" y="312.2" class="l-item" text-anchor="middle">Sparse MLA</text>
-<rect x="1256.3" y="289" width="64.9" height="36" rx="8" class="item comp" data-source-group="Reusable components" data-source-detail="The Qwen 3.5 decoder example shows a mixture-of-experts block after its second RMSNorm." data-source-reference="qwen-3-5"/>
-<text x="1288.8" y="312.2" class="l-item" text-anchor="middle">MoE</text>
-<rect x="1329.2" y="289" width="67.9" height="36" rx="8" class="item comp" data-source-group="Reusable components" data-source-reference="qwen-3-5" data-source-detail="The example mixes residual streams before and after the attention and expert computations."/>
-<text x="1363.2" y="312.2" class="l-item" text-anchor="middle">mHC</text>
-<rect x="1405.1" y="289" width="98.9" height="36" rx="8" class="item comp" data-source-group="Reusable components" data-source-reference="qwen-3-5" data-source-detail="The sampler uses the model’s output scores to select tokens for generation."/>
-<text x="1454.6" y="312.2" class="l-item" text-anchor="middle">Sampling</text>
+<rect x="565" y="289" width="150" height="36" rx="8" class="item comp" data-source-group="Reusable components" data-source-detail="Reusable attention component that reads cached keys and values stored in pages." data-source-reference="qwen-3-5"/>
+<text x="640" y="312.2" class="l-item" text-anchor="middle">Paged attention</text>
+<rect x="723" y="289" width="154" height="36" rx="8" class="item comp" data-source-group="Reusable components" data-source-detail="Gated DeltaNet appears both in the Qwen 3.5 decoder example and among the reusable components." data-source-reference="qwen-3-5"/>
+<text x="800" y="312.2" class="l-item" text-anchor="middle">Gated DeltaNet</text>
+<rect x="885" y="289" width="132" height="36" rx="8" class="item comp" data-source-group="Reusable components" data-source-detail="Sparse MLA appears in the slide’s row of reusable model components." data-source-reference="qwen-3-5"/>
+<text x="951" y="312.2" class="l-item" text-anchor="middle">Sparse MLA</text>
+<rect x="1025" y="289" width="80" height="36" rx="8" class="item comp" data-source-group="Reusable components" data-source-detail="The Qwen 3.5 decoder example shows a mixture-of-experts block after its second RMSNorm." data-source-reference="qwen-3-5"/>
+<text x="1065" y="312.2" class="l-item" text-anchor="middle">MoE</text>
+<rect x="1113" y="289" width="80" height="36" rx="8" class="item comp" data-source-group="Reusable components" data-source-reference="qwen-3-5" data-source-detail="The example mixes residual streams before and after the attention and expert computations."/>
+<text x="1153" y="312.2" class="l-item" text-anchor="middle">mHC</text>
+<rect x="1201" y="289" width="104" height="36" rx="8" class="item comp" data-source-group="Reusable components" data-source-reference="qwen-3-5" data-source-detail="The sampler uses the model’s output scores to select tokens for generation."/>
+<text x="1253" y="312.2" class="l-item" text-anchor="middle">Sampling</text>
+<rect x="1313" y="289" width="191" height="36" rx="8" class="item comp" data-source-group="Reusable components" data-source-detail="A drafter proposes candidate tokens for the target model to verify." data-source-reference="component-speculative-decoding"/>
+<text x="1408.5" y="312.2" class="l-item" text-anchor="middle">Speculative decoding</text>
 <rect x="1512" y="289" width="44" height="36" rx="8" class="item more"/>
 <text x="1534" y="312.2" class="l-item muted" text-anchor="middle">…</text>
 <rect x="565" y="365" width="136.3" height="36" rx="8" class="item llmd" data-source-group="Other models built from them" data-source-reference="qwen-3-5"/>
@@ -164,23 +159,16 @@
 <text x="282.5" y="498.1" class="t-band ops" text-anchor="start">Kernels</text>
 <text x="391.5" y="498.1" class="tagline" text-anchor="start" data-source-copy="kernel-tagline" data-annotation="">The best kernels, in the most appropriate DSL for each platform:</text>
 <text x="844.5" y="498.1" class="dsl" text-anchor="start" data-source-copy="kernel-dsls" data-annotation="">CuTe · CUDA Tile · Triton · FlyDSL · Mosaic · NKI · Metal · TCL</text>
-<rect x="282.5" y="515" width="178.4" height="36" rx="8" class="item ops" data-source-group="Kernels" data-source-reference="named-kernel-examples"/>
-<text x="371.7" y="538.2" class="l-item" text-anchor="middle">DeepGEMM MegaMoE</text>
-<rect x="468.9" y="515" width="95.4" height="36" rx="8" class="item ops" data-source-group="Kernels" data-source-reference="named-kernel-examples"/>
-<text x="516.6" y="538.2" class="l-item" text-anchor="middle">FlashMLA</text>
-<rect x="572.4" y="515" width="129.4" height="36" rx="8" class="item ops" data-source-group="Kernels" data-source-reference="named-kernel-examples"/>
-<text x="637.1" y="538.2" class="l-item" text-anchor="middle">FlashAttention</text>
-<rect x="709.8" y="515" width="99.4" height="36" rx="8" class="item ops" data-source-group="Kernels" data-source-reference="named-kernel-examples"/>
-<text x="759.5" y="538.2" class="l-item" text-anchor="middle">FlashInfer</text>
-<rect x="817.2" y="515" width="179.4" height="36" rx="8" class="item ops" data-source-group="Kernels" data-source-reference="named-kernel-examples"/>
-<text x="906.9" y="538.2" class="l-item" text-anchor="middle">Flash Linear Attention</text>
-<rect x="1004.6" y="515" width="145.4" height="36" rx="8" class="item ops" data-source-group="Kernels" data-source-reference="named-kernel-examples"/>
-<text x="1077.4" y="538.2" class="l-item" text-anchor="middle">DeepGEMM mHC</text>
-<rect x="1158.1" y="515" width="107.4" height="36" rx="8" class="item ops" data-source-group="Kernels" data-source-reference="named-kernel-examples"/>
-<text x="1211.8" y="538.2" class="l-item" text-anchor="middle">DeepSelect</text>
-<rect x="1273.5" y="515" width="44" height="36" rx="8" class="item more"/>
-<text x="1295.5" y="538.2" class="l-item muted" text-anchor="middle">…</text>
-<text x="810" y="442.4" class="note" text-anchor="start" data-source-copy="kernel-selection" data-annotation="">each operation picks the best kernel per platform</text>
+<rect x="282.5" y="515" width="197.4" height="36" rx="8" class="item ops" data-source-group="Kernels" data-source-reference="named-kernel-examples"/>
+<text x="381.2" y="538.2" class="l-item" text-anchor="middle">Paged attention</text>
+<rect x="491.9" y="515" width="197.4" height="36" rx="8" class="item ops" data-source-group="Kernels" data-source-reference="named-kernel-examples"/>
+<text x="590.6" y="538.2" class="l-item" text-anchor="middle">Gated DeltaNet</text>
+<rect x="701.3" y="515" width="197.4" height="36" rx="8" class="item ops" data-source-group="Kernels" data-source-reference="named-kernel-examples"/>
+<text x="800" y="538.2" class="l-item" text-anchor="middle">MLA</text>
+<rect x="910.7" y="515" width="197.4" height="36" rx="8" class="item ops" data-source-group="Kernels" data-source-reference="named-kernel-examples"/>
+<text x="1009.4" y="538.2" class="l-item" text-anchor="middle">mHC</text>
+<rect x="1120.1" y="515" width="197.4" height="36" rx="8" class="item ops" data-source-group="Kernels" data-source-reference="named-kernel-examples"/>
+<text x="1218.8" y="538.2" class="l-item" text-anchor="middle">Deepseek Indexer</text>
 <rect x="24" y="607" width="1552" height="140" rx="14" class="band zml"/>
 <text x="44" y="658.1" class="t-band zml" text-anchor="start">ZML</text>
 <rect x="197" y="625" width="318.8" height="48" rx="8" class="item zml" data-source-group="ZML" data-source-detail="The original connections are labeled “runs programs” and “loads weights.”" data-source-reference="zml"/>
@@ -191,14 +179,8 @@
 <text x="1049.9" y="655.3" class="l-card" text-anchor="middle">Compiler</text>
 <rect x="1237.2" y="625" width="318.8" height="48" rx="8" class="item zml" data-source-group="ZML" data-source-detail="Model authors express tensor operations in Zig, including matrix multiplication, gather, scan and sort." data-source-reference="component-tensor-api"/>
 <text x="1396.6" y="655.3" class="l-card" text-anchor="middle">Tensor API</text>
-<rect x="44" y="693" width="1512" height="36" rx="8" class="item zml" data-source-group="ZML" data-source-title="PJRT C API" data-source-detail="ZML uses the PJRT C API to compile programs, transfer buffers and execute through a platform plugin." data-source-reference="component-pjrt"/>
-<text x="800" y="716.2" text-anchor="middle"><tspan class="l-strong">PJRT C API</tspan><tspan class="sub" dx="12" data-source-copy="pjrt-source" data-annotation="">github.com/openxla/xla</tspan></text>
-<text x="232.5" y="509.9" class="note" text-anchor="end" data-source-copy="runtime-runs" data-annotation="">runs programs</text>
-<text x="232.5" y="524.9" class="note" text-anchor="end" data-source-copy="runtime-loads" data-annotation="">loads weights</text>
-<text x="1367.5" y="509.9" class="note" text-anchor="start" data-source-copy="tensor-model" data-annotation="">model logic</text>
-<text x="1367.5" y="524.9" class="note" text-anchor="start" data-source-copy="tensor-ops" data-annotation="">as tensor ops</text>
-<text x="713.1" y="592.4" class="note" text-anchor="start" data-source-copy="custom-kernels" data-annotation="">custom kernels</text>
-<text x="1277.4" y="592.4" class="note" text-anchor="end" data-source-copy="portable-ops" data-annotation="">portable ops</text>
+<rect x="44" y="693" width="1512" height="36" rx="8" class="item zml" data-source-group="ZML" data-source-title="Platform API" data-source-detail="ZML uses the Platform API to compile programs, transfer buffers and execute through a platform plugin." data-source-reference="component-pjrt"/>
+<text x="800" y="716.2" text-anchor="middle"><tspan class="l-strong">Platform API</tspan></text>
 <rect x="24" y="793" width="1552" height="84" rx="14" class="band plat"/>
 <text x="44" y="844.1" class="t-band plat" text-anchor="start">Platforms</text>
 <rect x="197" y="811" width="159.4" height="48" rx="8" class="item plat" data-source-group="Platforms" data-source-detail="The NVIDIA target uses CUDA. The schematic lists CuTe, CUDA Tile and Triton for custom kernels." data-source-reference="component-nvidia"/>
@@ -217,8 +199,6 @@
 <text x="1304.9" y="841.3" class="l-card" text-anchor="middle">Furiosa</text>
 <rect x="1396.6" y="811" width="159.4" height="48" rx="8" class="item plat" data-source-group="Platforms" data-source-detail="The schematic includes x86 and Arm CPUs as framework targets." data-source-reference="component-cpu"/>
 <text x="1476.3" y="841.3" class="l-card" text-anchor="middle">CPU</text>
-<text x="266.7" y="766.9" class="note" text-anchor="end" data-source-copy="pjrt-plugins" data-annotation="">via PJRT plugins</text>
-<text x="266.7" y="781.9" class="note" text-anchor="end" data-source-copy="platform-dsls" data-annotation="">+ custom kernel DSLs</text>
 <path d="M286.5,59 L286.5,107" class="edge" marker-end="url(#llmd-compact-arrow)" marker-start="url(#llmd-compact-arrow)"/>
 <path d="M457,59 L457,107" class="edge" marker-end="url(#llmd-compact-arrow)" marker-start="url(#llmd-compact-arrow)"/>
 <path d="M596,59 L596,107" class="edge" marker-end="url(#llmd-compact-arrow)" marker-start="url(#llmd-compact-arrow)"/>

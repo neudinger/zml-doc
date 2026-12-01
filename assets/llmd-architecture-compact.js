@@ -18,7 +18,7 @@
     "Other models built from them", "Kernels", "ZML", "Platforms",
   ];
   const descriptions = {
-    "Kernels": "Named kernel implementation in the System map.",
+    "Kernels": "Kernel family in the System map.",
     "Other models built from them": "Example listed in the model and drafter row of the System map.",
   };
   const originalCopy = new Map([...svg.querySelectorAll("[data-source-copy]")]
@@ -101,7 +101,7 @@
 
   mobile.append(
     band(null, "source-band-client",
-      items(groups.get("Applications")), note("client-type", "client-protocol")),
+      items(groups.get("Applications")), note("client-type")),
     arrow("↕"),
     band("LLMD", "source-band-llmd",
       items(groups.get("LLMD APIs"), {ellipsisAt: 3}),
@@ -109,12 +109,12 @@
       create("h4", "", "Models"), note("model-tagline"), create("h4", "", "Qwen 3.5"), model,
       create("h4", "", "Reusable components"), items(reusable, {ellipsisAt: reusable.length}),
       create("h4", "", "Other models built from them"), items(otherModels, {ellipsisAt: otherModels.length})),
-    arrow(), note("kernel-selection"),
+    arrow(),
     band("Kernels", "source-band-kernels",
-      note("kernel-tagline"), note("kernel-dsls"), items(kernels, {ellipsisAt: kernels.length})),
-    arrow(), note("runtime-runs", "runtime-loads", "tensor-model", "tensor-ops", "custom-kernels", "portable-ops"),
-    band("ZML", "source-band-zml", items(zml.slice(0, -1)), items(zml.slice(-1)), note("pjrt-source")),
-    arrow(), note("pjrt-plugins", "platform-dsls"),
+      note("kernel-tagline"), note("kernel-dsls"), items(kernels)),
+    arrow(),
+    band("ZML", "source-band-zml", items(zml.slice(0, -1)), items(zml.slice(-1))),
+    arrow(),
     band("Platforms", "source-band-platforms", items(groups.get("Platforms"))),
   );
 
