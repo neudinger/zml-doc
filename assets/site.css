@@ -1119,36 +1119,30 @@ html:has(.client-example-controls:not([hidden])) { scrollbar-gutter: stable; }
 [data-model-catalog] { container: model-catalog-layout / inline-size; }
 [data-model-catalog] [hidden], .model-catalog-table [hidden] { display: none; }
 .model-catalog-toolbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.5rem 0.75rem;
-  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
 }
-.model-catalog-filter-panel[open],
-.model-catalog-toolbar:has(details[open]) > label { grid-column: 1 / -1; }
-.model-catalog-filter-panel summary {
-  width: fit-content;
-  min-block-size: 2.25rem;
-  padding: 0.35rem 0.65rem;
-  border: 1px solid var(--border);
-  border-radius: 0.35rem;
-  color: var(--text);
-  font-size: 0.9rem;
-  font-weight: 650;
-  cursor: pointer;
+.model-catalog-toolbar > .model-catalog-field { min-inline-size: 0; }
+.model-catalog-toolbar > .model-catalog-field:first-child { flex: 0 1 19rem; }
+.model-catalog-toolbar select { inline-size: auto; max-inline-size: 100%; }
+.model-catalog-field:has(input[type="search"]) { position: relative; }
+.model-catalog-field input[type="search"] { padding-inline-end: 2rem; }
+.model-catalog-field:has(input[type="search"])::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 0.6rem;
+  inset-block-start: 50%;
+  transform: translateY(-50%);
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: var(--muted);
+  mask: url("icons/search.svg") center / contain no-repeat;
+  pointer-events: none;
 }
-.model-catalog-filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
-  align-items: end;
-  gap: 0.6rem 0.75rem;
-  margin-block-start: 0.5rem;
-  padding: 0.75rem;
-  border: 1px solid var(--border);
-  border-radius: 0.35rem;
-}
-.model-catalog-pairings { display: flex; align-items: center; gap: 0.4rem; min-block-size: 2.25rem; font-size: 0.85rem; }
-.model-catalog-pairings input { accent-color: var(--accent); }
+.model-catalog-drafters-only { display: flex; align-items: center; gap: 0.4rem; min-block-size: 2.25rem; font-size: 0.85rem; }
+.model-catalog-drafters-only input { accent-color: var(--accent); }
 .prose .model-catalog-status { margin-block: 0.65rem; padding-block-start: 0.65rem; border-block-start: 1px solid var(--border); font-size: 0.85rem; color: var(--muted); }
 .model-catalog-navigator {
   display: grid;
@@ -1309,15 +1303,14 @@ html:has(.client-example-controls:not([hidden])) { scrollbar-gutter: stable; }
 .model-catalog-links { display: flex; align-items: center; flex-wrap: wrap; gap: 0.25rem 0.75rem; }
 .model-catalog-table.is-interactive { container: model-catalog / inline-size; overflow: visible; }
 .model-catalog-table.is-interactive > p:has(.model-catalog-table-key) { display: none; }
-.model-catalog-table.is-interactive table { min-inline-size: 0; }
-.model-catalog-table.is-interactive :is(th, td) { padding: 0.4rem 0.25rem; vertical-align: middle; }
+.model-catalog-table.is-interactive table { min-inline-size: 0; table-layout: fixed; }
+.model-catalog-table.is-interactive :is(th, td) { padding: 0.25rem; vertical-align: middle; }
 .model-catalog-table.is-interactive thead th { background: var(--code); font-size: 0.8rem; white-space: nowrap; }
-.model-catalog-table.is-interactive thead th:first-child { width: 35%; }
-.model-catalog-table[data-single-backend] thead th:first-child { width: 72%; }
+.model-catalog-table.is-interactive thead th:not(:first-child) { width: 4.5rem; }
 .model-catalog-table.is-interactive :is(th, td):not(:first-child) { text-align: center; }
 .model-catalog-table.is-interactive tbody th { font-size: 0.85rem; font-weight: 500; line-height: 1.4; }
 .model-catalog-table.is-interactive .model-catalog-family-header th {
-  padding: 0.65rem 0.5rem;
+  padding: 0.4rem 0.5rem;
   background: var(--code);
   color: var(--text);
   font-weight: 650;
@@ -1348,7 +1341,7 @@ html:has(.client-example-controls:not([hidden])) { scrollbar-gutter: stable; }
 }
 .model-catalog-cell {
   inline-size: 100%;
-  min-block-size: 2.2rem;
+  min-block-size: 1.8rem;
   padding: 0.25rem;
   border: 1px solid var(--border);
   border-radius: 0.35rem;

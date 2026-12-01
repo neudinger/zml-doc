@@ -17,21 +17,18 @@
             <span id="routine-configurations" data-toc-alias></span>
           </ctx>
           <div class="model-catalog-toolbar" data-pagefind-ignore hidden>
-            <label class="model-catalog-field">Search models
-              <input type="search" name="checkpoint" placeholder="Model, family, or drafter" autocomplete="off">
+            <label class="model-catalog-field">
+              <input type="search" name="checkpoint" aria-label="Search models" placeholder="Model, family, or drafter" autocomplete="off">
             </label>
-            <details class="model-catalog-filter-panel">
-              <summary>Filters<span data-model-filter-count></span></summary>
-              <div class="model-catalog-filters">
-                <label class="model-catalog-field">Backend
-                  <select name="backend"><option value="">All backends</option></select>
-                </label>
-                <label class="model-catalog-field">Precision
-                  <select name="precision"><option value="">All precisions</option></select>
-                </label>
-                <label class="model-catalog-pairings" :if="$ctx.group.eql('chat')"><input type="checkbox" name="pairings"> External drafters only</label>
-              </div>
-            </details>
+            <label class="model-catalog-field">
+              <select name="backend" aria-label="Backend"><option value="">All backends</option></select>
+            </label>
+            <label class="model-catalog-field">
+              <select name="precision" aria-label="Precision"><option value="">All precisions</option></select>
+            </label>
+            <ctx :if="$ctx.group.eql('chat')">
+              <label class="model-catalog-drafters-only"><input type="checkbox" name="drafters"> Drafter</label>
+            </ctx>
           </div>
           <p class="model-catalog-status" role="status" data-pagefind-ignore></p>
           <p data-model-empty hidden data-pagefind-ignore>No models match these filters.</p>
@@ -47,7 +44,7 @@
                       <ctx model="$loop.it" :if="$loop.it.get($ctx.group)">
                         <tr data-checkpoint="$ctx.model.get('id')" data-family="$ctx.model.get('family')" data-precision="$ctx.model.get('precision')">
                           <td>
-                            <a href="$ctx.model.get('id').prefix('https://huggingface.co/')"><code :text="$ctx.model.get('id')"></code></a>
+                            <a href="$ctx.model.get('id').prefix('https://huggingface.co/')" :text="$ctx.model.get('id')"></a>
                             <ctx :if="$ctx.group.eql('chat')">
                               <span id="$ctx.model.get('id').prefix('routine-').suffix('--standard')"></span>
                               <span id="$ctx.model.get('id').prefix('routine-').suffix('--native')"></span>
@@ -73,10 +70,10 @@
                             <ctx backend="$loop.it.get('id')">
                               <td>
                                 <ctx :if="$ctx.model.get('backends').has($ctx.backend)">
-                                  <code :text="$ctx.model.get('backends').get($ctx.backend)"></code>
+                                  <code :text="$ctx.model.get('precision')"></code>
                                   <a data-backend="$ctx.backend" href="$ctx.configure.suffix('?model=', $ctx.model.get('id'), '&backend=', $ctx.backend, '&request=', $ctx.group)">Configure launch</a>
                                 </ctx>
-                                <span :if="$ctx.model.get('backends').has($ctx.backend).not()">—</span>
+                                <span :if="$ctx.model.get('backends').has($ctx.backend).not()" role="img" aria-label="Unsupported">❌</span>
                               </td>
                             </ctx>
                           </ctx>

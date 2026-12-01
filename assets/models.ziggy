@@ -1,4 +1,4 @@
-// Model precision is Unspecified when absent from the source records.
+// Model precision defaults to BF16 when absent from the source records.
 // backends lists launch configurations, not verified hardware test results.
 // Each model appears once; capability flags select the catalogs and launch request modes.
 // An empty drafters list means no recorded speculative drafter; standard decoding needs no entry.
@@ -21,7 +21,7 @@
             .embeddings = false,
             .precision = "BF16",
             .drafters = ["native", "incoai/Qwen3.8-27B-DFlash2", "RadixArk/Qwen3.8-27B-DSpark", "RedHatAI/Qwen3.8-27B-speculator.dflash2", "RedHatAI/Qwen3.8-27B-speculator.dspark", "tencent/Qwen3.8-27B-DSpine-b16", "z-lab/Qwen3.8-27B-DFlash2"],
-            .backends = .{ .cuda = "BF16", .rocm = "BF16", .metal = "BF16", .oneapi = "BF16", .tpu = "BF16", .furiosa = "BF16" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [
                 .{
                     .backend = "cuda",
@@ -66,7 +66,7 @@
             .embeddings = false,
             .precision = "FP8",
             .drafters = ["native", "incoai/Qwen3.8-27B-DFlash2", "RadixArk/Qwen3.8-27B-DSpark", "RedHatAI/Qwen3.8-27B-speculator.dflash2"],
-            .backends = .{ .cuda = "FP8", .rocm = "FP8", .metal = "FP8", .oneapi = "FP8", .tpu = "FP8", .furiosa = "FP8" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [
                 .{
                     .backend = "metal",
@@ -84,9 +84,9 @@
             .chat = true,
             .decision = false,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = ["native", "z-lab/Qwen3.6-35B-A3B-DFlash", "incoai/Qwen3.6-35B-A3B-DFlash2", "modal-labs/Qwen3.6-35B-A3B-DFlash"],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -97,7 +97,7 @@
             .embeddings = false,
             .precision = "BF16",
             .drafters = ["native"],
-            .backends = .{ .cuda = "BF16", .rocm = "BF16", .metal = "BF16", .oneapi = "BF16", .tpu = "BF16", .furiosa = "BF16" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [
                 .{
                     .backend = "cuda",
@@ -123,9 +123,9 @@
             .chat = true,
             .decision = true,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = ["z-lab/gemma-4-31B-it-DFlash", "RedHatAI/gemma-4-31B-it-speculator.dflash", "RedHatAI/gemma-4-31B-it-speculator.dflash2", "RedHatAI/gemma-4-31B-it-speculator.dspark"],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -136,7 +136,7 @@
             .embeddings = false,
             .precision = "NVFP4",
             .drafters = [],
-            .backends = .{ .cuda = "NVFP4", .rocm = "NVFP4", .metal = "NVFP4", .oneapi = "NVFP4", .tpu = "NVFP4", .furiosa = "NVFP4" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -145,9 +145,9 @@
             .chat = true,
             .decision = true,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = ["z-lab/gemma-4-26B-A4B-it-DFlash"],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -158,7 +158,7 @@
             .embeddings = false,
             .precision = "NVFP4",
             .drafters = [],
-            .backends = .{ .cuda = "NVFP4", .rocm = "NVFP4", .metal = "NVFP4", .oneapi = "NVFP4", .tpu = "NVFP4", .furiosa = "NVFP4" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -167,9 +167,9 @@
             .chat = true,
             .decision = true,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = [],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -180,7 +180,7 @@
             .embeddings = false,
             .precision = "NVFP4",
             .drafters = ["native"],
-            .backends = .{ .cuda = "NVFP4", .rocm = "NVFP4", .metal = "NVFP4", .oneapi = "NVFP4", .tpu = "NVFP4", .furiosa = "NVFP4" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -191,7 +191,7 @@
             .embeddings = false,
             .precision = "BF16",
             .drafters = [],
-            .backends = .{ .cuda = "BF16", .rocm = "BF16", .metal = "BF16", .oneapi = "BF16", .tpu = "BF16", .furiosa = "BF16" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [
                 .{
                     .backend = "cuda",
@@ -249,7 +249,7 @@
             .embeddings = false,
             .precision = "FP8",
             .drafters = [],
-            .backends = .{ .cuda = "FP8", .rocm = "FP8", .metal = "FP8" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok" },
             .presets = [
                 .{
                     .backend = "cuda",
@@ -283,13 +283,13 @@
             .chat = true,
             .decision = false,
             .embeddings = false,
-            .precision = "NVFP4 + FP8",
+            .precision = "NVFP4",
             .drafters = ["native"],
-            .backends = .{ .cuda = "NVFP4 + FP8", .rocm = "NVFP4 + FP8", .metal = "NVFP4 + FP8", .oneapi = "NVFP4 + FP8", .tpu = "NVFP4 + FP8", .furiosa = "NVFP4 + FP8" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [
                 .{
                     .backend = "metal",
-                    .precision = "NVFP4 + FP8",
+                    .precision = "NVFP4",
                     .links = [
                         .{ .label = "Metal recipe · 20260929.0", .url = "https://zml.ai/posts/llmd-20260929.0/#quantization-support-on-metal" },
                         .{ .label = "Configure documented preset", .ref = "qwen3-8-27b-nvfp4-metal" },
@@ -303,13 +303,13 @@
             .chat = true,
             .decision = false,
             .embeddings = false,
-            .precision = "MXFP4 + FP8",
+            .precision = "MXFP4",
             .drafters = ["native"],
-            .backends = .{ .cuda = "MXFP4 + FP8", .rocm = "MXFP4 + FP8", .metal = "MXFP4 + FP8", .oneapi = "MXFP4 + FP8", .tpu = "MXFP4 + FP8", .furiosa = "MXFP4 + FP8" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [
                 .{
                     .backend = "cuda",
-                    .precision = "MXFP4 + FP8",
+                    .precision = "MXFP4",
                     .links = [
                         .{ .label = "CUDA recipe · 20260929.0", .url = "https://zml.ai/posts/llmd-20260929.0/#try-it-today" },
                         .{ .label = "Configure documented preset", .ref = "deepseek-v4-1-flash-cuda" },
@@ -317,7 +317,7 @@
                 },
                 .{
                     .backend = "rocm",
-                    .precision = "MXFP4 + FP8",
+                    .precision = "MXFP4",
                     .links = [
                         .{ .label = "ROCm recipe · 20260929.0", .url = "https://zml.ai/posts/llmd-20260929.0/#try-it-today" },
                         .{ .label = "Configure documented preset", .ref = "deepseek-v4-1-flash-rocm" },
@@ -333,7 +333,7 @@
             .embeddings = false,
             .precision = "FP8",
             .drafters = ["native"],
-            .backends = .{ .cuda = "FP8", .rocm = "FP8", .metal = "FP8", .oneapi = "FP8", .tpu = "FP8", .furiosa = "FP8" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [
                 .{
                     .backend = "cuda",
@@ -351,9 +351,9 @@
             .chat = true,
             .decision = true,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = ["native"],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -362,9 +362,9 @@
             .chat = true,
             .decision = false,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = ["native"],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -373,7 +373,7 @@
             .chat = true,
             .decision = true,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = [],
             .backends = {},
             .presets = [],
@@ -384,7 +384,7 @@
             .chat = true,
             .decision = false,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = [],
             .backends = {},
             .presets = [],
@@ -395,9 +395,9 @@
             .chat = true,
             .decision = true,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = ["z-lab/LLaMA3.1-8B-Instruct-DFlash-UltraChat"],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -406,9 +406,9 @@
             .chat = true,
             .decision = false,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = ["meta-models/Muse-Glimmer-30B-assistant", "z-lab/Muse-Glimmer-30B-DFlash2"],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -417,9 +417,9 @@
             .chat = true,
             .decision = false,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = ["poolside/Laguna-S-2.1-DFlash", "poolside/Laguna-S-2.1-DFlash-FP8", "poolside/Laguna-S-2.1-DFlash-INT4", "poolside/Laguna-S-2.1-DFlash-NVFP4"],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -428,9 +428,9 @@
             .chat = true,
             .decision = false,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = ["poolside/Laguna-XS-2.1-DFlash", "poolside/Laguna-XS-2.1-DFlash-FP8", "poolside/Laguna-XS-2.1-DFlash-INT4", "poolside/Laguna-XS-2.1-DFlash-NVFP4"],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -439,9 +439,9 @@
             .chat = true,
             .decision = false,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = ["deepseek-ai/dspark_qwen3_4b_block7", "jgeuter/qwen3-4b-dflash-thinking-b16", "naver-ai/DLoop-DFlash-Qwen3-4B", "RedHatAI/Qwen3-4B-speculator.dflash2", "RedHatAI/Qwen3-4B-speculator.dspark", "z-lab/Qwen3-4B-DFlash-b16"],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -450,9 +450,9 @@
             .chat = true,
             .decision = false,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = ["RedHatAI/Qwen3-4B-speculator.dflash2", "RedHatAI/Qwen3-4B-speculator.dspark", "z-lab/Qwen3-4B-DFlash-b16"],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -461,9 +461,9 @@
             .chat = true,
             .decision = false,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = ["deepseek-ai/dspark_qwen3_8b_block7", "RedHatAI/Qwen3-8B-speculator.dflash", "tencent/Qwen3-8B-DSpine-b16", "z-lab/Qwen3-8B-DFlash-b16"],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -472,9 +472,9 @@
             .chat = true,
             .decision = true,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = ["modal-labs/Qwen3.5-27B-DFlash", "z-lab/Qwen3.5-27B-DFlash"],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -483,9 +483,9 @@
             .chat = true,
             .decision = true,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = ["modal-labs/Qwen3.5-4B-DFlash", "z-lab/Qwen3.5-4B-DFlash"],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -494,9 +494,9 @@
             .chat = true,
             .decision = true,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = ["modal-labs/Qwen3.5-9B-DFlash", "z-lab/Qwen3.5-9B-DFlash"],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -505,9 +505,9 @@
             .chat = true,
             .decision = false,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = ["JetBrains/Qwen3.6-27B-DFlash2", "z-lab/Qwen3.6-27B-DFlash"],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -518,7 +518,7 @@
             .embeddings = false,
             .precision = "NVFP4",
             .drafters = ["incoai/Qwen3.8-27B-DFlash2", "RadixArk/Qwen3.8-27B-DSpark", "RedHatAI/Qwen3.8-27B-speculator.dflash2"],
-            .backends = .{ .cuda = "NVFP4", .rocm = "NVFP4", .metal = "NVFP4", .oneapi = "NVFP4", .tpu = "NVFP4", .furiosa = "NVFP4" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -527,9 +527,9 @@
             .chat = true,
             .decision = false,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = ["ricursiveAI/Ripple-65B-Preview-DFlash2"],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -538,9 +538,9 @@
             .chat = false,
             .decision = true,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = [],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -549,9 +549,9 @@
             .chat = false,
             .decision = true,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = [],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -560,9 +560,9 @@
             .chat = false,
             .decision = true,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = [],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -571,9 +571,9 @@
             .chat = false,
             .decision = true,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = [],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -582,9 +582,9 @@
             .chat = false,
             .decision = true,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = [],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -593,9 +593,9 @@
             .chat = false,
             .decision = true,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = [],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -604,9 +604,9 @@
             .chat = false,
             .decision = true,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = [],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -615,9 +615,9 @@
             .chat = false,
             .decision = true,
             .embeddings = false,
-            .precision = "Unspecified",
+            .precision = "BF16",
             .drafters = [],
-            .backends = .{ .cuda = "Unspecified", .rocm = "Unspecified", .metal = "Unspecified", .oneapi = "Unspecified", .tpu = "Unspecified", .furiosa = "Unspecified" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -628,7 +628,7 @@
             .embeddings = true,
             .precision = "BF16",
             .drafters = [],
-            .backends = .{ .cuda = "BF16", .rocm = "BF16", .metal = "BF16", .oneapi = "BF16", .tpu = "BF16", .furiosa = "BF16" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
     ],

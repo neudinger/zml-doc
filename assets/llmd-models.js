@@ -4,14 +4,13 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
 document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
   const matrix = catalog.querySelector(".model-catalog-table");
   const table = matrix?.querySelector("table");
-  // Keep the server-rendered catalog available as a records view.
-  if (!catalog || !table || new URLSearchParams(location.search).get("view") === "records") return;
+  if (!table) return;
 
   const search = catalog.querySelector('input[name="checkpoint"]');
   const capability = catalog.dataset.modelCatalog;
   const backendFilter = catalog.querySelector('select[name="backend"]');
   const precisionFilter = catalog.querySelector('select[name="precision"]');
-  const pairingsOnly = catalog.querySelector('input[name="pairings"]');
+  const draftersOnly = catalog.querySelector('input[name="drafters"]');
   const status = catalog.querySelector('[role="status"]');
   const empty = catalog.querySelector("[data-model-empty]");
   const navigator = catalog.querySelector(".model-catalog-navigator");
@@ -79,21 +78,8 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
     return { cell, backend };
   });
 
-  // Every row is rendered from the models.ziggy inventory using its capability flags.
-  const profiles = new Map(rows.map(row => {
-    const drafters = Array.from(row.querySelectorAll("[data-drafter]"), item => ({ id: item.dataset.drafter }));
-    for (const item of row.querySelectorAll("[data-drafter][id]")) {
-      const anchor = document.createElement("span");
-      anchor.id = item.id;
-      row.cells[0].append(anchor);
-    }
-    row.querySelector("[data-model-drafters]")?.remove();
-    row.querySelector("[data-model-sources]")?.remove();
-    return [row.dataset.checkpoint, { drafters }];
-  }));
-
   const families = new Map();
-  const precisions = new Set();
+  const precisions = new Set(rows.map(row => row.dataset.precision));
   const models = rows.map(row => {
     const series = row.cells[1].textContent.trim();
     return { row, name: row.dataset.checkpoint, series, familyName: modelFamily(series) || "Other models" };
@@ -101,11 +87,23 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
   models.sort((a, b) => compareNames(a.familyName, b.familyName) || compareCheckpoints(a.name, b.name));
   for (const { row, name, series, familyName } of models) {
     const [label, familyCell, ...backendCells] = Array.from(row.cells);
-    const profile = profiles.get(name);
+    const drafters = [...new Set(Array.from(row.querySelectorAll("[data-drafter]"), item => item.dataset.drafter))];
+    // Preserve fragment links when removing the source drafter list.
+    for (const item of row.querySelectorAll("[data-drafter][id]")) {
+      const anchor = document.createElement("span");
+      anchor.id = item.id;
+      label.append(anchor);
+    }
+    row.querySelector("[data-model-drafters]")?.remove();
+    row.querySelector("[data-model-sources]")?.remove();
+    const precision = row.dataset.precision;
     familyCell.remove();
     const heading = document.createElement("th");
     heading.scope = "row";
     heading.append(...label.childNodes);
+    if (capability === "chat") {
+      heading.querySelector("a").after(document.createTextNode(` (${quantity(drafters.length, "drafter")})`));
+    }
     label.replaceWith(heading);
     const cells = backendCells.map((cell, index) => {
       const { backend } = columns[index];
@@ -114,15 +112,11 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
       const { key, short } = backends[backend];
       caption.textContent = short;
       caption.setAttribute("aria-hidden", "true");
-      const drafters = profile.drafters.filter(drafter => drafter.id !== "native");
-      const modes = profile.drafters.some(drafter => drafter.id === "native") ? [{ id: "native" }] : [];
       if (!cell.querySelector("a[data-backend]")) {
         cell.prepend(caption);
         return { cell };
       }
 
-      const precision = cell.querySelector("code")?.textContent.trim() || profile?.precision || "Unspecified";
-      precisions.add(precision);
       const button = document.createElement("button");
       button.type = "button";
       button.className = "model-catalog-cell";
@@ -135,7 +129,7 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
       dash.textContent = "—";
       dash.hidden = true;
       cell.replaceChildren(caption, button, dash);
-      const recipe = { name, backend, key, precision, modes, drafters, button, dash, row };
+      const recipe = { name, backend, key, precision, drafters, button, dash, row };
       button.addEventListener("click", () => selectRecipe(recipe));
       return { cell, recipe };
     });
@@ -163,10 +157,9 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
     }
     const family = families.get(familyName);
     family.body.append(row);
-    family.checkpoints.push({ row, name, series, cells });
+    family.checkpoints.push({ row, name, series, cells, drafters });
   }
   if (sourceBody && !sourceBody.rows.length) sourceBody.remove();
-  for (const row of rows) precisions.add(row.dataset.precision);
   for (const precision of precisions) precisionFilter.add(new Option(precision, precision));
 
   function quantity(count, singular, plural = singular + "s") {
@@ -188,13 +181,10 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
     recipe.row.after(detailRow);
     recipe.button.setAttribute("aria-pressed", "true");
     recipe.row.setAttribute("data-selected-model", "");
-    const options = [new Option("none", "")];
-    if (recipe.modes.some(mode => mode.id === "native")) options.push(new Option("native", "native"));
-    const external = new Set(recipe.drafters.map(drafter => drafter.id));
-    for (const id of external) options.push(new Option(id, id));
+    const options = [new Option("none", ""), ...recipe.drafters.map(id => new Option(id, id))];
     drafterSelect.replaceChildren(...options);
     drafterSelect.value = options.some(option => option.value === previousDrafter) ? previousDrafter
-      : recipe.modes.some(mode => mode.id === "native") ? "native" : "";
+      : recipe.drafters.includes("native") ? "native" : "";
     updateLaunch();
   }
 
@@ -271,8 +261,6 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
     const query = search.value.trim().toLowerCase();
     const backend = backendFilter.value;
     const precision = precisionFilter.value;
-    const filterCount = [backend, precision, pairingsOnly?.checked].filter(Boolean).length;
-    catalog.querySelector("[data-model-filter-count]").textContent = filterCount ? " · " + filterCount : "";
     const visibleColumns = columns.map(({ cell, backend: label }) => {
       const visible = !backend || label === backend;
       cell.hidden = !visible;
@@ -292,27 +280,27 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
 
       for (const checkpoint of family.checkpoints) {
         const checkpointMatches = familyMatchesQuery || checkpoint.name.toLowerCase().includes(query)
-          || checkpoint.series.toLowerCase().includes(query);
+          || checkpoint.series.toLowerCase().includes(query)
+          || checkpoint.drafters.some(id => id.toLowerCase().includes(query));
+        const matchesDrafterFilter = !draftersOnly?.checked || checkpoint.drafters.length > 0;
         const countBefore = matches.length;
         checkpoint.cells.forEach(({ cell, recipe }, index) => {
           cell.hidden = !visibleColumns[index];
           if (!recipe) return;
 
-          const matchesQuery = checkpointMatches || recipe.drafters.some(drafter => drafter.id.toLowerCase().includes(query));
-          const visible = matchesQuery && !cell.hidden && (!precision || recipe.precision === precision)
-            && (!pairingsOnly?.checked || recipe.drafters.length > 0);
+          const visible = checkpointMatches && matchesDrafterFilter && !cell.hidden && (!precision || recipe.precision === precision);
           recipe.button.hidden = !visible;
           recipe.dash.hidden = visible;
           if (visible) matches.push(recipe);
         });
         const unlistedMatch = !checkpoint.cells.some(({ recipe }) => recipe) && checkpointMatches
-          && !backend && !pairingsOnly?.checked && (!precision || checkpoint.row.dataset.precision === precision);
+          && !backend && matchesDrafterFilter
+          && (!precision || checkpoint.row.dataset.precision === precision);
         checkpoint.row.hidden = matches.length === countBefore && !unlistedMatch;
         if (!checkpoint.row.hidden) visibleCheckpoints++;
       }
 
       family.matches = matches;
-      family.checkpointCount = visibleCheckpoints;
       family.body.hidden = !visibleCheckpoints;
       if (!visibleCheckpoints) continue;
 
@@ -335,10 +323,10 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
   search.addEventListener("input", updateFilters);
   backendFilter.addEventListener("change", updateFilters);
   precisionFilter.addEventListener("change", updateFilters);
+  draftersOnly?.addEventListener("change", updateFilters);
   drafterSelect.addEventListener("change", updateLaunch);
 
   matrix.classList.add("is-interactive");
   catalog.querySelector(".model-catalog-toolbar").hidden = false;
-  pairingsOnly?.addEventListener("change", updateFilters);
   updateFilters();
 });
