@@ -249,7 +249,7 @@
             .embeddings = false,
             .precision = "FP8",
             .drafters = [],
-            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok" },
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [
                 .{
                     .backend = "cuda",
@@ -375,7 +375,7 @@
             .embeddings = false,
             .precision = "BF16",
             .drafters = [],
-            .backends = {},
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
@@ -386,7 +386,7 @@
             .embeddings = false,
             .precision = "BF16",
             .drafters = [],
-            .backends = {},
+            .backends = .{ .cuda = "ok", .rocm = "ok", .metal = "ok", .oneapi = "ok", .tpu = "ok", .furiosa = "ok" },
             .presets = [],
         },
         .{
