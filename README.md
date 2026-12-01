@@ -130,5 +130,7 @@ subsequent roadmap work.
 
 ## Attribution
 
+Icons are from [Tabler Icons](https://github.com/tabler/tabler-icons/).
+
 Generic build validation and filesystem helpers are adapted from the local
 ZAST site. See [NOTICE.md](NOTICE.md) and [LICENSE](LICENSE).

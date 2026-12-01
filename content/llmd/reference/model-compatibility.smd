@@ -25,7 +25,7 @@ and allow memory for both the model weights and KV cache.
 
 []($section.id('catalog-legend'))
 
-Select a green check to view weight precision, configuration details, and source records. **—** = unlisted under these filters.
+Select a green check for the launch command. **—** = unlisted under these filters.
 
 []($section.id('reference-notes'))
 

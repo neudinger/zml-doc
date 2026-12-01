@@ -240,7 +240,7 @@ import { backends, presets, gemmaPreset, homePrefix, directoryError, normalizeDi
         const message = root.querySelector(`[data-field-error="${name}"]`);
         if (message.textContent !== error) message.textContent = error;
       }
-      const settings = { backend, checkpoint, directory, drafter, drafterDirectory, port };
+      const settings = { backend, checkpoint, directory, drafter, drafterDirectory, port, hasDrafters: drafterField.options.length > 1 };
       const modelId = native && directory ? servedModelName(directory) : servedModelName(checkpoint);
       const hasErrors = invalidLink || Object.values(errors).some(Boolean);
       const commands = {

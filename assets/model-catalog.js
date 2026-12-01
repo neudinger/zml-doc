@@ -18,21 +18,11 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
   const navigator = catalog.querySelector(".model-catalog-navigator");
   const familyResults = navigator.querySelector("#model-catalog-family");
   const panel = catalog.querySelector(".model-catalog-recipe");
-  const selectedCheckpoint = panel.querySelector("[data-model-checkpoint]");
-  const selectedDetails = panel.querySelector("[data-model-details]");
-  const evidenceType = panel.querySelector("[data-model-evidence]");
-  const evidenceNote = panel.querySelector("[data-model-note]");
-  const selectedLinks = panel.querySelector("[data-model-links]");
-  const routineControls = panel.querySelector("[data-model-routine]");
-  const requestSelect = panel.querySelector('select[name="request"]');
-  const decodingSelect = panel.querySelector('select[name="decoding"]');
   const drafterSelect = panel.querySelector('select[name="drafter"]');
   const launchCode = panel.querySelector("[data-model-launch] code");
-  const drafterDetails = panel.querySelector("[data-model-drafter]");
   const detailRow = document.createElement("tr");
   detailRow.className = "model-catalog-detail-row";
   const detailCell = detailRow.insertCell();
-  detailCell.append(panel);
   let selected = null;
 
   const [header, ...rows] = Array.from(table.rows);
@@ -210,107 +200,43 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
   }
 
   function selectRecipe(recipe) {
-    const previousMode = selected?.name === recipe?.name ? decodingSelect.value
-      : recipe?.modes.some(mode => mode.id === "native") ? "native" : "standard";
-    const previousRequest = selected?.name === recipe?.name ? requestSelect.value : "";
     const previousDrafter = selected?.name === recipe?.name ? drafterSelect.value : "";
     selected?.button.setAttribute("aria-pressed", "false");
     selected?.row.removeAttribute("data-selected-model");
     selected = recipe;
+    if (!recipe) familyResults.append(panel);
     detailRow.remove();
     panel.hidden = !recipe;
     if (!recipe) return;
 
     detailCell.colSpan = 1 + columns.filter(({ cell }) => !cell.hidden).length;
+    detailCell.append(panel);
     recipe.row.after(detailRow);
     recipe.button.setAttribute("aria-pressed", "true");
     recipe.row.setAttribute("data-selected-model", "");
-    selectedCheckpoint.textContent = recipe.name;
-    const requestOptions = [...capabilityFilter.options].filter(option => recipe.requests.has(option.value));
-    requestSelect.replaceChildren(...requestOptions.map(option => option.cloneNode(true)));
-    const preferred = capabilityFilter.value || previousRequest;
-    requestSelect.value = recipe.requests.has(preferred) ? preferred : recipe.requests.keys().next().value;
-    requestSelect.parentElement.hidden = recipe.requests.size < 2 || Boolean(capabilityFilter.value);
-    decodingSelect.replaceChildren(...recipe.modes.map(mode => new Option(mode.label, mode.id)));
-    drafterSelect.replaceChildren(...recipe.drafters.map(drafter => new Option(drafter.id, drafter.id)));
-    const query = search.value.trim().toLowerCase();
-    const matches = query && !recipe.name.toLowerCase().includes(query)
-      ? recipe.drafters.filter(drafter => drafter.id.toLowerCase().includes(query)) : [];
-    const matchingDrafter = matches.find(drafter => drafter.id.toLowerCase() === query)
-      ?? matches.find(drafter => drafter.id === previousDrafter) ?? matches[0];
-    const preferredDrafter = matchingDrafter?.id || previousDrafter || recipe.modes.find(mode => mode.id === "external")?.drafter;
-    if (recipe.drafters.some(drafter => drafter.id === preferredDrafter)) drafterSelect.value = preferredDrafter;
-    if (matchingDrafter || pairingsOnly.checked) decodingSelect.value = "external";
-    else if (recipe.modes.some(mode => mode.id === previousMode)) decodingSelect.value = previousMode;
+    const options = [new Option("No drafter", "")];
+    if (recipe.modes.some(mode => mode.id === "native")) options.push(new Option("Native", "native"));
+    const external = new Set(recipe.drafters.map(drafter => drafter.id));
+    for (const mode of recipe.modes) {
+      if (mode.id === "external" && mode.drafter) external.add(mode.drafter);
+    }
+    for (const id of external) options.push(new Option(id, id));
+    drafterSelect.replaceChildren(...options);
+    drafterSelect.value = options.some(option => option.value === previousDrafter) ? previousDrafter : "";
     updateLaunch();
   }
 
-  function evidenceFor(recipe, mode, pairing, request) {
-    if (request) return {
-      type: "Request supported", note: "The model supports this request. A result for this backend is pending.",
-      sources: [request.source], launch: request.launch,
-    };
-    const { preset, presetSources, key, backend } = recipe;
-    const external = mode?.id === "external";
-    const drafter = pairing?.id ?? mode?.drafter;
-    const matchesPreset = preset && (external ? drafter && preset.classList.contains(drafter)
-      : !preset.classList.contains("external") && (!mode || mode.id === "standard"));
-    if (matchesPreset) {
-      if (preset.classList.contains("source-tested")) return {
-        type: "Upstream source test", note: "Upstream testing covered these weights on this backend. The generated Docker command awaits hardware validation.",
-        sources: presetSources, launch: preset.href,
-      };
-      if (preset.classList.contains("recorded-run")) return {
-        type: "Recorded run", note: "The linked result identifies the hardware and settings used with these weights.",
-        sources: presetSources, launch: preset.href,
-      };
-      return {
-        type: "Published recipe", note: external
-          ? "Configure launch uses the drafter and settings in the published " + backend + " command."
-          : "The release supplies a launch command for this model on " + backend + ".",
-        sources: presetSources, launch: preset.href,
-      };
-    }
-    const launch = (pairing?.links ?? mode.links).get(key);
-    const run = pairing && recipe.pairRuns.find(link => link.classList.contains(pairing.id));
-    if (run) return {
-      type: "Recorded run", note: "The linked result covers this target and drafter on " + backend + ".",
-      sources: [run], launch,
-    };
-    if (pairing && pairing.id !== mode.drafter) return {
-      type: "Reported pairing", note: "The pairing list names this target and drafter. A passing run on " + backend + " is unconfirmed by this record.",
-      sources: [pairing.source], launch,
-    };
-    return {
-      type: "Routine test target", note: "The routine suite lists this configuration. A passing run on " + backend + " requires a separate result.",
-      sources: [mode.source], launch,
-    };
-  }
-
   function updateLaunch() {
-    const chat = requestSelect.value === "chat";
-    const label = requestSelect.selectedOptions[0].textContent;
-    const mode = chat ? selected.modes.find(option => option.id === decodingSelect.value) : null;
-    const pairing = mode?.id === "external" ? selected.drafters.find(option => option.id === drafterSelect.value) : null;
-    const evidence = evidenceFor(selected, mode, pairing, selected.requests.get(requestSelect.value));
-    const weights = selected.precision === "Unspecified" ? "Weight precision unspecified" : selected.precision;
-    selectedDetails.textContent = [selected.backend, weights, chat ? mode?.label ?? "Standard" : label].join(" · ");
-    evidenceType.textContent = evidence.type;
-    evidenceNote.textContent = evidence.note;
-    selectedLinks.replaceChildren(...evidence.sources);
-    decodingSelect.parentElement.hidden = !chat || !selected.modes.length;
-    drafterSelect.parentElement.hidden = !pairing;
-    routineControls.hidden = requestSelect.parentElement.hidden && decodingSelect.parentElement.hidden;
+    const chat = (!capabilityFilter.value || capabilityFilter.value === "chat") && selected.requests.has("chat");
+    drafterSelect.hidden = !chat;
     launchCode.textContent = launchCommand({
       backend: selected.key,
       checkpoint: selected.name,
-      drafter: chat ? pairing?.id ?? (mode?.id === "native" ? "native" : mode?.drafter) : "",
+      drafter: chat ? drafterSelect.value : "",
+      hasDrafters: chat && drafterSelect.options.length > 1,
       port: 8000,
     });
     launchCode.dispatchEvent(new Event("codechange", { bubbles: true }));
-    const drafter = pairing?.id ?? mode?.drafter;
-    drafterDetails.textContent = drafter || "";
-    drafterDetails.hidden = !drafter;
   }
 
   function updateFilters() {
@@ -381,9 +307,7 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
   search.addEventListener("input", updateFilters);
   backendFilter.addEventListener("change", updateFilters);
   precisionFilter.addEventListener("change", updateFilters);
-  decodingSelect.addEventListener("change", updateLaunch);
   drafterSelect.addEventListener("change", updateLaunch);
-  requestSelect.addEventListener("change", updateLaunch);
   familyResults.insertBefore(matrix, familyResults.querySelector("[data-catalog-legend]"));
   matrix.classList.add("is-interactive");
   // Keep indexed fragment links pointing to the visible catalog after enhancement.

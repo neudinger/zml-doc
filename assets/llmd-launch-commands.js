@@ -99,7 +99,7 @@ function nativeLaunchCommand(settings) {
 }
 
 function drafterArgument(drafter) {
-  return drafter && (drafter === "native" ? drafter : shellQuote("hf://" + drafter));
+  return drafter && (["native", "none"].includes(drafter) ? drafter : shellQuote("hf://" + drafter));
 }
 
 function dockerLaunchCommand(settings, image, backendOptions, shm) {
@@ -132,6 +132,7 @@ function dockerLaunchCommand(settings, image, backendOptions, shm) {
 }
 
 export function launchCommand(settings) {
+  if (!settings.drafter && settings.hasDrafters) settings = { ...settings, drafter: "none" };
   if (settings.backend === "metal") return "brew install zml/zml/llmd\n" + nativeLaunchCommand(settings);
   const options = backends[settings.backend];
   const preset = presets.find(item => item.checkpoint === settings.checkpoint && item.backend === settings.backend);

@@ -1,5 +1,6 @@
 <extend template="content.shtml">
 <head id="site-head">
+  <link rel="modulepreload" href="$site.asset('llmd-launch-commands.js').link()">
   <script type="module" src="$site.asset('llmd-launch.js').link()"></script>
 </head>
 <div id="document-overview">

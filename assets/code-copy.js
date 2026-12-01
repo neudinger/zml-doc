@@ -36,6 +36,7 @@
       version++;
       clearTimeout(resetTimer);
       button.textContent = "Copy";
+      button.removeAttribute("data-copied");
       status.textContent = "";
     });
     button.addEventListener("click", async () => {
@@ -49,6 +50,7 @@
         await navigator.clipboard.writeText(code.textContent);
         if (version !== copiedVersion) return;
         button.textContent = "Copied";
+        button.setAttribute("data-copied", "");
         status.textContent = "Code copied to clipboard.";
       } catch {
         if (version !== copiedVersion) return;
@@ -57,7 +59,10 @@
       } finally {
         copying = false;
         if (version === copiedVersion) {
-          resetTimer = setTimeout(() => { button.textContent = "Copy"; }, 3000);
+          resetTimer = setTimeout(() => {
+            button.textContent = "Copy";
+            button.removeAttribute("data-copied");
+          }, 3000);
         }
       }
     });

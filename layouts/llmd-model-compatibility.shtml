@@ -1,5 +1,6 @@
 <extend template="content.shtml">
 <head id="site-head">
+  <link rel="modulepreload" href="$site.asset('llmd-launch-commands.js').link()">
   <script type="module" src="$site.asset('model-catalog.js').link()"></script>
 </head>
 <div id="document-overview">
@@ -43,32 +44,8 @@
         <div id="model-catalog-family" role="region" aria-label="All models">
           <div class="model-catalog-legend" data-catalog-legend=""><ctx :html="$page.contentSection('catalog-legend')"></ctx></div>
           <section id="model-catalog-recipe" class="model-catalog-recipe" aria-label="Selected configuration" hidden data-pagefind-ignore>
-            <div aria-live="polite">
-              <span data-model-details></span>
-              <strong><code data-model-checkpoint></code></strong>
-            </div>
-            <div data-model-routine hidden>
-              <div class="model-catalog-configure">
-                <label class="model-catalog-field" data-model-request hidden>Request type
-                  <select name="request"></select>
-                </label>
-                <label class="model-catalog-field">Decoding mode
-                  <select name="decoding"></select>
-                </label>
-                <label class="model-catalog-field model-catalog-drafter-field" hidden>Drafter model
-                  <select name="drafter" aria-describedby="model-catalog-drafter"></select>
-                </label>
-              </div>
-              <span id="model-catalog-drafter" data-model-drafter></span>
-            </div>
-            <div class="model-catalog-evidence" aria-live="polite" aria-atomic="true">
-              <strong data-model-evidence></strong>
-              <p data-model-note></p>
-            </div>
-            <div class="model-catalog-actions">
-              <div class="model-catalog-links" data-model-links></div>
-            </div>
             <div class="command-shell" data-model-launch data-copy-label="Copy LLMD install and start commands" :html="$page.contentSection('launch-command')"></div>
+            <select class="model-catalog-drafter" name="drafter" aria-label="Drafter"></select>
           </section>
         </div>
       </div>
