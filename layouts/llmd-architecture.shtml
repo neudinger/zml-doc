@@ -4,24 +4,26 @@
   <script defer src="$site.asset('llmd-architecture-compact.js').link()"></script>
 </head>
 <div id="document-overview">
-  <ctx compact="$site.asset('llmd-architecture-compact.svg')">
+  <ctx compact="$site.asset('llmd-architecture-compact.svg')" slide="$site.asset('llmd-architecture-slide.svg')">
     <section class="architecture-overview" aria-labelledby="architecture-title">
       <header class="document-header">
         <h1 id="architecture-title" :text="$page.title"></h1>
         <p class="description" :text="$page.description"></p>
       </header>
-      <div id="system-map" class="architecture-compact" data-notes="off" data-pagefind-ignore>
+      <div id="system-map" class="architecture-compact" data-view="compact" data-pagefind-ignore>
         <div class="source-tools">
           <strong>System map</strong>
           <label hidden data-compact-control>Component
             <select data-picker><option value="">Whole map</option></select>
           </label>
-          <label hidden data-compact-control><input type="checkbox" data-notes-toggle> Original annotations</label>
-          <a href="#detailed-atlas">Component references</a>
-          <a href="$ctx.compact.link()">Open full-size SVG</a>
+          <label hidden data-compact-control><input type="checkbox" data-view-toggle aria-controls="system-map-slide"> V2</label>
+          <a href="$ctx.compact.link()" data-map-full-size>Open full-size SVG</a>
         </div>
         <div class="source-geometry" :html="$ctx.compact.bytes()"></div>
         <div class="source-mobile" aria-label="LLMD on ZML system map"></div>
+        <div id="system-map-slide" class="source-slide" hidden>
+          <img src="$ctx.slide.link()" alt="LLMD architecture slide" width="1920" height="1080">
+        </div>
         <div class="source-selection" hidden>
           <div aria-live="polite" aria-atomic="true">
             <h3 data-selected-title></h3>
@@ -35,5 +37,5 @@
   </ctx>
 </div>
 <div id="document-body">
-  <div class="prose" data-pagefind-body :html="$page.content()"></div>
+  <div id="detailed-atlas" class="prose" data-pagefind-body :html="$page.content()"></div>
 </div>

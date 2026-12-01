@@ -1,4 +1,7 @@
-<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" id="llmd-compact-source-map" role="img" aria-label="LLMD on ZML. One LLMD engine serves OpenAI-compatible HTTP APIs and runs many models. Each model is written once in Zig from reusable components; Qwen 3.5 is shown as an embedding, a decoder layer of RMSNorm, Gated DeltaNet or attention, RMSNorm and MoE repeated N times, an LM head and sampling. Each operation picks the best kernel per platform, including Paged attention, Gated DeltaNet, MLA, mHC and Deepseek Indexer. ZML compiles the models and kernels and runs them through the Platform API on NVIDIA, AMD, Google TPU, Trainium, Intel, Apple, Furiosa and CPU.">
+<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg" id="llmd-compact-source-map" role="img" aria-label="LLMD on ZML.
+  LLMD Models are implemented reusing shared components like Paged attention, Gated DeltaNet, MLA, mHC and Deepseek Indexer.
+  Each operation picks the best kernel per platform.
+  ZML compiles the models and kernels and runs them on CUDA, ROCm, libtpu, Neuron, oneAPI, Metal, Furiosa SDK and x86/Arm.">
 <style>
 /* Source bands and typography from LLMD-ZML-compact.html. The in-page map
    inherits the site theme. The standalone image follows the system setting. */
@@ -72,29 +75,24 @@
 <rect x="197" y="23" width="511" height="36" rx="8" class="item client" data-source-group="Applications" data-source-title="Applications and agents" data-source-detail="Applications and agents send HTTP requests to LLMD. Chat clients can receive generated content as a stream." data-source-reference="component-applications"/>
 <text x="452.5" y="46.2" text-anchor="middle"><tspan class="l-strong">Applications and agents</tspan><tspan class="sub" dx="10" data-source-copy="client-type" data-annotation="">OpenAI-compatible clients</tspan></text>
 <text x="44" y="175" class="t-group" text-anchor="start">Engine</text>
-<rect x="44" y="189" width="175" height="36" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="The Jinja2 engine in Zig formats conversation messages into the prompt expected by the selected chat model." data-source-reference="component-chat-templates"/>
-<text x="131.5" y="212.2" class="l-item" text-anchor="middle">Chat templates</text>
-<rect x="44" y="233" width="175" height="36" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="Tokenizers turn input text into token IDs. The diagram lists BPE, WordPiece and SentencePiece." data-source-reference="component-tokenizers"/>
-<text x="131.5" y="256.2" class="l-item" text-anchor="middle">Tokenizers</text>
-<rect x="44" y="277" width="175" height="36" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="The serving engine handles tool calls returned by the model." data-source-reference="component-output-parsers"/>
-<text x="131.5" y="300.2" class="l-item" text-anchor="middle">Tool calls</text>
-<rect x="44" y="321" width="175" height="36" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="The scheduler combines work from active requests into batches. Chunked prefill lets it process a prompt in pieces." data-source-reference="component-scheduler"/>
-<text x="131.5" y="344.2" class="l-item" text-anchor="middle">Continuous batching</text>
-<rect x="44" y="365" width="175" height="36" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="The engine batches prefill and decode work." data-source-reference="component-scheduler"/>
-<text x="131.5" y="388.2" class="l-item" text-anchor="middle">Mixed batching</text>
-<rect x="229" y="189" width="175" height="36" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="The engine stores attention keys and values in pages. Requests with a common prefix can reuse cached state." data-source-reference="component-paged-kv-cache"/>
-<text x="316.5" y="212.2" class="l-item" text-anchor="middle">Paged KV cache</text>
-<rect x="229" y="233" width="175" height="36" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="The host prepares the next execution step while the device runs the current one." data-source-reference="component-async-execution"/>
-<text x="316.5" y="256.2" class="l-item" text-anchor="middle">Async execution</text>
-<rect x="229" y="277" width="175" height="36" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="LLMD can divide tensors or experts across devices, or distribute inputs across model replicas." data-source-reference="component-parallelism"/>
-<text x="316.5" y="300.2" class="l-item" text-anchor="middle">Parallelism</text>
-<rect x="229" y="321" width="175" height="36" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="The engine prepares weights in the layout expected by the selected kernel." data-source-reference="component-weight-preparation"/>
-<text x="316.5" y="344.2" class="l-item" text-anchor="middle">Weight preparation</text>
-<rect x="229" y="365" width="175" height="36" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="Requests with a common prompt prefix can reuse cached keys and values." data-source-reference="component-paged-kv-cache"/>
-<text x="316.5" y="388.2" class="l-item" text-anchor="middle">Prefix sharing</text>
+<rect x="44" y="189" width="175" height="44" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="The Jinja2 engine in Zig formats conversation messages into the prompt expected by the selected chat model." data-source-reference="component-chat-templates"/>
+<text x="131.5" y="216.2" class="l-item" text-anchor="middle">Chat templates</text>
+<rect x="229" y="189" width="175" height="44" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="Tokenizers turn input text into token IDs. The diagram lists BPE, WordPiece and SentencePiece." data-source-reference="component-tokenizers"/>
+<text x="316.5" y="216.2" class="l-item" text-anchor="middle">Tokenizers</text>
+<rect x="44" y="245" width="175" height="44" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="The serving engine handles tool calls returned by the model." data-source-reference="component-output-parsers"/>
+<text x="131.5" y="272.2" class="l-item" text-anchor="middle">Tool calls</text>
+<rect x="229" y="245" width="175" height="44" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="The scheduler combines work from active requests into batches. Chunked prefill lets it process a prompt in pieces." data-source-reference="component-scheduler"/>
+<text x="316.5" y="272.2" class="l-item" text-anchor="middle">Continuous batching</text>
+<rect x="44" y="301" width="175" height="44" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="The engine batches prefill and decode work." data-source-reference="component-scheduler"/>
+<text x="131.5" y="328.2" class="l-item" text-anchor="middle">Mixed batching</text>
+<rect x="229" y="301" width="175" height="44" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="The engine stores attention keys and values in pages. Requests with a common prefix can reuse cached state." data-source-reference="component-paged-kv-cache"/>
+<text x="316.5" y="328.2" class="l-item" text-anchor="middle">Paged KV cache</text>
+<rect x="44" y="357" width="175" height="44" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="The host prepares the next execution step while the device runs the current one." data-source-reference="component-async-execution"/>
+<text x="131.5" y="384.2" class="l-item" text-anchor="middle">Async execution</text>
+<rect x="229" y="357" width="175" height="44" rx="8" class="item llmd" data-source-group="Engine" data-source-detail="LLMD can divide tensors or experts across devices, or distribute inputs across model replicas." data-source-reference="component-parallelism"/>
+<text x="316.5" y="384.2" class="l-item" text-anchor="middle">Parallelism</text>
 <path d="M424,157 L424,401" class="divider"/>
 <text x="444" y="175" class="t-group" text-anchor="start">Models</text>
-<text x="524" y="175" class="tagline" text-anchor="start" data-source-copy="model-tagline" data-annotation="">Each model is written once in Zig</text>
 <text x="444" y="223.9" class="l-row" text-anchor="start">Qwen 3.5</text>
 <text x="444" y="303.4" class="l-row" text-anchor="start">Reusable</text>
 <text x="444" y="320.4" class="l-row" text-anchor="start">components</text>
@@ -157,8 +155,8 @@
 <text x="1534" y="388.2" class="l-item muted" text-anchor="middle">…</text>
 <rect x="262.5" y="457" width="1075" height="112" rx="14" class="band ops"/>
 <text x="282.5" y="498.1" class="t-band ops" text-anchor="start">Kernels</text>
-<text x="391.5" y="498.1" class="tagline" text-anchor="start" data-source-copy="kernel-tagline" data-annotation="">The best kernels, in the most appropriate DSL for each platform:</text>
-<text x="844.5" y="498.1" class="dsl" text-anchor="start" data-source-copy="kernel-dsls" data-annotation="">CuTe · CUDA Tile · Triton · FlyDSL · Mosaic · NKI · Metal · TCL</text>
+<text x="391.5" y="498.1" class="tagline" text-anchor="start" data-source-copy="kernel-tagline" data-annotation="">Best kernels, using platform specific DSL</text>
+<text x="844.5" y="498.1" class="dsl" text-anchor="start" data-source-copy="kernel-dsls" data-annotation="">CuTe · Triton · FlyDSL · Mosaic · NKI · Metal · TCL</text>
 <rect x="282.5" y="515" width="197.4" height="36" rx="8" class="item ops" data-source-group="Kernels" data-source-reference="named-kernel-examples"/>
 <text x="381.2" y="538.2" class="l-item" text-anchor="middle">Paged attention</text>
 <rect x="491.9" y="515" width="197.4" height="36" rx="8" class="item ops" data-source-group="Kernels" data-source-reference="named-kernel-examples"/>
@@ -184,21 +182,21 @@
 <rect x="24" y="793" width="1552" height="84" rx="14" class="band plat"/>
 <text x="44" y="844.1" class="t-band plat" text-anchor="start">Platforms</text>
 <rect x="197" y="811" width="159.4" height="48" rx="8" class="item plat" data-source-group="Platforms" data-source-detail="The NVIDIA target uses CUDA. The schematic lists CuTe, CUDA Tile and Triton for custom kernels." data-source-reference="component-nvidia"/>
-<text x="276.7" y="841.3" class="l-card" text-anchor="middle">NVIDIA</text>
+<text x="276.7" y="841.3" class="l-card" text-anchor="middle">CUDA</text>
 <rect x="368.4" y="811" width="159.4" height="48" rx="8" class="item plat" data-source-group="Platforms" data-source-detail="The AMD target uses ROCm. The schematic lists FlyDSL and Triton for custom kernels." data-source-reference="component-amd"/>
-<text x="448.1" y="841.3" class="l-card" text-anchor="middle">AMD</text>
+<text x="448.1" y="841.3" class="l-card" text-anchor="middle">ROCm</text>
 <rect x="539.8" y="811" width="159.4" height="48" rx="8" class="item plat" data-source-group="Platforms" data-source-detail="The Google TPU target uses libtpu, with Mosaic for custom kernels." data-source-reference="component-google-tpu"/>
-<text x="619.4" y="841.3" class="l-card" text-anchor="middle">Google TPU</text>
+<text x="619.4" y="841.3" class="l-card" text-anchor="middle">libtpu</text>
 <rect x="711.1" y="811" width="159.4" height="48" rx="8" class="item plat" data-source-group="Platforms" data-source-detail="The AWS Trainium target uses Neuron, with NKI for custom kernels." data-source-reference="component-trainium"/>
-<text x="790.8" y="841.3" class="l-card" text-anchor="middle">Trainium</text>
+<text x="790.8" y="841.3" class="l-card" text-anchor="middle">Neuron</text>
 <rect x="882.5" y="811" width="159.4" height="48" rx="8" class="item plat" data-source-group="Platforms" data-source-detail="The Intel target uses oneAPI, with Triton for custom kernels." data-source-reference="component-intel"/>
-<text x="962.2" y="841.3" class="l-card" text-anchor="middle">Intel</text>
+<text x="962.2" y="841.3" class="l-card" text-anchor="middle">oneAPI</text>
 <rect x="1053.9" y="811" width="159.4" height="48" rx="8" class="item plat" data-source-group="Platforms" data-source-detail="The Apple target uses Metal for the runtime and for custom GPU kernels." data-source-reference="component-apple"/>
-<text x="1133.6" y="841.3" class="l-card" text-anchor="middle">Apple</text>
+<text x="1133.6" y="841.3" class="l-card" text-anchor="middle">Metal</text>
 <rect x="1225.2" y="811" width="159.4" height="48" rx="8" class="item plat" data-source-group="Platforms" data-source-detail="The Furiosa target uses the Furiosa SDK, with TCL for custom kernels." data-source-reference="component-furiosa"/>
-<text x="1304.9" y="841.3" class="l-card" text-anchor="middle">Furiosa</text>
+<text x="1304.9" y="841.3" class="l-card" text-anchor="middle">Furiosa SDK</text>
 <rect x="1396.6" y="811" width="159.4" height="48" rx="8" class="item plat" data-source-group="Platforms" data-source-detail="The schematic includes x86 and Arm CPUs as framework targets." data-source-reference="component-cpu"/>
-<text x="1476.3" y="841.3" class="l-card" text-anchor="middle">CPU</text>
+<text x="1476.3" y="841.3" class="l-card" text-anchor="middle">x86 · Arm</text>
 <path d="M286.5,59 L286.5,107" class="edge" marker-end="url(#llmd-compact-arrow)" marker-start="url(#llmd-compact-arrow)"/>
 <path d="M457,59 L457,107" class="edge" marker-end="url(#llmd-compact-arrow)" marker-start="url(#llmd-compact-arrow)"/>
 <path d="M596,59 L596,107" class="edge" marker-end="url(#llmd-compact-arrow)" marker-start="url(#llmd-compact-arrow)"/>

@@ -5,18 +5,13 @@
 .layout = "llmd-architecture.shtml",
 .custom = .{ .doc_section = "Learn", .hide_document_header = true },
 ---
-**[Component references]($text.id('detailed-atlas'))**
+# [APIs]($heading.id('serving-apis'))
 
-# [Applications and serving APIs]($heading.id('serving-apis'))
-
-[Applications and agents]($text.id('component-applications')) send HTTP requests to
-[LLMD]($text.id('component-llmd')). The serving engine runs the model and the endpoint determines what the client receives.
-
-| Endpoint | Result |
-| --- | --- |
-| [Chat completions](/llmd/reference/v1/chat/completions/) · [/v1/chat/completions]($text.id('component-chat-completions')) | An OpenAI-compatible client or SDK sends messages. LLMD returns a completion or streams the generated text. |
-| [Embeddings](/llmd/reference/v1/embeddings/) · [/v1/embeddings]($text.id('component-embeddings')) | The model pools its output on the device and returns a vector for each input text. |
-| [Decision](/llmd/reference/v1/systemone/) · [/v1/systemone]($text.id('component-decision')) | The client supplies one state and a set of yes/no, choice or score questions. A question can depend on an earlier answer. |
+| Endpoint | URL | Description |
+| --- | --- | --- |
+| [Chat completions](/llmd/reference/v1/chat/completions/) | [/v1/chat/completions]($text.id('component-chat-completions')) | OpenAI compatible Chat API |
+| [Decision](/llmd/reference/v1/systemone/) | [/v1/systemone]($text.id('component-decision')) | The client supplies one state and a set of yes/no, choice or score questions. A question can depend on an earlier answer. |
+| [Embeddings](/llmd/reference/v1/embeddings/) | [/v1/embeddings]($text.id('component-embeddings')) | Transform arbitrary text in searchable vectors |
 
 For [observability]($text.id('component-observability')), LLMD exposes Prometheus metrics and provides crash reports.
 See [Monitor and troubleshoot LLMD](/llmd/howto/monitoring-and-troubleshooting/#scrape-service-metrics) to inspect service metrics during a run.
@@ -25,141 +20,35 @@ See [Monitor and troubleshoot LLMD](/llmd/howto/monitoring-and-troubleshooting/#
 
 The [engine]($text.id('component-engine')) prepares input, schedules model execution and returns results to clients.
 
-## [Input and output]($heading.id('engine-input-and-output'))
-
 | Component | Role |
 | --- | --- |
 | [Chat templates]($text.id('component-chat-templates')) | Format messages into the model’s prompt with a Jinja2 engine in Zig. |
 | [Tokenizers]($text.id('component-tokenizers')) | Convert prompts into token IDs using tokenizers such as BPE, WordPiece or SentencePiece. |
-| [Output parsers]($text.id('component-output-parsers')) | Extract reasoning traces and tool calls from generated content. |
-
-
-## [Scheduling and decoding]($heading.id('engine-scheduling-and-decoding'))
-
-| Component | Role |
-| --- | --- |
-| [Scheduler]($text.id('component-scheduler')) | Mixes prefill and decode in active batches and splits long prefills into chunks. |
+| [Tool calls]($text.id('component-output-parsers')) | Extract reasoning traces and tool calls from generated content, returning structured output to clients. |
+| [Mixed Batching]($text.id('component-scheduler')) | Mixes prefill and decode in active batches and splits long prefills into chunks. |
 | [Paged KV cache]($text.id('component-paged-kv-cache')) | Stores attention keys and values in pages for reuse across requests with a shared prefix. |
-| [Speculative decoding]($text.id('component-speculative-decoding')) | Uses a drafter such as DSpark, DFlash or DSpine to propose tokens for the target model to verify. |
 | [Async execution]($text.id('component-async-execution')) | The host prepares the next step while the device runs the current one. |
+| [Parallelism]($text.id('component-parallelism')) | Split the model across the available devices
 
 
-See [Optimize batch size](/llmd/howto/optimize-batch-size/) for scheduler and cache flags,
-and [External drafters]($link.page('llmd/reference/models').unsafeRef('external-drafters')) for model pairings.
+# [Model]($heading.id('qwen-3-5'))
 
-## [Execution setup]($heading.id('engine-execution-setup'))
+Each model family is implemented from reusable high level components,
+like Paged Attention, Gated Delta Net, MLA.
+Those components allows to easily add support for new models.
 
-| Component | Role |
-| --- | --- |
-| [Parallelism]($text.id('component-parallelism')) | Tensor and expert parallelism split model work across devices, while data parallelism distributes inputs across replicas. |
-| [Weight preparation]($text.id('component-weight-preparation')) | Fuse, stack or swizzle weights in formats such as FP8, MXFP4 and NVFP4 into the layout a kernel expects. |
+See [models catalog](/llmd/reference/models/) for the full list of supported models.
 
+Each high level operations has several backend optimized kernels,
+using the best tool for each platform: CuTe for Cuda, FlyDSL for ROCM, Mosaic for TPU...
 
-# [Qwen 3.5 example]($heading.id('qwen-3-5'))
-
-The compact map traces embedding, repeated decoder layers, the LM head and sampling.
-In this Qwen 3.5 example, a decoder layer runs RMSNorm, then Gated DeltaNet or attention,
-followed by RMSNorm and a mixture of experts (MoE). The reusable components row shows
-building blocks shared by other models written in Zig.
-
-# [DeepSeek V4.1-Flash example]($heading.id('deepseek-v4-1-flash'))
-
-Follow a token through [DeepSeek V4.1-Flash]($text.id('component-model')).
-
-1. **[Embedding.]($text.id('component-embedding'))** Look up a vector for each input token ID.
-2. **[Decoder layer × N.]($text.id('component-decoder-layer'))** Pass the vectors through the repeated decoder layers. The table below expands one layer.
-3. **[LM head.]($text.id('component-lm-head'))** Project the decoder output to scores over the token vocabulary.
-4. **[Sampling.]($text.id('component-sampling'))** Select the next token using those scores.
-
-The optional [DSpark drafter]($text.id('component-dspark-drafter')) uses one decoder layer to propose tokens for the target model to verify.
-
-| Inside a decoder layer | Role |
-| --- | --- |
-| [Engram]($text.id('component-engram')) | On selected layers, the host computes n-gram hashes for lookups in host-pinned tables. A gate controls how much of the result is added to the residual stream. |
-| [Sparse MLA attention]($text.id('component-sparse-mla-attention')) | Latent query and KV projections use YaRN rotary embeddings. A KV compressor and top-k indexer support sliding-window and sparse attention with attention sinks, followed by a grouped output projection. |
-| [Mixture of experts]($text.id('component-mixture-of-experts')) | A router selects the top-k MXFP4 routed experts. The layer also has a shared expert and can distribute experts across devices. |
-| [mHC]($text.id('component-mhc')) | Mixes residual streams before and after attention and expert computation. |
-| [Paged caches]($text.id('component-paged-caches')) | Window KV uses FP8. Compressed KV and indexer keys use FP4. |
-
-The [models catalog](/llmd/reference/models/) lists the published launch recipes for this model.
-
-# [Kernel implementations]($heading.id('kernels'))
-
-The [kernel matrix]($text.id('component-kernels')) maps five operation families to eight platforms.
-A cell names a platform-specific implementation or portable StableHLO. A dash marks an unspecified implementation.
-
-- **[Attention.]($text.id('component-kernel-attention'))** Includes MLA and grouped-query attention.
-- **[Indexer.]($text.id('component-kernel-indexer'))** Selects candidates for sparse attention. DSA and QSA are examples.
-- **[Gated DeltaNet.]($text.id('component-kernel-deltanet'))** Six platforms list custom kernels. The Trainium and CPU entries are unspecified.
-- **[Mixture of experts.]($text.id('component-kernel-experts'))** The matrix lists custom kernels for routed expert computation on NVIDIA, AMD, Google TPU, Apple and Furiosa. It lists StableHLO on the other three targets.
-- **[mHC.]($text.id('component-kernel-mhc'))** Residual-stream mixing uses CuTe on NVIDIA, Fly on AMD and StableHLO on the other six targets.
-
-| Platform | Attention | Indexer | Gated DeltaNet | Mixture of experts | mHC |
-| --- | --- | --- | --- | --- | --- |
-| NVIDIA | CuTe · Triton | Triton | CuTe · Triton | CuTe · Triton | CuTe |
-| AMD | Fly · Triton | Triton | Fly · Triton | Fly · Triton | Fly |
-| Google TPU | Mosaic | StableHLO | Mosaic | Mosaic | StableHLO |
-| Trainium | NKI | StableHLO | — | StableHLO | StableHLO |
-| Intel | Triton | StableHLO | Triton | StableHLO | StableHLO |
-| Apple | Metal | StableHLO | Metal | Metal | StableHLO |
-| Furiosa | TCL | StableHLO | TCL | TCL | StableHLO |
-| CPU | StableHLO | StableHLO | — | StableHLO | StableHLO |
-
-## [Kernel families]($heading.id('named-kernel-examples'))
-
-The compact map highlights Paged attention, Gated DeltaNet, MLA, mHC and Deepseek Indexer.
-Each kernel family can have platform-specific implementations.
+Triton implementations serve as fallback with decent performance across the board.
 
 # [ZML compilation and execution]($heading.id('zml'))
 
-[ZML]($text.id('component-zml')) compiles model code into an executable and loads weights into device buffers for that executable.
-
-## [Express the model]($heading.id('zml-express-the-model'))
-
 | Component | Role |
 | --- | --- |
-| [Tensor API]($text.id('component-tensor-api')) | Express matrix multiplication, gather, scan and sort in Zig. `q.dot(k, .hd).softmax(.k)` computes a dot product followed by softmax. |
-| [Sharding]($text.id('component-sharding')) | Describe tensor placement on a device mesh with named axes so XLA can partition the computation. [ZML sharding example](https://github.com/zml/zml/tree/master/examples/sharding) |
-
-~~~=html
-<!-- [Tensors in ZML](/zml/learn/concepts/#tensor-bros) -->
-~~~
-
-
-## [Compile]($heading.id('zml-compile'))
-
-| Component | Role |
-| --- | --- |
-| [Compiler]($text.id('component-compiler')) | Generates one MLIR program per shape bucket using dialects such as `stablehlo`, `sdy` and `func`. |
-| [Kernel languages]($text.id('component-kernel-languages')) | Embed custom kernels in the graph. Examples include Triton, CuTe, CUDA Tile, FlyDSL, Mosaic, NKI, Metal and TCL. |
-
-
-## [Load and run]($heading.id('zml-load-and-run'))
-
-| Component | Role |
-| --- | --- |
-| [I/O]($text.id('component-io')) | Read tensors from Hugging Face, S3, Google Cloud Storage, HTTP or disk, and transfer them between host and device using DMA. [ZML I/O example](https://github.com/zml/zml/tree/master/examples/io) |
-| [Execution]($text.id('component-execution')) | Launches compiled programs asynchronously with device buffers for parameters and inputs. |
-| [PJRT C API]($text.id('component-pjrt')) | Provides a common plugin interface for compilation, data transfer and execution on each platform. [OpenXLA source](https://github.com/openxla/xla) |
-
-~~~=html
-<!-- [ZML model lifecycle](/zml/learn/concepts/#model-lifecycle) -->
-~~~
-
-
-# [Platforms]($heading.id('platforms'))
-
-The [framework targets]($text.id('component-platforms')) below show each platform’s runtime and kernel languages.
-To deploy a server, check the [LLMD distributions](/llmd/reference/hardware-compatibility/)
-and the [model recipes](/llmd/reference/models/) for your hardware.
-
-| Framework target | Runtime or architecture | Kernel languages shown |
-| --- | --- | --- |
-| [NVIDIA]($text.id('component-nvidia')) | CUDA | CuTe, CUDA Tile, Triton |
-| [AMD]($text.id('component-amd')) | ROCm | FlyDSL, Triton |
-| [Google TPU]($text.id('component-google-tpu')) | libtpu | Mosaic |
-| [AWS Trainium]($text.id('component-trainium')) | Neuron | NKI |
-| [Intel]($text.id('component-intel')) | oneAPI | Triton |
-| [Apple]($text.id('component-apple')) | Metal | Metal |
-| [Furiosa]($text.id('component-furiosa')) | Furiosa SDK | TCL |
-| [CPU]($text.id('component-cpu')) | x86, Arm | — |
+| [Tensor API]($text.id('component-tensor-api')) | Express matrix multiplication, gather, scan and sort in Zig. `q.dot(k, .hd).softmax(.k)` computes a dot product followed by softmax. Used to describe high level operations. |
+| [Compiler]($text.id('component-compiler')) | Convert high level model description and custom kernels into a platform specific executable. |
+| [Runtime & IO]($text.id('component-sharding')) | Read tensors from network or disk, and transfer them between host and device. Schedules the execution on several devices, split the model weights into per-device buffers|
+| [Platform API]($text.id('platform-api')) | Our cross platform API to interact with the hardware. 

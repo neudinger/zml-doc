@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="slide-title slide-description">
   <title id="slide-title">LLMD architecture</title>
-  <desc id="slide-description">Models use ZML-maintained kernels. The LLMD engine exposes chat completion, embeddings, decision, and metrics APIs to agents, applications, and monitoring. The Qwen 3.5 tab shows model strategies as cards above its component pipeline, and engine components use two columns. ZML provides compiler and runtime APIs that connect through the shared Platform API to NVIDIA, AMD, Furiosa, Google TPU, Intel, Apple, and other platforms.</desc>
+  <desc id="slide-description">Models use ZML-maintained kernels. The LLMD engine exposes chat completion, embeddings, decision, and metrics APIs to agents, applications, and monitoring. The Qwen 3.5 tab shows model strategies as cards above its component pipeline, and engine components use two columns. ZML provides compiler and runtime APIs that connect through the shared Platform API to CUDA, ROCm, Furiosa SDK, libtpu, oneAPI, Metal, and other platforms.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
       <path d="M0 1 L10 5 L0 9 Z" fill="#6f7984" />
@@ -203,17 +203,17 @@
     <rect x="58" y="972" width="1842" height="88" rx="14" class="hardware-band" />
     <text x="85" y="1023" class="heading plat-heading">Platforms</text>
     <rect x="456" y="1000" width="182" height="40" rx="8" class="platform" />
-    <text x="547" y="1026" class="label" text-anchor="middle">NVIDIA</text>
+    <text x="547" y="1026" class="label" text-anchor="middle">CUDA</text>
     <rect x="654" y="1000" width="182" height="40" rx="8" class="platform" />
-    <text x="745" y="1026" class="label" text-anchor="middle">AMD</text>
+    <text x="745" y="1026" class="label" text-anchor="middle">ROCm</text>
     <rect x="852" y="1000" width="182" height="40" rx="8" class="platform" />
-    <text x="943" y="1026" class="label" text-anchor="middle">Furiosa</text>
+    <text x="943" y="1026" class="label" text-anchor="middle">Furiosa SDK</text>
     <rect x="1050" y="1000" width="182" height="40" rx="8" class="platform" />
-    <text x="1141" y="1026" class="label" text-anchor="middle">Google TPU</text>
+    <text x="1141" y="1026" class="label" text-anchor="middle">libtpu</text>
     <rect x="1248" y="1000" width="182" height="40" rx="8" class="platform" />
-    <text x="1339" y="1026" class="label" text-anchor="middle">Intel</text>
+    <text x="1339" y="1026" class="label" text-anchor="middle">oneAPI</text>
     <rect x="1446" y="1000" width="182" height="40" rx="8" class="platform" />
-    <text x="1537" y="1026" class="label" text-anchor="middle">Apple</text>
+    <text x="1537" y="1026" class="label" text-anchor="middle">Metal</text>
     <rect x="1644" y="1000" width="182" height="40" rx="8" class="platform" />
     <text x="1735" y="1026" class="label" text-anchor="middle">…</text>
   </g>

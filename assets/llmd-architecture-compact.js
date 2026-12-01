@@ -6,7 +6,11 @@
   const svg = geometry.querySelector("svg");
   const mobile = map.querySelector(".source-mobile");
   const picker = map.querySelector("[data-picker]");
-  const notes = map.querySelector("[data-notes-toggle]");
+  const viewToggle = map.querySelector("[data-view-toggle]");
+  const slide = map.querySelector(".source-slide");
+  const fullSize = map.querySelector("[data-map-full-size]");
+  const compactUrl = fullSize.getAttribute("href");
+  const slideUrl = slide.querySelector("img").getAttribute("src");
   const readout = map.querySelector(".source-selection");
   const title = readout.querySelector("[data-selected-title]");
   const section = readout.querySelector("[data-selected-path]");
@@ -98,6 +102,8 @@
   const otherModels = groups.get("Other models built from them");
   const kernels = groups.get("Kernels");
   const zml = groups.get("ZML");
+  const engine = items(groups.get("Engine"));
+  engine.classList.add("source-engine");
 
   mobile.append(
     band(null, "source-band-client",
@@ -105,8 +111,8 @@
     arrow("↕"),
     band("LLMD", "source-band-llmd",
       items(groups.get("LLMD APIs"), {ellipsisAt: 3}),
-      create("h4", "", "Engine"), items(groups.get("Engine")),
-      create("h4", "", "Models"), note("model-tagline"), create("h4", "", "Qwen 3.5"), model,
+      create("h4", "", "Engine"), engine,
+      create("h4", "", "Models"), create("h4", "", "Qwen 3.5"), model,
       create("h4", "", "Reusable components"), items(reusable, {ellipsisAt: reusable.length}),
       create("h4", "", "Other models built from them"), items(otherModels, {ellipsisAt: otherModels.length})),
     arrow(),
@@ -168,9 +174,22 @@
     positionReadout();
   }
 
+  function updateView() {
+    const slideView = viewToggle.checked;
+    map.dataset.view = slideView ? "slide" : "compact";
+    geometry.hidden = slideView;
+    mobile.hidden = slideView;
+    slide.hidden = !slideView;
+    picker.closest("label").hidden = slideView;
+    fullSize.setAttribute("href", slideView ? slideUrl : compactUrl);
+    if (slideView) select(undefined);
+    else positionReadout();
+  }
+
   picker.addEventListener("change", () => select(components.find(component => component.id === picker.value)));
-  notes.addEventListener("change", () => { map.dataset.notes = notes.checked ? "on" : "off"; });
+  viewToggle.addEventListener("change", updateView);
   map.dataset.ready = "";
   for (const control of map.querySelectorAll("[data-compact-control]")) control.hidden = false;
+  updateView();
   new ResizeObserver(positionReadout).observe(map);
 })();

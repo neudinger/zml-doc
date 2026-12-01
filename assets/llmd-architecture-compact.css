@@ -65,6 +65,9 @@
   font: inherit;
 }
 .architecture-compact .source-tools input { accent-color: var(--source-llmd); }
+/* Remove this rule to restore the toolbar heading and component picker. */
+.architecture-compact .source-tools > strong,
+.architecture-compact .source-tools > label:has([data-picker]) { display: none; }
 .architecture-compact .source-selection {
   border-block-start: 1px solid color-mix(in srgb, var(--source-edge) 42%, transparent);
   overflow-wrap: anywhere;
@@ -79,6 +82,7 @@
 
 .architecture-compact .source-geometry { position: relative; }
 .architecture-compact #llmd-compact-source-map { display: block; inline-size: 100%; block-size: auto; }
+.architecture-compact .source-slide img { display: block; inline-size: 100%; block-size: auto; }
 .architecture-compact .source-target {
   position: absolute;
   appearance: none;
@@ -97,7 +101,7 @@
   outline: 2px solid var(--source-llmd);
   outline-offset: 2px;
 }
-.architecture-compact[data-notes="off"] [data-annotation], .architecture-compact [hidden] { display: none; }
+.architecture-compact [hidden] { display: none; }
 
 .architecture-compact .source-mobile { display: none; }
 .architecture-compact .source-mobile > section { display: grid; gap: 0.5rem; padding: 0.55rem; border-radius: 0.45rem; }
@@ -109,6 +113,11 @@
 .architecture-compact .source-band-zml { background: var(--source-zml-band); }
 .architecture-compact .source-band-platforms { background: var(--source-platforms-band); }
 .architecture-compact .source-items { display: flex; align-items: center; flex-wrap: wrap; gap: 0.3rem; }
+.architecture-compact .source-engine {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
 .architecture-compact .source-item {
   min-inline-size: 0;
   max-inline-size: 100%;
