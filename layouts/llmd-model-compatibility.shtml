@@ -59,7 +59,10 @@
                             <ul data-model-sources>
                               <ctx :loop="$ctx.model.get('presets')">
                                 <li><span :text="$loop.it.get('backend')"></span>
-                                  <ctx :loop="$loop.it.get('links')"><a href="$loop.it.get('url')" :text="$loop.it.get('label')"></a> </ctx>
+                                  <ctx :loop="$loop.it.get('links')">
+                                    <ctx :if="$loop.it.has('ref')"><a href="$ctx.configure.suffix('#', $loop.it.get('ref'))" :text="$loop.it.get('label')"></a></ctx>
+                                    <ctx :if="$loop.it.has('url')"><a href="$loop.it.get('url')" :text="$loop.it.get('label')"></a></ctx>
+                                  </ctx>
                                 </li>
                               </ctx>
                             </ul>

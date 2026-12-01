@@ -141,21 +141,19 @@ test "URL normalization rejects invalid escapes and paths outside the site root"
     );
 }
 
-fn pairingTable(fixture: *Fixture, path: []const u8) ![]const u8 {
-    const html = try files.read(fixture.arena.allocator(), std.testing.io, try fixture.path(path));
-    const marker = std.mem.cut(u8, html, "data-llmd-pairings") orelse return error.MissingPairings;
-    return (std.mem.cut(u8, marker[1], "</table>") orelse return error.MissingPairings)[0];
-}
-
 fn checkDrafterHandoffs(fixture: *Fixture) !void {
     const allocator = fixture.arena.allocator();
-    const catalog = try pairingTable(fixture, "dist/llmd/reference/model-compatibility/index.html");
+    const html = try files.read(allocator, std.testing.io, try fixture.path("dist/llmd/reference/model-compatibility/index.html"));
+    const catalog_start = std.mem.cut(u8, html, "data-model-catalog=\"chat\"") orelse return error.MissingCatalog;
+    const catalog = (std.mem.cut(u8, catalog_start[1], "</table>") orelse return error.MissingCatalog)[0];
     const launch_route = "/llmd/tutorial/start/";
-    const workspace = try pairingTable(fixture, "dist" ++ launch_route ++ "index.html");
+    const launch = try files.read(allocator, std.testing.io, try fixture.path("dist" ++ launch_route ++ "index.html"));
+    const workspace = (std.mem.cut(u8, launch, "data-llmd-models") orelse return error.MissingModels)[1];
     var checkpoints: std.StringHashMapUnmanaged(void) = .empty;
     var pairs: std.StringHashMapUnmanaged(void) = .empty;
-    var workspace_rows = std.mem.splitSequence(u8, workspace, "</tr>");
+    var workspace_rows = std.mem.splitSequence(u8, workspace, "</div>");
     while (workspace_rows.next()) |row| {
+        if (std.mem.indexOf(u8, row, "data-capability=\"chat\"") == null) continue;
         var model = website.attributes(row, "data-checkpoint");
         const checkpoint = model.next() orelse continue;
         try std.testing.expect(!(try checkpoints.getOrPut(allocator, checkpoint)).found_existing);
@@ -168,37 +166,35 @@ fn checkDrafterHandoffs(fixture: *Fixture) !void {
     try std.testing.expect(checkpoints.count() >= 18);
     try std.testing.expect(pairs.count() >= 53);
 
-    const backends = [_][]const u8{ "cuda", "rocm", "metal", "oneapi", "tpu", "furiosa" };
     var rows = std.mem.splitSequence(u8, catalog, "</tr>");
     while (rows.next()) |row| {
         var model = website.attributes(row, "data-checkpoint");
         const checkpoint = model.next() orelse continue;
         try std.testing.expect(checkpoints.remove(checkpoint));
-        var items = std.mem.splitSequence(u8, row, "data-drafter=\"");
-        _ = items.next(); // Row label and target checkpoint link.
-        while (items.next()) |item| {
-            const drafter, const rest = std.mem.cutScalar(u8, item, '"') orelse return error.MissingDrafter;
+        var drafters = website.attributes(row, "data-drafter");
+        while (drafters.next()) |drafter| {
             try std.testing.expect(pairs.remove(try std.mem.join(allocator, " ", &.{ checkpoint, drafter })));
-            var linked: std.StringHashMapUnmanaged(void) = .empty;
-            var hrefs = website.attributes(rest, "href");
-            while (hrefs.next()) |href| {
-                const path, const query = std.mem.cutScalar(u8, href, '?') orelse continue;
-                try std.testing.expect(std.mem.endsWith(u8, path, launch_route));
-                var params: std.StringHashMapUnmanaged([]const u8) = .empty;
-                var fields = std.mem.splitScalar(u8, try std.mem.replaceOwned(u8, allocator, query, "&amp;", "&"), '&');
-                while (fields.next()) |field| {
-                    const key, const value = std.mem.cutScalar(u8, field, '=') orelse return error.InvalidUrl;
-                    try params.putNoClobber(allocator, key, try website.decode(allocator, value));
-                }
-                try std.testing.expectEqualStrings(checkpoint, params.get("model") orelse return error.MissingModel);
-                try std.testing.expectEqualStrings(drafter, params.get("drafter") orelse return error.MissingDrafter);
-                try std.testing.expectEqualStrings("external", params.get("decoding") orelse return error.MissingDecodingMode);
-                const backend = params.get("backend") orelse return error.MissingBackend;
-                try std.testing.expect(!(try linked.getOrPut(allocator, backend)).found_existing);
-            }
-            try std.testing.expectEqual(backends.len, linked.count());
-            for (backends) |backend| try std.testing.expect(linked.contains(backend));
         }
+        var linked: std.StringHashMapUnmanaged(void) = .empty;
+        var backends = website.attributes(row, "data-backend");
+        while (backends.next()) |backend| {
+            try std.testing.expect(!(try linked.getOrPut(allocator, backend)).found_existing);
+        }
+        var hrefs = website.attributes(row, "href");
+        while (hrefs.next()) |href| {
+            const path, const query = std.mem.cutScalar(u8, href, '?') orelse continue;
+            try std.testing.expect(std.mem.endsWith(u8, path, launch_route));
+            var params: std.StringHashMapUnmanaged([]const u8) = .empty;
+            var fields = std.mem.splitScalar(u8, try std.mem.replaceOwned(u8, allocator, query, "&amp;", "&"), '&');
+            while (fields.next()) |field| {
+                const key, const value = std.mem.cutScalar(u8, field, '=') orelse return error.InvalidUrl;
+                try params.putNoClobber(allocator, key, try website.decode(allocator, value));
+            }
+            try std.testing.expectEqualStrings(checkpoint, params.get("model") orelse return error.MissingModel);
+            try std.testing.expectEqualStrings("chat", params.get("request") orelse return error.MissingCapability);
+            try std.testing.expect(linked.remove(params.get("backend") orelse return error.MissingBackend));
+        }
+        try std.testing.expectEqual(@as(usize, 0), linked.count());
     }
     try std.testing.expectEqual(@as(usize, 0), pairs.count());
     try std.testing.expectEqual(@as(usize, 0), checkpoints.count());
@@ -249,7 +245,12 @@ test "render and validation failures preserve the last site; success removes sta
             try fixture.put(source, try files.read(allocator, std.testing.io, source));
         }
     }
-    try fixture.put("zine.ziggy", try files.read(allocator, std.testing.io, "zine.ziggy"));
+    // Exercise project-site links even when the developer previews at the domain root.
+    const config = try files.read(allocator, std.testing.io, "zine.ziggy");
+    try fixture.put("zine.ziggy", if (std.mem.indexOf(u8, config, ".url_path_prefix") != null)
+        config
+    else
+        try std.mem.replaceOwned(u8, allocator, config, ".site = .simple(.{", ".site = .simple(.{\n    .url_path_prefix = \"zml-doc\","));
     try fixture.put("dist/previous.txt", "Last valid build");
     const original = try files.read(allocator, std.testing.io, "content/index.smd");
     const options: website.Options = .{

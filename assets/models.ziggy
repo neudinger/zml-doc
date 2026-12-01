@@ -23,7 +23,7 @@
                     .precision = "BF16",
                     .links = [
                         .{ .label = "CUDA with DSpine · batch size 1 · 20261112.0", .url = "https://zml.ai/posts/llmd-20261112.0/#try-it-today" },
-                        .{ .label = "Configure DSpine recipe", .url = "/llmd/tutorial/start/#qwen3-8-27b-cuda-dspine" },
+                        .{ .label = "Configure DSpine recipe", .ref = "qwen3-8-27b-cuda-dspine" },
                     ],
                 },
                 .{
@@ -32,7 +32,7 @@
                     .links = [
                         .{ .label = "ROCm with DSpine · batch size 1 · 20261112.0", .url = "https://zml.ai/posts/llmd-20261112.0/#try-it-today" },
                         .{ .label = "DFlash2 run on MI300X", .url = "https://zml.ai/posts/llmd-20261106.0/#faster-prefill" },
-                        .{ .label = "Configure DSpine recipe", .url = "/llmd/tutorial/start/#qwen3-8-27b-rocm-dspine" },
+                        .{ .label = "Configure DSpine recipe", .ref = "qwen3-8-27b-rocm-dspine" },
                     ],
                 },
                 .{
@@ -40,7 +40,7 @@
                     .precision = "BF16",
                     .links = [
                         .{ .label = "oneAPI recipe · 20261112.0", .url = "https://zml.ai/posts/llmd-20261112.0/#try-it-today" },
-                        .{ .label = "Configure documented preset", .url = "/llmd/tutorial/start/#qwen3-8-27b-oneapi" },
+                        .{ .label = "Configure documented preset", .ref = "qwen3-8-27b-oneapi" },
                     ],
                 },
                 .{
@@ -48,7 +48,7 @@
                     .precision = "BF16",
                     .links = [
                         .{ .label = "TPU recipe · 20261106.0", .url = "https://zml.ai/posts/llmd-20261106.0/#try-it-today" },
-                        .{ .label = "Configure documented preset", .url = "/llmd/tutorial/start/#qwen3-8-27b-tpu" },
+                        .{ .label = "Configure documented preset", .ref = "qwen3-8-27b-tpu" },
                     ],
                 },
             ],
@@ -65,7 +65,7 @@
                     .precision = "FP8",
                     .links = [
                         .{ .label = "Metal recipe · 20261112.0", .url = "https://zml.ai/posts/llmd-20261112.0/#try-it-today" },
-                        .{ .label = "Configure documented preset", .url = "/llmd/tutorial/start/#qwen3-8-27b-fp8-metal" },
+                        .{ .label = "Configure documented preset", .ref = "qwen3-8-27b-fp8-metal" },
                     ],
                 },
             ],
@@ -90,7 +90,7 @@
                     .precision = "BF16",
                     .links = [
                         .{ .label = "CUDA recipe · 20261023.0", .url = "https://zml.ai/posts/llmd-20261023.0/#try-it-today" },
-                        .{ .label = "Configure documented preset", .url = "/llmd/tutorial/start/#qwen3-8-flash-next-cuda" },
+                        .{ .label = "Configure documented preset", .ref = "qwen3-8-flash-next-cuda" },
                     ],
                 },
                 .{
@@ -98,7 +98,7 @@
                     .precision = "BF16",
                     .links = [
                         .{ .label = "ROCm recipe · 20261023.0", .url = "https://zml.ai/posts/llmd-20261023.0/#try-it-today" },
-                        .{ .label = "Configure documented preset", .url = "/llmd/tutorial/start/#qwen3-8-flash-next-rocm" },
+                        .{ .label = "Configure documented preset", .ref = "qwen3-8-flash-next-rocm" },
                     ],
                 },
             ],
@@ -162,14 +162,14 @@
                     .backend = "cuda",
                     .precision = "BF16",
                     .links = [
-                        .{ .label = "Configure documented preset", .url = "/llmd/tutorial/start/#lfm3-bf16-cuda" },
+                        .{ .label = "Configure documented preset", .ref = "lfm3-bf16-cuda" },
                     ],
                 },
                 .{
                     .backend = "rocm",
                     .precision = "BF16",
                     .links = [
-                        .{ .label = "Configure documented preset", .url = "/llmd/tutorial/start/#lfm3-bf16-rocm" },
+                        .{ .label = "Configure documented preset", .ref = "lfm3-bf16-rocm" },
                     ],
                 },
                 .{
@@ -177,7 +177,7 @@
                     .precision = "BF16",
                     .links = [
                         .{ .label = "M3 Max benchmark · batch size 1 · 20261029.0", .url = "https://zml.ai/posts/llmd-20261029.0/#lfm-3" },
-                        .{ .label = "Configure documented preset", .url = "/llmd/tutorial/start/#lfm3-bf16-metal" },
+                        .{ .label = "Configure documented preset", .ref = "lfm3-bf16-metal" },
                     ],
                 },
                 .{
@@ -185,7 +185,7 @@
                     .precision = "BF16",
                     .links = [
                         .{ .label = "oneAPI recipe · 20261029.0", .url = "https://zml.ai/posts/llmd-20261029.0/#intel" },
-                        .{ .label = "Configure documented preset", .url = "/llmd/tutorial/start/#lfm3-oneapi" },
+                        .{ .label = "Configure documented preset", .ref = "lfm3-oneapi" },
                     ],
                 },
                 .{
@@ -193,7 +193,7 @@
                     .precision = "BF16",
                     .links = [
                         .{ .label = "TPU recipe · 20261029.0", .url = "https://zml.ai/posts/llmd-20261029.0/#google-tpu" },
-                        .{ .label = "Configure documented preset", .url = "/llmd/tutorial/start/#lfm3-tpu" },
+                        .{ .label = "Configure documented preset", .ref = "lfm3-tpu" },
                     ],
                 },
                 .{
@@ -201,7 +201,7 @@
                     .precision = "BF16",
                     .links = [
                         .{ .label = "Furiosa container setup", .url = "https://developer.furiosa.ai/latest/en/cloud_native_toolkit/container.html#assign-furiosa-npus-to-containers-using-cdi" },
-                        .{ .label = "Configure documented preset", .url = "/llmd/tutorial/start/#lfm3-furiosa" },
+                        .{ .label = "Configure documented preset", .ref = "lfm3-furiosa" },
                     ],
                 },
             ],
@@ -218,7 +218,7 @@
                     .precision = "FP8",
                     .links = [
                         .{ .label = "CUDA recipe · 20261029.0", .url = "https://zml.ai/posts/llmd-20261029.0/#nvidia" },
-                        .{ .label = "Configure documented preset", .url = "/llmd/tutorial/start/#lfm3-fp8-cuda" },
+                        .{ .label = "Configure documented preset", .ref = "lfm3-fp8-cuda" },
                     ],
                 },
                 .{
@@ -226,7 +226,7 @@
                     .precision = "FP8",
                     .links = [
                         .{ .label = "ROCm recipe · 20261029.0", .url = "https://zml.ai/posts/llmd-20261029.0/#amd" },
-                        .{ .label = "Configure documented preset", .url = "/llmd/tutorial/start/#lfm3-fp8-rocm" },
+                        .{ .label = "Configure documented preset", .ref = "lfm3-fp8-rocm" },
                     ],
                 },
                 .{
@@ -234,7 +234,7 @@
                     .precision = "FP8",
                     .links = [
                         .{ .label = "Metal recipe · 20261106.0", .url = "https://zml.ai/posts/llmd-20261106.0/#try-it-today" },
-                        .{ .label = "Configure documented preset", .url = "/llmd/tutorial/start/#lfm3-fp8-metal" },
+                        .{ .label = "Configure documented preset", .ref = "lfm3-fp8-metal" },
                     ],
                 },
             ],
@@ -251,7 +251,7 @@
                     .precision = "NVFP4 + FP8",
                     .links = [
                         .{ .label = "Metal recipe · 20260929.0", .url = "https://zml.ai/posts/llmd-20260929.0/#quantization-support-on-metal" },
-                        .{ .label = "Configure documented preset", .url = "/llmd/tutorial/start/#qwen3-8-27b-nvfp4-metal" },
+                        .{ .label = "Configure documented preset", .ref = "qwen3-8-27b-nvfp4-metal" },
                     ],
                 },
             ],
@@ -268,7 +268,7 @@
                     .precision = "MXFP4 + FP8",
                     .links = [
                         .{ .label = "CUDA recipe · 20260929.0", .url = "https://zml.ai/posts/llmd-20260929.0/#try-it-today" },
-                        .{ .label = "Configure documented preset", .url = "/llmd/tutorial/start/#deepseek-v4-1-flash-cuda" },
+                        .{ .label = "Configure documented preset", .ref = "deepseek-v4-1-flash-cuda" },
                     ],
                 },
                 .{
@@ -276,7 +276,7 @@
                     .precision = "MXFP4 + FP8",
                     .links = [
                         .{ .label = "ROCm recipe · 20260929.0", .url = "https://zml.ai/posts/llmd-20260929.0/#try-it-today" },
-                        .{ .label = "Configure documented preset", .url = "/llmd/tutorial/start/#deepseek-v4-1-flash-rocm" },
+                        .{ .label = "Configure documented preset", .ref = "deepseek-v4-1-flash-rocm" },
                     ],
                 },
             ],
@@ -293,7 +293,7 @@
                     .precision = "FP8",
                     .links = [
                         .{ .label = "CUDA recipe · 20261029.0", .url = "https://zml.ai/posts/llmd-20261029.0/#mistral-large-4--le-chonk" },
-                        .{ .label = "Configure documented preset", .url = "/llmd/tutorial/start/#mistral-large-4-cuda" },
+                        .{ .label = "Configure documented preset", .ref = "mistral-large-4-cuda" },
                     ],
                 },
             ],
