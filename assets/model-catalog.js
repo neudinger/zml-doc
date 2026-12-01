@@ -1,22 +1,21 @@
 import { launchCommand } from "./llmd-launch-commands.js";
 import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-families.js";
 
-(() => {
-  const catalog = document.querySelector("[data-model-catalog]");
-  const matrix = document.querySelector(".model-catalog-table");
+document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
+  const matrix = catalog.querySelector(".model-catalog-table");
   const table = matrix?.querySelector("table");
-  // Source links open the exact entry in the server-rendered records.
+  // Keep the server-rendered catalog available as a records view.
   if (!catalog || !table || new URLSearchParams(location.search).get("view") === "records") return;
 
   const search = catalog.querySelector('input[name="checkpoint"]');
-  const capabilityFilter = catalog.querySelector('select[name="capability"]');
+  const capability = catalog.dataset.modelCatalog;
   const backendFilter = catalog.querySelector('select[name="backend"]');
   const precisionFilter = catalog.querySelector('select[name="precision"]');
   const pairingsOnly = catalog.querySelector('input[name="pairings"]');
   const status = catalog.querySelector('[role="status"]');
   const empty = catalog.querySelector("[data-model-empty]");
   const navigator = catalog.querySelector(".model-catalog-navigator");
-  const familyResults = navigator.querySelector("#model-catalog-family");
+  const familyResults = navigator.querySelector("[data-model-results]");
   const panel = catalog.querySelector(".model-catalog-recipe");
   const drafterSelect = panel.querySelector('select[name="drafter"]');
   drafterSelect.hidden = true;
@@ -26,7 +25,7 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
   drafterButton.setAttribute("aria-label", "Choose drafter");
   drafterButton.setAttribute("aria-haspopup", "menu");
   const drafterMenu = document.createElement("div");
-  drafterMenu.id = "model-catalog-drafter-menu";
+  drafterMenu.id = "model-catalog-drafter-menu-" + capability;
   drafterMenu.className = "model-catalog-drafter-menu";
   drafterMenu.setAttribute("popover", "auto");
   drafterMenu.setAttribute("role", "menu");
@@ -80,69 +79,24 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
     return { cell, backend };
   });
 
-  // Join the static capability tables and published recipes by exact checkpoint ID.
-  const sources = new Map([
-    ["chat", document.querySelector("[data-llmd-routine-list]")],
-    ...Array.from(document.querySelectorAll("[data-llmd-capability-list]"), section => [section.dataset.request, section]),
-    ["pairings", document.querySelector("[data-llmd-pairings]")],
-  ]);
-  const profiles = new Map();
-  const existing = new Set(rows.map(row => row.cells[0].textContent.trim()));
-  function backendLinks(container) {
-    return new Map(Array.from(container.querySelectorAll("a[data-backend]"), link => [link.dataset.backend, link.href]));
-  }
-  function recordLink(summary, label) {
-    const link = document.createElement("a");
-    link.href = "?view=records#" + encodeURIComponent(summary.id);
-    link.textContent = label;
-    return link;
-  }
-  for (const [request, section] of sources) {
-    for (const source of section.querySelectorAll("tr[data-checkpoint]")) {
-      const { checkpoint, family, precision } = source.dataset;
-      const profile = profiles.get(checkpoint) ?? { modes: [], drafters: [], requestLinks: new Map() };
-      if (precision) profile.precision = precision;
-      if (request === "chat") {
-        profile.modes = Array.from(source.querySelectorAll("details[data-decoding]"), details => ({
-          id: details.dataset.decoding,
-          label: details.querySelector("summary").textContent.trim(),
-          drafter: details.dataset.drafter,
-          links: backendLinks(details),
-          source: recordLink(details.querySelector("summary"), "Routine test record"),
-        }));
-      } else if (request === "pairings") {
-        profile.drafters = Array.from(source.querySelectorAll("li[data-drafter]"), item => ({
-          id: item.dataset.drafter,
-          links: backendLinks(item),
-          source: recordLink(item.querySelector("summary"), "Target and drafter record"),
-        }));
-      } else {
-        profile.requestLinks.set(request, {
-          links: backendLinks(source),
-          source: recordLink(source.querySelector("summary"), "Model capability record"),
-        });
-      }
-      profiles.set(checkpoint, profile);
-      if (existing.has(checkpoint)) continue;
-
-      existing.add(checkpoint);
-      const row = document.createElement("tr");
-      const code = document.createElement("code");
-      code.textContent = checkpoint;
-      const link = source.cells[0].querySelector("a")?.cloneNode(false);
-      link?.append(code);
-      row.insertCell().append(link ?? code);
-      row.insertCell().textContent = family;
-      columns.forEach(() => { row.insertCell().textContent = "—"; });
-      rows.push(row);
+  // Every row is rendered from the corresponding list in models.ziggy.
+  const profiles = new Map(rows.map(row => {
+    const drafters = Array.from(row.querySelectorAll("[data-drafter]"), item => ({ id: item.dataset.drafter }));
+    for (const item of row.querySelectorAll("[data-drafter][id]")) {
+      const anchor = document.createElement("span");
+      anchor.id = item.id;
+      row.cells[0].append(anchor);
     }
-  }
+    row.querySelector("[data-model-drafters]")?.remove();
+    row.querySelector("[data-model-sources]")?.remove();
+    return [row.dataset.checkpoint, { drafters }];
+  }));
 
   const families = new Map();
   const precisions = new Set();
   const models = rows.map(row => {
     const series = row.cells[1].textContent.trim();
-    return { row, name: row.cells[0].textContent.trim(), series, familyName: modelFamily(series) || "Other models" };
+    return { row, name: row.dataset.checkpoint, series, familyName: modelFamily(series) || "Other models" };
   });
   models.sort((a, b) => compareNames(a.familyName, b.familyName) || compareCheckpoints(a.name, b.name));
   for (const { row, name, series, familyName } of models) {
@@ -160,20 +114,9 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
       const { key, short } = backends[backend];
       caption.textContent = short;
       caption.setAttribute("aria-hidden", "true");
-      const modes = profile?.modes.filter(mode => mode.links.has(key)) ?? [];
-      const drafters = (profile?.drafters ?? []).filter(drafter => drafter.links.has(key));
-      if (drafters.length && !modes.some(mode => mode.id === "external")) {
-        modes.push({ id: "external", label: "External drafter" });
-      }
-      const preset = cell.querySelector("a.published-recipe, a.recorded-run, a.source-tested");
-      const pairRuns = Array.from(cell.querySelectorAll("a.recorded-pair"));
-      const presetSources = Array.from(cell.querySelectorAll("a")).filter(link => link !== preset && !pairRuns.includes(link));
-      const requests = new Map();
-      for (const [request, record] of profile?.requestLinks ?? []) {
-        if (record.links.has(key)) requests.set(request, { launch: record.links.get(key), source: record.source });
-      }
-      if (modes.length || preset) requests.set("chat", null);
-      if (!requests.size) {
+      const drafters = profile.drafters.filter(drafter => drafter.id !== "native");
+      const modes = profile.drafters.some(drafter => drafter.id === "native") ? [{ id: "native" }] : [];
+      if (!cell.querySelector("a[data-backend]")) {
         cell.prepend(caption);
         return { cell };
       }
@@ -183,8 +126,7 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
       const button = document.createElement("button");
       button.type = "button";
       button.className = "model-catalog-cell";
-      const pairingOnly = drafters.length && !preset && !modes.some(mode => mode.links) && requests.size === 1;
-      button.setAttribute("aria-label", `${name}, ${backend}, ${precision}${pairingOnly ? ", reported drafter pairing" : ""}`);
+      button.setAttribute("aria-label", `${name}, ${backend}, ${precision}`);
       button.setAttribute("aria-controls", panel.id);
       button.setAttribute("aria-pressed", "false");
       button.textContent = "✓";
@@ -193,7 +135,7 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
       dash.textContent = "—";
       dash.hidden = true;
       cell.replaceChildren(caption, button, dash);
-      const recipe = { name, backend, key, precision, modes, drafters, preset, presetSources, pairRuns, button, dash, requests, row };
+      const recipe = { name, backend, key, precision, modes, drafters, button, dash, row };
       button.addEventListener("click", () => selectRecipe(recipe));
       return { cell, recipe };
     });
@@ -224,6 +166,7 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
     family.checkpoints.push({ row, name, series, cells });
   }
   if (sourceBody && !sourceBody.rows.length) sourceBody.remove();
+  for (const row of rows) precisions.add(row.dataset.precision);
   for (const precision of precisions) precisionFilter.add(new Option(precision, precision));
 
   function quantity(count, singular, plural = singular + "s") {
@@ -248,9 +191,6 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
     const options = [new Option("none", "")];
     if (recipe.modes.some(mode => mode.id === "native")) options.push(new Option("native", "native"));
     const external = new Set(recipe.drafters.map(drafter => drafter.id));
-    for (const mode of recipe.modes) {
-      if (mode.id === "external" && mode.drafter) external.add(mode.drafter);
-    }
     for (const id of external) options.push(new Option(id, id));
     drafterSelect.replaceChildren(...options);
     drafterSelect.value = options.some(option => option.value === previousDrafter) ? previousDrafter
@@ -259,7 +199,7 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
   }
 
   function updateLaunch() {
-    const chat = (!capabilityFilter.value || capabilityFilter.value === "chat") && selected.requests.has("chat");
+    const chat = capability === "chat";
     const hasDrafters = chat && drafterSelect.options.length > 1;
     drafterButton.hidden = !hasDrafters;
     if (drafterMenu.matches(":popover-open")) drafterMenu.hidePopover();
@@ -331,8 +271,7 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
     const query = search.value.trim().toLowerCase();
     const backend = backendFilter.value;
     const precision = precisionFilter.value;
-    const capability = capabilityFilter.value;
-    const filterCount = [capability, backend, precision, pairingsOnly.checked].filter(Boolean).length;
+    const filterCount = [backend, precision, pairingsOnly?.checked].filter(Boolean).length;
     catalog.querySelector("[data-model-filter-count]").textContent = filterCount ? " · " + filterCount : "";
     const visibleColumns = columns.map(({ cell, backend: label }) => {
       const visible = !backend || label === backend;
@@ -359,15 +298,16 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
           cell.hidden = !visibleColumns[index];
           if (!recipe) return;
 
-          const matchesCapability = !capability || recipe.requests.has(capability);
           const matchesQuery = checkpointMatches || recipe.drafters.some(drafter => drafter.id.toLowerCase().includes(query));
-          const visible = matchesQuery && !cell.hidden && matchesCapability && (!precision || recipe.precision === precision)
-            && (!pairingsOnly.checked || recipe.drafters.length > 0);
+          const visible = matchesQuery && !cell.hidden && (!precision || recipe.precision === precision)
+            && (!pairingsOnly?.checked || recipe.drafters.length > 0);
           recipe.button.hidden = !visible;
           recipe.dash.hidden = visible;
           if (visible) matches.push(recipe);
         });
-        checkpoint.row.hidden = matches.length === countBefore;
+        const unlistedMatch = !checkpoint.cells.some(({ recipe }) => recipe) && checkpointMatches
+          && !backend && !pairingsOnly?.checked && (!precision || checkpoint.row.dataset.precision === precision);
+        checkpoint.row.hidden = matches.length === countBefore && !unlistedMatch;
         if (!checkpoint.row.hidden) visibleCheckpoints++;
       }
 
@@ -396,57 +336,9 @@ import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-fami
   backendFilter.addEventListener("change", updateFilters);
   precisionFilter.addEventListener("change", updateFilters);
   drafterSelect.addEventListener("change", updateLaunch);
-  familyResults.insertBefore(matrix, familyResults.querySelector("[data-catalog-legend]"));
+
   matrix.classList.add("is-interactive");
-  // Keep indexed fragment links pointing to the visible catalog after enhancement.
-  const fragments = new Map();
-  const catalogHeading = "choose-a-checkpoint";
-  for (const [capability, section] of sources) {
-    const heading = section.querySelector("h2[id]");
-    const anchor = document.createElement("span");
-    anchor.id = heading.id;
-    anchor.dataset.tocAlias = "";
-    heading.removeAttribute("id");
-    catalog.prepend(anchor);
-    fragments.set(anchor.id, capability);
-    section.hidden = true;
-  }
-  catalog.hidden = false;
-  function applyFragment(id) {
-    const view = fragments.get(id);
-    if (!view && id !== catalogHeading) return;
-    const pairings = view === "pairings";
-    const capability = pairings ? "chat" : view && view !== "chat" ? view : "";
-    if (capabilityFilter.value !== capability || pairingsOnly.checked !== pairings) {
-      capabilityFilter.value = capability;
-      pairingsOnly.checked = pairings;
-      updateFilters();
-    }
-    return document.getElementById(id);
-  }
-  function followFragment(event) {
-    const id = location.hash.slice(1);
-    // Browser Back to the original catalog removes its filter bookmark.
-    if (!id && event?.oldURL && fragments.has(new URL(event.oldURL).hash.slice(1))) applyFragment(catalogHeading);
-    else applyFragment(id)?.scrollIntoView();
-  }
-  function changeView() {
-    updateFilters();
-    if (!fragments.has(location.hash.slice(1))) return;
-    const url = new URL(location.href);
-    url.hash = "";
-    history.replaceState(history.state, "", url);
-    catalog.dispatchEvent(new Event("model-catalog-viewchange", { bubbles: true }));
-  }
-  capabilityFilter.addEventListener("change", changeView);
-  pairingsOnly.addEventListener("change", changeView);
+  catalog.querySelector(".model-catalog-toolbar").hidden = false;
+  pairingsOnly?.addEventListener("change", updateFilters);
   updateFilters();
-  followFragment();
-  window.addEventListener("hashchange", followFragment);
-  // Apply before the outline focuses the destination, including same-hash clicks.
-  document.addEventListener("click", event => {
-    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest('a[href^="#"]');
-    if (link) applyFragment(link.hash.slice(1));
-  }, true);
-})();
+});

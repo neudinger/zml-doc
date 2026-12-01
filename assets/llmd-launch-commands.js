@@ -139,4 +139,4 @@ export function launchCommand(settings) {
   return dockerLaunchCommand(settings, "zmlai/llmd:" + settings.backend, options, preset?.shm ?? options.shm);
 }
 
-export { backends, presets, gemmaPreset, homePrefix, directoryError, normalizeDirectory, downloadCommand, apiUrl, shellQuote };
+export { backends, presets, gemmaPreset, homePrefix, continuation, directoryError, normalizeDirectory, downloadCommand, apiUrl, shellQuote };

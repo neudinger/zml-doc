@@ -1,6 +1,6 @@
 import { compareCheckpoints, compareNames, modelFamily, modelName as servedModelName } from "./llmd-model-families.js";
 
-import { backends, presets, gemmaPreset, homePrefix, directoryError, normalizeDirectory, downloadCommand, apiUrl, shellQuote, launchCommand } from "./llmd-launch-commands.js";
+import { backends, presets, gemmaPreset, homePrefix, continuation, directoryError, normalizeDirectory, downloadCommand, apiUrl, shellQuote, launchCommand } from "./llmd-launch-commands.js";
 
 (() => {
   function chatCommand(model, endpoint) {
@@ -65,20 +65,22 @@ import { backends, presets, gemmaPreset, homePrefix, directoryError, normalizeDi
       type.checkpoints = new Set();
     }
     const routineModes = new Map();
+    const pairings = new Map();
     for (const row of document.querySelectorAll("[data-llmd-models] [data-checkpoint]")) {
       addModel(row.dataset);
-      const modes = [...row.querySelectorAll("[data-decoding]")].map(item => ({
-        mode: item.dataset.decoding, drafter: item.dataset.drafter,
-      }));
-      if (modes.length) routineModes.set(row.dataset.checkpoint, modes);
-      for (const type of requestTypes) {
-        if (row.querySelector(`[data-capability="${type.key}"]`)) type.checkpoints.add(row.dataset.checkpoint);
+      if (row.dataset.capability === "chat") {
+        const drafters = [...row.querySelectorAll("[data-drafter]")].map(item => item.dataset.drafter);
+        const external = drafters.filter(id => id !== "native");
+        pairings.set(row.dataset.checkpoint, external);
+        routineModes.set(row.dataset.checkpoint, [
+          { mode: "standard" },
+          ...(drafters.includes("native") ? [{ mode: "native" }] : []),
+          ...external.map(drafter => ({ mode: "external", drafter })),
+        ]);
       }
-    }
-    const pairings = new Map();
-    for (const row of document.querySelectorAll("[data-llmd-pairings] tr[data-checkpoint]")) {
-      addModel(row.dataset);
-      pairings.set(row.dataset.checkpoint, Array.from(row.querySelectorAll("li[data-drafter]"), item => item.dataset.drafter));
+      for (const type of requestTypes) {
+        if (row.dataset.capability === type.key) type.checkpoints.add(row.dataset.checkpoint);
+      }
     }
     let checkpoint = checkpointField.value;
     checkpointField.replaceChildren(...[...families.keys()].sort(compareNames).map(family => {

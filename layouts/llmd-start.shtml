@@ -139,36 +139,17 @@
       <div :html="$page.contentSection('launch-response')"></div>
     </div>
   </div>
-  <table hidden data-llmd-pairings data-pagefind-ignore>
-    <tbody>
-      <ctx :loop="$site.asset('llmd-drafters.ziggy').ziggy().get('checkpoints')">
-        <tr data-checkpoint="$loop.it.get('id')" data-family="$loop.it.get('family')" data-precision="$loop.it.getOr('precision', '')">
-          <td><ul>
-              <ctx :loop="$loop.it.get('drafters')">
-                <li data-drafter="$loop.it"></li>
-              </ctx>
-            </ul></td>
-        </tr>
-      </ctx>
-    </tbody>
-  </table>
   <div hidden data-llmd-models data-pagefind-ignore>
-    <ctx routines="$site.asset('llmd-routines.ziggy').ziggy()">
-      <ctx :loop="$ctx.routines.get('checkpoints')">
-        <ctx model="$loop.it">
-          <div data-checkpoint="$ctx.model.get('id')" data-family="$ctx.model.get('family')">
-            <ctx :if="$ctx.model.has('modes')">
-              <ctx :loop="$ctx.model.get('modes')">
-                <span data-decoding="$loop.it" data-drafter="$loop.it.eql('external').then($ctx.model.getOr('drafter', ''), '')"
-                  :text="$ctx.routines.get('modes').get($loop.it)"></span>
+    <ctx inventory="$site.asset('models.ziggy').ziggy()">
+      <ctx :loop="$ctx.inventory.get('catalogs')">
+        <ctx capability="$loop.it.get('id')">
+          <ctx :loop="$ctx.inventory.get($ctx.capability)">
+            <div data-checkpoint="$loop.it.get('id')" data-family="$loop.it.get('family')" data-capability="$ctx.capability">
+              <ctx :if="$ctx.capability.eql('chat')">
+                <ctx :loop="$loop.it.get('drafters')"><span data-drafter="$loop.it"></span></ctx>
               </ctx>
-            </ctx>
-            <ctx :loop="$ctx.routines.get('capabilities')">
-              <ctx :if="$ctx.model.getOr($loop.it.get('id'), false)">
-                <span data-capability="$loop.it.get('id')"></span>
-              </ctx>
-            </ctx>
-          </div>
+            </div>
+          </ctx>
         </ctx>
       </ctx>
     </ctx>
