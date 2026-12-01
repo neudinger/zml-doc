@@ -113,7 +113,7 @@ The selected host port is free and the health request succeeds after startup.
 
 **Recovery**
 
-Choose a free **Host port** under **Launch options** in [Any model, any platform]($link.page('llmd/tutorial/start')). Use it for the model check and API requests.
+Choose a free **Host port** under **Launch options** in [Start]($link.page('llmd/tutorial/start')). Use it for the model check and API requests.
 
 []($section.id('readiness-model-content'))
 

@@ -1,5 +1,5 @@
 ---
-.title = "Any model, any hardware",
+.title = "Start",
 .description = "Detailed instructions for LLMD installation and launch for all supported model and hardware.",
 .date = .date("2026-11-25T00:00:00"),
 .layout = "llmd-start.shtml",

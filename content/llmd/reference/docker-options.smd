@@ -165,7 +165,7 @@ unless requested.
 See [Model and listener flags](/llmd/reference/flags/)
 and [Environment variables](/llmd/reference/environment-variables/) for other inputs.
 
-Use [Any model, any platform](/llmd/tutorial/start/) to generate a launch
+Use [Start](/llmd/tutorial/start/) to generate a launch
 command for your backend. See [Hardware compatibility](/llmd/reference/hardware-compatibility/)
 for host requirements and [Deploy LLMD with Docker](/llmd/howto/deploy-llmd/)
 for deployment, readiness checks, and rollback.

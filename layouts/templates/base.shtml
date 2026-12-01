@@ -40,10 +40,10 @@
     <ctx :if="$site.index().isCurrent().not()" catalog="$site.asset('docs-navigation.ziggy').ziggy()"
          section="$page.custom.getOr('doc_section', 'Learn')"
          zml="$page.link().startsWith($site.page('zml').link())"
-         llmd="$page.link().startsWith($site.page('llmd').link())">
+         llmd="$page.link().startsWith($site.index().link().addPath('llmd/'))">
       <nav class="page-width product-tabs" aria-label="Product documentation">
         <ctx zml_target="$site.page('zml')"
-             llmd_target="$site.page('llmd')">
+             llmd_target="$site.page('llmd/tutorial/start')">
           <ctx :if="$ctx.zml_target.draft.not()">
             <a href="$ctx.zml_target.link()"
                aria-current="$ctx.zml_target.isCurrent().then('page', $ctx.zml.then('location', 'false'))">ZML</a>
@@ -72,7 +72,7 @@
     <ctx catalog="$site.asset('docs-navigation.ziggy').ziggy()"
          section="$page.custom.getOr('doc_section', 'Learn')"
          zml="$page.link().startsWith($site.page('zml').link())"
-         llmd="$page.link().startsWith($site.page('llmd').link())">
+         llmd="$page.link().startsWith($site.index().link().addPath('llmd/'))">
       <ctx :if="$ctx.zml.or($ctx.llmd)">
         <details class="docs-sidebar" open>
           <summary :text="$ctx.section.prefix('Pages in ')"></summary>
@@ -114,7 +114,7 @@
     <ctx catalog="$site.asset('docs-navigation.ziggy').ziggy()"
          section="$page.custom.getOr('doc_section', 'Learn')"
          zml="$page.link().startsWith($site.page('zml').link())"
-         llmd="$page.link().startsWith($site.page('llmd').link())">
+         llmd="$page.link().startsWith($site.index().link().addPath('llmd/'))">
       <nav class="mobile-navigation-overview" aria-label="Site navigation" data-mobile-overview>
         <div class="mobile-navigation-products" data-mobile-products></div>
         <ctx :if="$ctx.zml.or($ctx.llmd)">

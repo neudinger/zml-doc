@@ -9,7 +9,7 @@
       <ctx zml="$site.page('zml')">
         <li :if="$ctx.zml.draft.not()"><a id="build-with-zml" href="$ctx.zml.link()">Build with ZML</a></li>
       </ctx>
-      <li><a id="serve-models-with-llmd" href="$site.page('llmd').link()">Serve models with LLMD</a></li>
+      <li><a id="serve-models-with-llmd" href="$site.page('llmd/tutorial/start').link()">Serve models with LLMD</a></li>
     </ul>
   </nav>
 </div>

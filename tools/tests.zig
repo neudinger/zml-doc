@@ -224,7 +224,7 @@ fn checkProductLinks(fixture: *Fixture, zml_hidden: bool) !void {
     try std.testing.expect(std.mem.indexOf(u8, home, "id=\"serve-models-with-llmd\"") != null);
     try std.testing.expectEqual(!zml_hidden, std.mem.indexOf(u8, home, "id=\"build-with-zml\"") != null);
     for ([_][]const u8{
-        "dist/llmd/index.html",
+        "dist/llmd/tutorial/start/index.html",
         "dist/llmd/reference/models/index.html",
         "dist/llmd/reference/environment-variables/index.html",
     }) |path| {
@@ -237,7 +237,7 @@ fn checkProductLinks(fixture: *Fixture, zml_hidden: bool) !void {
             try std.testing.expect(std.mem.endsWith(u8, zml_link, "/zml/"));
         }
         const llmd_link = links.next() orelse return error.MissingLlmdProductLink;
-        try std.testing.expect(std.mem.endsWith(u8, llmd_link, "/llmd/"));
+        try std.testing.expect(std.mem.endsWith(u8, llmd_link, "/llmd/tutorial/start/"));
         try std.testing.expect(links.next() == null);
     }
 }
@@ -322,8 +322,15 @@ test "render and validation failures preserve the last site; success removes sta
             try std.testing.expect(try files.exists(std.testing.io, try fixture.path(output)));
         }
     }
-    const quickstart = try files.read(allocator, std.testing.io, try fixture.path("dist/llmd/index.html"));
-    try std.testing.expect(std.mem.indexOf(u8, quickstart, "<h1>LLMD quickstart</h1>") != null);
+    const redirect = try files.read(allocator, std.testing.io, try fixture.path("dist/llmd/index.html"));
+    var roots = website.attributes(redirect, "href");
+    const target = roots.next() orelse return error.MissingRedirectTarget;
+    const refresh = try std.fmt.allocPrint(allocator, "content=\"0; url={s}\"", .{target});
+    try std.testing.expect(std.mem.endsWith(u8, target, "/llmd/tutorial/start/"));
+    try std.testing.expect(std.mem.indexOf(u8, redirect, "http-equiv=\"refresh\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, redirect, refresh) != null);
+    const start = try files.read(allocator, std.testing.io, try fixture.path("dist/llmd/tutorial/start/index.html"));
+    try std.testing.expect(std.mem.indexOf(u8, start, "<h1>Start</h1>") != null);
     try std.testing.expect(try files.exists(
         std.testing.io,
         try fixture.path("dist/index.html"),

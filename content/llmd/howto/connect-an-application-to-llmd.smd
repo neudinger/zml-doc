@@ -9,7 +9,7 @@
 
 []($section.id('client-basic').attrs('client-basic'))
 
-Start a chat model with the [LLMD quickstart](/llmd/). Install the SDK in your Python environment with `python3 -m pip install openai`.
+Start a chat model with the [Start]($link.page('llmd/tutorial/start')). Install the SDK in your Python environment with `python3 -m pip install openai`.
 
 # [Send a chat message]($heading.id('send-a-chat-message'))
 

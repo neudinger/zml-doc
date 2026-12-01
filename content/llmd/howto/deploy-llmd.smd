@@ -6,7 +6,7 @@
 .custom = .{ .doc_section = "How To" },
 ---
 Deploy a single LLMD instance on a Linux x86-64 host with an NVIDIA GPU.
-Use the [LLMD quickstart](/llmd/) for a first chat
+Use the [Start]($link.page('llmd/tutorial/start')) for a first chat
 request. This guide uses a local model and shows how to retain the
 running container for rollback when you upgrade.
 
