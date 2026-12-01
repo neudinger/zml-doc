@@ -6,80 +6,78 @@
 <div id="document-overview">
 </div>
 <div id="document-body">
-  <ctx article="$page.custom.has('reference_source').then($site.page($page.custom.getOr('reference_source', '')), $page)">
-    <ctx llmd_environment="$page.custom.has('launch_modes')">
-      <div class="prose" data-pagefind-body>
-        <p>Select a group and a variable to see its default and effect.</p>
-        <ctx :if="$ctx.llmd_environment"><span id="launch-and-package-notes"></span></ctx>
-        <div class="environment-index" id="$ctx.llmd_environment.then('launch-context', 'environment-index')"
-          data-initial-variable="$page.custom.getOr('environment_initial_variable', '')">
-          <div class="environment-index-groups" role="group" aria-label="Variable groups" hidden></div>
-          <ctx :if="$ctx.llmd_environment">
-            <div class="environment-index-launch-controls" role="group" aria-label="Launch method" hidden data-pagefind-ignore>
-              <ctx :loop="$page.custom.get('launch_modes')">
-                <button type="button" data-launch-mode="$loop.it.get('id')" :text="$loop.it.get('label')"></button>
-              </ctx>
-            </div>
-          </ctx>
-          <div class="environment-index-layout">
-            <div class="environment-index-names" role="group" aria-label="Variables in this group" hidden></div>
-            <div class="environment-index-records">
-              <ctx :loop="$ctx.article.custom.get('environment_groups')">
-                <ctx :if="$ctx.llmd_environment.or($loop.it.has('llmd_only').not()).and($ctx.llmd_environment.not().or($loop.it.has('zml_only').not()))">
-                  <section class="environment-index-group" aria-labelledby="$loop.it.get('id')" data-group="$loop.it.get('label')">
-                    <h2 id="$loop.it.get('id')" :text="$loop.it.get('label')"></h2>
-                    <ctx :loop="$loop.it.get('variables')">
-                      <ctx :if="$ctx.llmd_environment.or($loop.it.has('llmd_only').not())"
-                        variable="$loop.it" has_launch="$ctx.llmd_environment.and($loop.it.has('launch'))">
-                        <div class="environment-index-record">
-                          <h3 id="$ctx.variable.get('name').prefix('env-')"><code :text="$ctx.variable.get('name')"></code></h3>
-                          <ctx :if="$ctx.llmd_environment.and($ctx.variable.has('llmd_aliases'))">
-                            <ctx :loop="$ctx.variable.get('llmd_aliases')"><span id="$loop.it"></span></ctx>
-                          </ctx>
-                          <dl>
-                            <dt>Default or precedence</dt><dd :text="$ctx.variable.get('fallback')"></dd>
-                            <dt>Effect</dt><dd :text="$ctx.variable.get('effect')"></dd>
-                          </dl>
-                          <ctx :if="$ctx.has_launch.not().and($ctx.variable.has('example'))">
-                                  <pre><code class="sh" :text="$ctx.variable.get('example')"></code></pre>
-                          </ctx>
-                          <ctx :if="$ctx.has_launch">
-                            <div class="environment-index-launch">
-                              <div class="environment-index-launch-heading"><strong>Launch example</strong></div>
-                              <ctx :loop="$page.custom.get('launch_modes')">
-                                <ctx mode="$loop.it" example="$ctx.variable.get('launch').get($loop.it.get('id'))">
-                                  <section data-environment-mode="$ctx.mode.get('id')" id="$ctx.variable.get('name').prefix('env-').suffix('-', $ctx.mode.get('id'), '-panel')">
-                                    <h4 id="$ctx.example.getOr('id', $ctx.variable.get('name').prefix('env-').suffix('-', $ctx.mode.get('id')))"
-                                      :text="$ctx.mode.get('label').suffix(' · ', $ctx.variable.get('name'))"></h4>
-                                    <ctx :if="$ctx.example.has('aliases')">
-                                      <ctx :loop="$ctx.example.get('aliases')"><span id="$loop.it"></span></ctx>
-                                    </ctx>
-                                    <ol class="environment-launch-flow" aria-label="How the variable reaches LLMD" role="list">
-                                      <ctx :loop="$ctx.mode.get('flow')"><li :text="$loop.it"></li></ctx>
-                                    </ol>
-                                    <p :text="$ctx.example.get('hint')"></p>
-                                    <span class="command-language" :text="$ctx.mode.get('command_label')"></span>
-                                          <pre><code class="sh" data-copy-label="$ctx.mode.get('label').prefix('Copy ').suffix(' example for ', $ctx.variable.get('name'))"
-                                              :text="$ctx.example.get('command')"></code></pre>
-                                  </section>
-                                </ctx>
+  <ctx llmd_environment="$page.custom.has('launch_modes')">
+    <div class="prose" data-pagefind-body>
+      <p>Select a group and a variable to see its default and effect.</p>
+      <ctx :if="$ctx.llmd_environment"><span id="launch-and-package-notes"></span></ctx>
+      <div class="environment-index" id="$ctx.llmd_environment.then('launch-context', 'environment-index')"
+        data-initial-variable="$page.custom.getOr('environment_initial_variable', '')">
+        <div class="environment-index-groups" role="group" aria-label="Variable groups" hidden></div>
+        <ctx :if="$ctx.llmd_environment">
+          <div class="environment-index-launch-controls" role="group" aria-label="Launch method" hidden data-pagefind-ignore>
+            <ctx :loop="$page.custom.get('launch_modes')">
+              <button type="button" data-launch-mode="$loop.it.get('id')" :text="$loop.it.get('label')"></button>
+            </ctx>
+          </div>
+        </ctx>
+        <div class="environment-index-layout">
+          <div class="environment-index-names" role="group" aria-label="Variables in this group" hidden></div>
+          <div class="environment-index-records">
+            <ctx :loop="$site.asset('zml-environment-frontmatter.ziggy').ziggy().get('custom').get('environment_groups')">
+              <ctx :if="$ctx.llmd_environment.or($loop.it.has('llmd_only').not()).and($ctx.llmd_environment.not().or($loop.it.has('zml_only').not()))">
+                <section class="environment-index-group" aria-labelledby="$loop.it.get('id')" data-group="$loop.it.get('label')">
+                  <h2 id="$loop.it.get('id')" :text="$loop.it.get('label')"></h2>
+                  <ctx :loop="$loop.it.get('variables')">
+                    <ctx :if="$ctx.llmd_environment.or($loop.it.has('llmd_only').not())"
+                      variable="$loop.it" has_launch="$ctx.llmd_environment.and($loop.it.has('launch'))">
+                      <div class="environment-index-record">
+                        <h3 id="$ctx.variable.get('name').prefix('env-')"><code :text="$ctx.variable.get('name')"></code></h3>
+                        <ctx :if="$ctx.llmd_environment.and($ctx.variable.has('llmd_aliases'))">
+                          <ctx :loop="$ctx.variable.get('llmd_aliases')"><span id="$loop.it"></span></ctx>
+                        </ctx>
+                        <dl>
+                          <dt>Default or precedence</dt><dd :text="$ctx.variable.get('fallback')"></dd>
+                          <dt>Effect</dt><dd :text="$ctx.variable.get('effect')"></dd>
+                        </dl>
+                        <ctx :if="$ctx.has_launch.not().and($ctx.variable.has('example'))">
+                                <pre><code class="sh" :text="$ctx.variable.get('example')"></code></pre>
+                        </ctx>
+                        <ctx :if="$ctx.has_launch">
+                          <div class="environment-index-launch">
+                            <div class="environment-index-launch-heading"><strong>Launch example</strong></div>
+                            <ctx :loop="$page.custom.get('launch_modes')">
+                              <ctx mode="$loop.it" example="$ctx.variable.get('launch').get($loop.it.get('id'))">
+                                <section data-environment-mode="$ctx.mode.get('id')" id="$ctx.variable.get('name').prefix('env-').suffix('-', $ctx.mode.get('id'), '-panel')">
+                                  <h4 id="$ctx.example.getOr('id', $ctx.variable.get('name').prefix('env-').suffix('-', $ctx.mode.get('id')))"
+                                    :text="$ctx.mode.get('label').suffix(' · ', $ctx.variable.get('name'))"></h4>
+                                  <ctx :if="$ctx.example.has('aliases')">
+                                    <ctx :loop="$ctx.example.get('aliases')"><span id="$loop.it"></span></ctx>
+                                  </ctx>
+                                  <ol class="environment-launch-flow" aria-label="How the variable reaches LLMD" role="list">
+                                    <ctx :loop="$ctx.mode.get('flow')"><li :text="$loop.it"></li></ctx>
+                                  </ol>
+                                  <p :text="$ctx.example.get('hint')"></p>
+                                  <span class="command-language" :text="$ctx.mode.get('command_label')"></span>
+                                        <pre><code class="sh" data-copy-label="$ctx.mode.get('label').prefix('Copy ').suffix(' example for ', $ctx.variable.get('name'))"
+                                            :text="$ctx.example.get('command')"></code></pre>
+                                </section>
                               </ctx>
-                            </div>
-                          </ctx>
-                          <ctx :if="$ctx.variable.has('source')">
-                            <p><a href="$ctx.variable.get('source')" :text="$ctx.variable.get('source_label')"></a></p>
-                          </ctx>
-                        </div>
-                      </ctx>
+                            </ctx>
+                          </div>
+                        </ctx>
+                        <ctx :if="$ctx.variable.has('source')">
+                          <p><a href="$ctx.variable.get('source')" :text="$ctx.variable.get('source_label')"></a></p>
+                        </ctx>
+                      </div>
                     </ctx>
-                  </section>
-                </ctx>
+                  </ctx>
+                </section>
               </ctx>
-            </div>
+            </ctx>
           </div>
         </div>
-        <ctx :if="$ctx.llmd_environment.not()" :html="$ctx.article.content()"></ctx>
       </div>
-    </ctx>
+      <ctx :if="$ctx.llmd_environment.not()" :html="$page.content()"></ctx>
+    </div>
   </ctx>
 </div>

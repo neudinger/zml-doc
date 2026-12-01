@@ -4,5 +4,3 @@
 .date = .date("2026-11-06T00:00:00"),
 .layout = "home.shtml",
 ---
-- [Build with ZML]($link.page('zml').id('build-with-zml'))
-- [Serve models with LLMD]($link.page('llmd').id('serve-models-with-llmd'))

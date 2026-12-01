@@ -44,8 +44,10 @@
       <nav class="page-width product-tabs" aria-label="Product documentation">
         <ctx zml_target="$site.page('zml')"
              llmd_target="$site.page('llmd')">
-          <a href="$ctx.zml_target.link()"
-             aria-current="$ctx.zml_target.isCurrent().then('page', $ctx.zml.then('location', 'false'))">ZML</a>
+          <ctx :if="$ctx.zml_target.draft.not()">
+            <a href="$ctx.zml_target.link()"
+               aria-current="$ctx.zml_target.isCurrent().then('page', $ctx.zml.then('location', 'false'))">ZML</a>
+          </ctx>
           <a href="$ctx.llmd_target.link()"
              aria-current="$ctx.llmd_target.isCurrent().then('page', $ctx.llmd.then('location', 'false'))">LLMD</a>
         </ctx>
@@ -158,7 +160,7 @@
         <pagefind-input></pagefind-input>
       </pagefind-modal-header>
       <pagefind-modal-body>
-        <pagefind-summary default-message="Start typing to search the ZML and LLMD docs."></pagefind-summary>
+        <pagefind-summary default-message="$site.page('zml').draft.then('Start typing to search the LLMD docs.', 'Start typing to search the ZML and LLMD docs.')"></pagefind-summary>
         <pagefind-results>
           <script type="text/pagefind-template">
             <li class="pf-result">

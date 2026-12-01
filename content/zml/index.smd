@@ -1,5 +1,7 @@
 ---
 .title = "Build with ZML",
+// Set .draft to false to show the ZML docs.
+.draft = true,
 .description = "Run example models, write inference code in Zig, and deploy ZML programs.",
 .date = .date("2026-05-11T00:00:00"),
 .layout = "content.shtml",

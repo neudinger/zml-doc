@@ -1,9 +1,11 @@
 ---
+.title = "Environment variables",
+.description = "Configure model access, runtime diagnostics, and backend settings.",
 .date = .date("2026-11-18T00:00:00"),
 .layout = "environment-variables.shtml",
 .custom = .{
-    .reference_source = "zml/reference/environment-variables",
-    .related_reference = "",
+    // .reference_source = "zml/reference/environment-variables",
+    // .related_reference = "",
     .product = "LLMD",
     .doc_section = "Reference",
     .environment_initial_variable = "GOOGLE_APPLICATION_CREDENTIALS",

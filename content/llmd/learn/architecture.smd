@@ -118,8 +118,12 @@ Flash Linear Attention, DeepGEMM mHC and DeepSelect as examples of kernel implem
 
 | Component | Role |
 | --- | --- |
-| [Tensor API]($text.id('component-tensor-api')) | Express matrix multiplication, gather, scan and sort in Zig. `q.dot(k, .hd).softmax(.k)` computes a dot product followed by softmax. [Tensors in ZML](/zml/learn/concepts/#tensor-bros) |
+| [Tensor API]($text.id('component-tensor-api')) | Express matrix multiplication, gather, scan and sort in Zig. `q.dot(k, .hd).softmax(.k)` computes a dot product followed by softmax. |
 | [Sharding]($text.id('component-sharding')) | Describe tensor placement on a device mesh with named axes so XLA can partition the computation. [ZML sharding example](https://github.com/zml/zml/tree/master/examples/sharding) |
+
+~~~=html
+<!-- [Tensors in ZML](/zml/learn/concepts/#tensor-bros) -->
+~~~
 
 
 ## [Compile]($heading.id('zml-compile'))
@@ -135,8 +139,12 @@ Flash Linear Attention, DeepGEMM mHC and DeepSelect as examples of kernel implem
 | Component | Role |
 | --- | --- |
 | [I/O]($text.id('component-io')) | Read tensors from Hugging Face, S3, Google Cloud Storage, HTTP or disk, and transfer them between host and device using DMA. [ZML I/O example](https://github.com/zml/zml/tree/master/examples/io) |
-| [Execution]($text.id('component-execution')) | Launches compiled programs asynchronously with device buffers for parameters and inputs. [ZML model lifecycle](/zml/learn/concepts/#model-lifecycle) |
+| [Execution]($text.id('component-execution')) | Launches compiled programs asynchronously with device buffers for parameters and inputs. |
 | [PJRT C API]($text.id('component-pjrt')) | Provides a common plugin interface for compilation, data transfer and execution on each platform. [OpenXLA source](https://github.com/openxla/xla) |
+
+~~~=html
+<!-- [ZML model lifecycle](/zml/learn/concepts/#model-lifecycle) -->
+~~~
 
 
 # [Platforms]($heading.id('platforms'))

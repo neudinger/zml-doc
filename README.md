@@ -108,11 +108,15 @@ the On this page navigation.
 Edit hardware compatibility separately for
 [ZML](content/zml/reference/hardware-compatibility.smd) and
 [LLMD](content/llmd/reference/hardware-compatibility.smd).
-Edit [Environment variables](content/zml/reference/environment-variables.smd) in its
-shared source article; its LLMD view uses `reference_source`. Both topics are
-listed in the ZML Reference. In LLMD, Hardware compatibility supports the
-Quickstart and Environment variables is in the CLI Reference. Pagefind indexes
-both product views.
+Edit the shared variable definitions in
+[`content/zml/reference/environment-variables.smd`](content/zml/reference/environment-variables.smd).
+In LLMD, Hardware compatibility supports the Quickstart and Environment variables
+is in the Reference.
+
+The [ZML overview](content/zml/index.smd) uses `.draft = true` to exclude the
+entire ZML section. Clear the flag to restore its pages, navigation, and search
+results. The build generates a private metadata asset from the inline variable
+definitions for LLMD. Restart `zig build serve` after changing those definitions.
 
 ## Validation and scope
 
@@ -121,8 +125,8 @@ page, duplicate routes, page/asset collisions, and missing assets. The native
 validator inspects Zine's generated, double-quoted `id`, `href`, and `src`
 attributes; it is not a general HTML, CSS URL, or external-link checker.
 
-**Search docs** covers ZML and LLMD, including Operations. Reference results
-include the product name so readers can open the corresponding navigation.
+**Search docs** covers published documentation, including LLMD Operations.
+Reference results include the product name so readers can open the corresponding navigation.
 The article layout marks the content to index. Navigation and the homepage are
 outside the index.
 Recipe components, recordings, and the command builder are

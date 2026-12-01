@@ -218,10 +218,13 @@ fn checkRemovedRedirects(fixture: *Fixture) !void {
     }
 }
 
-fn checkLlmdProductLinks(fixture: *Fixture) !void {
+fn checkProductLinks(fixture: *Fixture, zml_hidden: bool) !void {
     const allocator = fixture.arena.allocator();
+    const home = try files.read(allocator, std.testing.io, try fixture.path("dist/index.html"));
+    try std.testing.expect(std.mem.indexOf(u8, home, "id=\"serve-models-with-llmd\"") != null);
+    try std.testing.expectEqual(!zml_hidden, std.mem.indexOf(u8, home, "id=\"build-with-zml\"") != null);
     for ([_][]const u8{
-        "dist/zml/tutorial/getting_started/index.html",
+        "dist/llmd/index.html",
         "dist/llmd/reference/model-compatibility/index.html",
         "dist/llmd/reference/environment-variables/index.html",
     }) |path| {
@@ -229,9 +232,13 @@ fn checkLlmdProductLinks(fixture: *Fixture) !void {
         const product_menu = std.mem.cut(u8, page, "aria-label=\"Product documentation\"") orelse return error.MissingProductNavigation;
         const contents = std.mem.cut(u8, product_menu[1], "</nav>") orelse return error.MissingProductNavigation;
         var links = website.attributes(contents[0], "href");
-        _ = links.next() orelse return error.MissingZmlProductLink;
+        if (!zml_hidden) {
+            const zml_link = links.next() orelse return error.MissingZmlProductLink;
+            try std.testing.expect(std.mem.endsWith(u8, zml_link, "/zml/"));
+        }
         const llmd_link = links.next() orelse return error.MissingLlmdProductLink;
         try std.testing.expect(std.mem.endsWith(u8, llmd_link, "/llmd/"));
+        try std.testing.expect(links.next() == null);
     }
 }
 
@@ -252,7 +259,8 @@ test "render and validation failures preserve the last site; success removes sta
     else
         try std.mem.replaceOwned(u8, allocator, config, ".site = .simple(.{", ".site = .simple(.{\n    .url_path_prefix = \"zml-doc\","));
     try fixture.put("dist/previous.txt", "Last valid build");
-    const original = try files.read(allocator, std.testing.io, "content/index.smd");
+    const original_home = try files.read(allocator, std.testing.io, "content/index.smd");
+    const original_llmd = try files.read(allocator, std.testing.io, "content/llmd/index.smd");
     const options: website.Options = .{
         .pagefind_executable = paths.pagefind_executable,
         .api_assets = .{ .wasm = paths.zml_api_wasm, .sources = paths.zml_api_sources },
@@ -265,15 +273,16 @@ test "render and validation failures preserve the last site; success removes sta
         .output_directory = try fixture.path("dist"),
         .engine_stderr = .ignore,
     };
-    try fixture.put("content/index.smd", try std.fmt.allocPrint(
+    try fixture.put("content/llmd/index.smd", try std.fmt.allocPrint(
         allocator,
         "{s}\n~~~=html\n<a href=\"/missing/\">Broken</a>\n~~~\n",
-        .{original},
+        .{original_llmd},
     ));
     try std.testing.expectError(
         error.MissingLocalReference,
         website.build(allocator, std.testing.io, options),
     );
+    try fixture.put("content/llmd/index.smd", original_llmd);
     try fixture.put("content/index.smd", "---\ninvalid frontmatter\n---\n");
     try std.testing.expectError(
         error.ZineFailed,
@@ -283,24 +292,35 @@ test "render and validation failures preserve the last site; success removes sta
         "Last valid build",
         try files.read(allocator, std.testing.io, try fixture.path("dist/previous.txt")),
     );
-    try fixture.put("content/index.smd", original);
+    try fixture.put("content/index.smd", original_home);
     _ = try website.build(allocator, std.testing.io, options);
     try checkDrafterHandoffs(&fixture);
     try checkRemovedRedirects(&fixture);
-    try checkLlmdProductLinks(&fixture);
-    const api = try files.read(allocator, std.testing.io, try fixture.path("dist/zml/reference/zml_api/index.html"));
-    var api_roots = website.attributes(api, "data-site-root");
-    const api_root = api_roots.next() orelse return error.InvalidSiteRoot;
-    inline for ([_][]const u8{ "data-wasm", "data-sources" }, [_][]const u8{
-        "zml-api/main.wasm", "zml-api/sources.tar",
-    }) |attribute, asset| {
-        var links = website.attributes(api, attribute);
-        try std.testing.expectEqualStrings(
-            try std.fmt.allocPrint(allocator, "{s}{s}", .{ api_root, asset }),
-            links.next() orelse return error.MissingApiAssetLink,
-        );
-        const output = try std.fmt.allocPrint(allocator, "dist/{s}", .{asset});
-        try std.testing.expect(try files.exists(std.testing.io, try fixture.path(output)));
+    const zml_index = try files.read(allocator, std.testing.io, "content/zml/index.smd");
+    const zml_hidden = std.mem.indexOf(u8, zml_index, "\n.draft = true,\n") != null;
+    try checkProductLinks(&fixture, zml_hidden);
+    const environment = try files.read(allocator, std.testing.io, try fixture.path("dist/llmd/reference/environment-variables/index.html"));
+    try std.testing.expect(std.mem.indexOf(u8, environment, "id=\"env-GOOGLE_APPLICATION_CREDENTIALS\"") != null);
+    try std.testing.expect(!try files.exists(std.testing.io, try fixture.path("dist/zml-environment-frontmatter.ziggy")));
+    if (zml_hidden) {
+        for ([_][]const u8{ "dist/zml", "dist/zml-api", "dist/zml-api.js", "dist/zml-api.css" }) |path| {
+            try std.testing.expect(!try files.exists(std.testing.io, try fixture.path(path)));
+        }
+    } else {
+        const api = try files.read(allocator, std.testing.io, try fixture.path("dist/zml/reference/zml_api/index.html"));
+        var api_roots = website.attributes(api, "data-site-root");
+        const api_root = api_roots.next() orelse return error.InvalidSiteRoot;
+        inline for ([_][]const u8{ "data-wasm", "data-sources" }, [_][]const u8{
+            "zml-api/main.wasm", "zml-api/sources.tar",
+        }) |attribute, asset| {
+            var links = website.attributes(api, attribute);
+            try std.testing.expectEqualStrings(
+                try std.fmt.allocPrint(allocator, "{s}{s}", .{ api_root, asset }),
+                links.next() orelse return error.MissingApiAssetLink,
+            );
+            const output = try std.fmt.allocPrint(allocator, "dist/{s}", .{asset});
+            try std.testing.expect(try files.exists(std.testing.io, try fixture.path(output)));
+        }
     }
     const quickstart = try files.read(allocator, std.testing.io, try fixture.path("dist/llmd/index.html"));
     try std.testing.expect(std.mem.indexOf(u8, quickstart, "<h1>LLMD quickstart</h1>") != null);
