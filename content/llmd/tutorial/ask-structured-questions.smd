@@ -22,7 +22,9 @@ Use the launch command to start LLMD.
 
 Run the request in a second terminal. By default it uses port `8000`.
 
-[]($section.id('decision-request-command'))
+[]($section.id('decision-request-command').attrs('command-shell'))
+
+[Decision request](<$text.id('decision-example').attrs('command-language','icon-code').title('Copy Decision request command')>)
 
 ```sh
 curl -sS --fail-with-body http://127.0.0.1:8000/v1/systemone \
@@ -31,11 +33,49 @@ curl -sS --fail-with-body http://127.0.0.1:8000/v1/systemone \
     "model": "LFM3-1.7B",
     "state": "The animal sits on the mat, purrs and chases a red laser dot.",
     "questions": {
-      "animal": {"type": "choice", "instructions": "Which animal is it?", "criteria": {"cat": null, "dog": "barks"}},
-      "cute":   {"type": "noul", "instructions": "Is it cute?"},
-      "rating": {"type": "score", "instructions": "How playful is it?", "criteria": ["low", "medium", "high"]}
+      "animal": {
+        "type": "choice",
+        "instructions": "Which animal is it?",
+        "criteria": {"cat": null, "dog": "barks"}
+      },
+      "cute": {
+        "type": "noul",
+        "instructions": "Is it cute?"
+      },
+      "rating": {
+        "type": "score",
+        "instructions": "How playful is it?",
+        "criteria": ["low", "medium", "high"]
+      }
     }
   }'
+```
+
+[]($section.id('llmd-decision-response').attrs('command-shell'))
+
+[Example Decision response](<$text.id('example-decision-response').attrs('command-language','icon-code').title('Copy example Decision response')>)
+
+```json
+{
+  "model": "LFM3-1.7B",
+  "answers": {
+    "animal": {
+      "type": "choice",
+      "choice": "cat",
+      "confidence": 0.6,
+      "probabilities": {"cat": 0.8, "dog": 0.2}
+    },
+    "cute": {"type": "noul", "noul": 0.9},
+    "rating": {
+      "type": "score",
+      "score": 1.6,
+      "confidence": 0.4,
+      "legend": {"0": "low", "1": "medium", "2": "high"},
+      "probabilities": {"0": 0.1, "1": 0.2, "2": 0.7}
+    }
+  },
+  "usage": {"input_tokens": 150, "output_tokens": 3}
+}
 ```
 
 []($section.id('reference-notes'))

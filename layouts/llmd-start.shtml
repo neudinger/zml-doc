@@ -32,10 +32,6 @@
       <div id="deepseek-v4-1-flash-rocm"></div>
       <div id="mistral-large-4-cuda"></div>
       <div id="gemma-4-31b-it-cuda"></div>
-      <a id="llmd-benchmark" data-moved-topic data-pagefind-ignore href="../../howto/monitoring-and-troubleshooting/#scrape-service-metrics">Scrape service metrics</a>
-      <a id="gated-checkpoints" data-moved-topic data-pagefind-ignore href="../../reference/environment-variables/#gated-model-access">Gated model access</a>
-      <a id="cloud-checkpoints" data-moved-topic data-pagefind-ignore href="../../howto/model-storage/#cloud">S3 and Google Cloud Storage</a>
-      <a id="troubleshooting" data-moved-topic data-pagefind-ignore href="../../howto/monitoring-and-troubleshooting/#diagnose-common-failures">Troubleshoot startup</a>
       <noscript :html="$page.contentSection('no-script')"></noscript>
       <form id="llmd-launch-form" aria-label="LLMD quickstart">
         <section aria-labelledby="choose-platform" data-launch-control data-pagefind-ignore hidden>
@@ -115,20 +111,9 @@
         </section>
         <section id="launch-response" aria-labelledby="first-request">
           <ctx :html="$page.contentSection('request-heading')"></ctx>
-          <div class="llmd-launch-field" data-request-type data-pagefind-ignore hidden>
-            <label for="llmd-request-type">Request type</label>
-            <select id="llmd-request-type" name="request">
-              <option value="chat">Chat</option>
-              <option value="decision">Decision</option>
-            </select>
-          </div>
-          <div id="send-a-chat-request" class="llmd-launch-exchange" data-chat-request>
+          <div id="send-a-chat-request" class="llmd-request-exchange" data-chat-request>
             <ctx :html="$page.contentSection('chat-command')"></ctx>
             <ctx :html="$page.contentSection('llmd-chat-response')"></ctx>
-          </div>
-          <div id="send-a-decision-request" class="llmd-launch-exchange" data-decision-request hidden>
-            <ctx :html="$page.contentSection('decision-command')"></ctx>
-            <ctx :html="$page.contentSection('llmd-decision-response')"></ctx>
           </div>
           <div id="send-an-embeddings-request" data-embeddings-request hidden>
             <div class="llmd-launch-hint" :html="$page.contentSection('embeddings-instructions')"></div>

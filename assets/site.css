@@ -962,7 +962,6 @@ html:has(.client-example-controls:not([hidden])) { scrollbar-gutter: stable; }
 }
 :root[data-theme="dark"] .llmd-launch { --llmd-launch-invalid: #ffa7bb; }
 .llmd-launch [hidden] { display: none; }
-.llmd-launch [data-moved-topic]:not(:target) { display: none; }
 .llmd-launch form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1054,20 +1053,16 @@ html:has(.client-example-controls:not([hidden])) { scrollbar-gutter: stable; }
   column-gap: 0.5rem;
 }
 .llmd-launch [data-port] .llmd-launch-field-error { grid-column: 1 / -1; }
-.llmd-launch [data-request-type] { margin-block-end: 0.15rem; }
 .llmd-launch [id^="send-"] > .llmd-launch-hint { margin-block: 0.25rem 0.6rem; }
-.llmd-launch-exchange {
+.llmd-request-exchange {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23.5rem), 1fr));
   align-items: start;
   gap: 1rem;
   min-inline-size: 0;
 }
-.llmd-launch-exchange > * { min-inline-size: 0; }
-.prose .llmd-launch-exchange .command-shell > p { margin-block: 0 0.4rem; }
-@container llmd-launch (min-width: 48rem) {
-  .llmd-launch-exchange { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+.llmd-request-exchange > * { min-inline-size: 0; }
+.prose .llmd-request-exchange .command-shell > p { margin-block: 0 0.4rem; }
 .document:has(> .prose .llmd-launch) > .document-header { margin-block-end: 1.25rem; }
 .prose blockquote { margin-inline: 0; padding-left: 1.25rem; border-left: 3px solid var(--accent); color: var(--muted); }
 .prose table { width: 100%; border-collapse: collapse; }

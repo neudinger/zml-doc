@@ -32,7 +32,7 @@ import { backends, presets, gemmaPreset, homePrefix, continuation, directoryErro
     );
     const part = name => root.querySelector(`[data-${name}], #llmd-${name}, #${name}`);
     const field = name => form.elements.namedItem(name);
-    const codeBlocks = [...root.querySelectorAll(".command-shell[data-command] code, #chat-command code, #decision-command code")];
+    const codeBlocks = [...root.querySelectorAll(".command-shell[data-command] code, #chat-command code")];
     for (const code of codeBlocks) {
       const shell = code.closest(".command-shell");
       code.dataset.command = shell.dataset.command ?? shell.id.replace(/-command$/, "");
@@ -49,7 +49,6 @@ import { backends, presets, gemmaPreset, homePrefix, continuation, directoryErro
     const directoryField = field("directory");
     const drafterDirectoryField = field("drafterDirectory");
     const portField = field("port");
-    const requestField = field("request");
     const families = new Map();
     function addModel({ family, checkpoint }) {
       const parent = modelFamily(family);
@@ -57,11 +56,11 @@ import { backends, presets, gemmaPreset, homePrefix, continuation, directoryErro
       families.get(parent).add(checkpoint);
     }
     const requestTypes = [
-      { key: "decision", label: "Decision", route: "systemone" },
-      { key: "embeddings", label: "Embeddings", route: "embeddings" },
+      { key: "decision" },
+      { key: "embeddings", route: "embeddings" },
     ];
     for (const type of requestTypes) {
-      type.example = root.querySelector(`code[data-command="${type.key}"]`).textContent;
+      type.example = root.querySelector(`code[data-command="${type.key}"]`)?.textContent;
       type.checkpoints = new Set();
     }
     const routineModes = new Map();
@@ -130,22 +129,11 @@ import { backends, presets, gemmaPreset, homePrefix, continuation, directoryErro
       drafterField.value = options.some(option => option.value === selected) ? selected : "";
     }
 
-    function refreshRequest(preferred) {
-      const name = checkpointField.value;
-      const options = requestTypes.filter(type => type.checkpoints.has(name)).map(type => new Option(type.label, type.key));
-      const hasSpecialRequest = options.length > 0;
-      if (!hasSpecialRequest || routineModes.has(name)) options.unshift(new Option("Chat", "chat"));
-      requestField.replaceChildren(...options);
-      requestField.value = options.find(option => option.value === preferred)?.value ?? options[0].value;
-      show("request-type", options.length > 1);
-    }
-
-    function selectLaunch(preset, drafter, request = "chat") {
+    function selectLaunch(preset, drafter) {
       invalidLink = false;
       backendField.value = preset.backend;
       checkpointField.value = preset.checkpoint;
       refreshDrafters(drafter);
-      refreshRequest(request);
       updateCheckpointDirectory();
     }
 
@@ -173,7 +161,7 @@ import { backends, presets, gemmaPreset, homePrefix, continuation, directoryErro
       if (Object.hasOwn(backends, backend) && knownMode) {
         legacyPreset = null;
         const preferred = decoding === "external" ? drafter : decoding === "native" ? "native" : "";
-        selectLaunch({ checkpoint, backend }, preferred, query.get("request"));
+        selectLaunch({ checkpoint, backend }, preferred);
         invalidLink = drafter !== null && (decoding !== "external" || drafterField.value !== drafter);
       } else if (drafter !== null) {
         invalidLink = true;
@@ -191,16 +179,11 @@ import { backends, presets, gemmaPreset, homePrefix, continuation, directoryErro
           sourceField.value = "download";
         }
       }
-      const request = document.getElementById(fragment)?.closest("[data-chat-request], [data-decision-request]");
-      if (request?.hasAttribute("data-chat-request")) refreshRequest("chat");
-      if (request?.hasAttribute("data-decision-request")) refreshRequest("decision");
       if (fragment === "send-an-embeddings-request") {
         const embeddings = requestTypes.find(type => type.key === "embeddings");
         if (!embeddings.checkpoints.has(checkpointField.value) && embeddings.checkpoints.size) {
           legacyPreset = null;
-          selectLaunch({ checkpoint: embeddings.checkpoints.values().next().value, backend: backendField.value }, "", "embeddings");
-        } else {
-          refreshRequest("embeddings");
+          selectLaunch({ checkpoint: embeddings.checkpoints.values().next().value, backend: backendField.value }, "");
         }
       }
       if (fragment === "before-you-start" && backendField.value === "furiosa") part("furiosa-requirements").open = true;
@@ -213,7 +196,8 @@ import { backends, presets, gemmaPreset, homePrefix, continuation, directoryErro
       const checkpoint = checkpointField.value;
       const preset = presets.find(item => item.checkpoint === checkpoint && item.backend === backend);
       const source = sourceField.value;
-      const requestType = requestField.value;
+      const requestType = routineModes.has(checkpoint) ? "chat"
+        : requestTypes.find(type => type.checkpoints.has(checkpoint))?.key ?? "chat";
       const drafter = drafterField.value;
       const external = Boolean(drafter) && drafter !== "native";
       if (drafter !== previousDrafter) {
@@ -257,7 +241,7 @@ import { backends, presets, gemmaPreset, homePrefix, continuation, directoryErro
 
       for (const type of requestTypes) {
         const selected = requestType === type.key;
-        commands[type.key] = selected && endpoint
+        commands[type.key] = selected && endpoint && type.example
           ? type.example.replace("http://127.0.0.1:8000/v1/" + type.route, apiUrl(endpoint, type.route)) : "";
         show(type.key + "-request", selected);
       }
@@ -273,6 +257,7 @@ import { backends, presets, gemmaPreset, homePrefix, continuation, directoryErro
       show("furiosa-requirements", backend === "furiosa");
       show("tpu-requirements", backend === "tpu");
       show("chat-request", requestType === "chat");
+      show("launch-response", requestType !== "decision");
 
       const sourceHints = {
         hub: "Stream weights from Hugging Face on startup",
@@ -296,7 +281,6 @@ import { backends, presets, gemmaPreset, homePrefix, continuation, directoryErro
       }
       if (event.target === checkpointField) {
         refreshDrafters();
-        refreshRequest(requestField.value);
         updateCheckpointDirectory();
       }
       render();
@@ -305,10 +289,6 @@ import { backends, presets, gemmaPreset, homePrefix, continuation, directoryErro
     function renderFragment(readQuery = false) {
       const fragment = window.location.hash.slice(1);
       const target = document.getElementById(fragment);
-      if (target?.matches("a[data-moved-topic]")) {
-        window.location.replace(target.href);
-        return;
-      }
       // A named bookmark overrides the default recipe carried by a legacy alias.
       if (!applyPreset(fragment)) {
         if (readQuery) applyQuery();
@@ -335,7 +315,6 @@ import { backends, presets, gemmaPreset, homePrefix, continuation, directoryErro
     });
 
     refreshDrafters();
-    refreshRequest("chat");
     for (const control of root.querySelectorAll("[data-launch-control]")) control.hidden = false;
     renderFragment(true);
   }

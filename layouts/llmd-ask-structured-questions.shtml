@@ -6,8 +6,9 @@
 <div id="document-body">
   <div class="prose" data-pagefind-body>
     <ctx :html="$page.contentSection('introduction')"></ctx>
-    <div class="command-shell" id="decision-request" data-toc-parent="send-a-decision-request" data-toc-label="Copyable request">
+    <div class="llmd-request-exchange" id="decision-request" data-toc-parent="send-a-decision-request" data-toc-label="Request and response">
       <ctx :html="$page.contentSection('decision-request-command')"></ctx>
+      <ctx :html="$page.contentSection('llmd-decision-response')"></ctx>
     </div>
     <ctx :html="$page.contentSection('reference-notes')"></ctx>
   </div>

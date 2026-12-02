@@ -11,8 +11,7 @@
 
 `POST /v1/systemone` accepts a JSON object and returns a scored answer for every
 question. The loaded model must support Decision. Use the
-[worked request]($link.page('llmd/tutorial/ask-structured-questions').ref('send-a-decision-request'))
-or copy one from [Start]($link.page('llmd/tutorial/start').unsafeRef('send-a-decision-request')).
+[worked request and response]($link.page('llmd/tutorial/ask-structured-questions').ref('send-a-decision-request')).
 
 | Request field | Type | Meaning |
 | --- | --- | --- |
