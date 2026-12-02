@@ -17,7 +17,7 @@ Choose a chat model, platform and a drafter to generate a launch command.
 # [Decision]($heading.id('decision'))
 
 Choose a decision model and platform to generate a launch command.
-Most chat models can be used for decisions, but StartLux models got special fine tuning for this use case.
+Gemma 4, GLM, LFM 3 and Qwen3.5 chat models also serve decisions. StartLux models are fine-tuned for this use case.
 
 []($section.id('catalog-embeddings'))
 

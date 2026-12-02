@@ -116,12 +116,6 @@ The model defaults generally come from model authors in the "model card".
 | `--top-p=<fraction>` | `model default` | Nucleus sampling probability threshold. |
 | `--min-p=<fraction>` | `model default` | Minimum nucleus sampling probability threshold. |
 
-# [System One]($heading.id('systemone'))
-
-| LLMD option | Default | Effect |
-| --- | --- | --- |
-| `--systemone-window=<number>` | Batch size / 4 | Number of questions from one `/v1/systemone` request in flight at once. |
-
 # [Misc]($heading.id('misc'))
 
 | LLMD option | Default | Effect |

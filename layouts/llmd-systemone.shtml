@@ -12,38 +12,42 @@
         <div class="command-shell">
           <span class="command-language icon-code">JSON · Decision response</span>
                       <pre><code data-copy-label="Copy Decision response">{
+  <span class="token property">"model"</span>: <span class="token string">"LFM3-1.7B"</span>,
   <span class="token property">"answers"</span>: {
     <span class="token property">"animal"</span>: {
-      <label class="decision-key"><input type="radio" name="decision-field" value="label" aria-label="label" aria-controls="decision-label-note">"label"</label>: <span class="token string">"cat"</span>,
-      <label class="decision-key"><input type="radio" name="decision-field" value="scores" aria-label="scores" aria-controls="decision-scores-note">"scores"</label>: [
-        {<span class="token property">"label"</span>: <span class="token string">"cat"</span>, <span class="token property">"token_id"</span>: <span class="token number">7</span>,
-         <span class="token property">"logprob"</span>: <span class="token number">-0.916291</span>, <span class="token property">"probability"</span>: <span class="token number">0.8</span>},
-        {<span class="token property">"label"</span>: <span class="token string">"dog"</span>, <span class="token property">"token_id"</span>: <span class="token number">9</span>,
-         <span class="token property">"logprob"</span>: <span class="token number">-2.302585</span>, <span class="token property">"probability"</span>: <span class="token number">0.2</span>}
-      ],
-      <label class="decision-key"><input type="radio" name="decision-field" value="prompt_contribution" aria-label="prompt_contribution" aria-controls="decision-contribution-note" checked>"prompt_contribution"</label>: <span class="token number">0.5</span>
+      <span class="token property">"type"</span>: <span class="token string">"choice"</span>,
+      <label class="decision-key"><input type="radio" name="decision-field" value="choice" aria-label="choice" aria-controls="decision-choice-note">"choice"</label>: <span class="token string">"cat"</span>,
+      <label class="decision-key"><input type="radio" name="decision-field" value="confidence" aria-label="confidence" aria-controls="decision-confidence-note" checked>"confidence"</label>: <span class="token number">0.6</span>,
+      <label class="decision-key"><input type="radio" name="decision-field" value="probabilities" aria-label="probabilities" aria-controls="decision-probabilities-note">"probabilities"</label>: {<span class="token property">"cat"</span>: <span class="token number">0.8</span>, <span class="token property">"dog"</span>: <span class="token number">0.2</span>}
+    },
+    <span class="token property">"cute"</span>: {<span class="token property">"type"</span>: <span class="token string">"noul"</span>, <span class="token property">"noul"</span>: <span class="token number">0.9</span>},
+    <span class="token property">"rating"</span>: {
+      <span class="token property">"type"</span>: <span class="token string">"score"</span>,
+      <span class="token property">"score"</span>: <span class="token number">1.6</span>,
+      <span class="token property">"confidence"</span>: <span class="token number">0.4</span>,
+      <span class="token property">"legend"</span>: {<span class="token property">"0"</span>: <span class="token string">"low"</span>, <span class="token property">"1"</span>: <span class="token string">"medium"</span>, <span class="token property">"2"</span>: <span class="token string">"high"</span>},
+      <span class="token property">"probabilities"</span>: {<span class="token property">"0"</span>: <span class="token number">0.1</span>, <span class="token property">"1"</span>: <span class="token number">0.2</span>, <span class="token property">"2"</span>: <span class="token number">0.7</span>}
     }
   },
-  <span class="token property">"usage"</span>: {<span class="token property">"prompt_tokens"</span>: <span class="token number">48</span>, <span class="token property">"cached_tokens"</span>: <span class="token number">0</span>}
+  <span class="token property">"usage"</span>: {<span class="token property">"input_tokens"</span>: <span class="token number">150</span>, <span class="token property">"output_tokens"</span>: <span class="token number">3</span>}
 }
 </code></pre>
         </div>
         <div class="decision-annotation">
           <div aria-live="polite" aria-atomic="true">
-            <div class="decision-field-note" id="decision-label-note" data-field="label">
-              <strong><code>label</code></strong>
-              <ctx :html="$page.contentSection('label-explanation')"></ctx>
+            <div class="decision-field-note" id="decision-choice-note" data-field="choice">
+              <strong><code>choice</code></strong>
+              <ctx :html="$page.contentSection('choice-explanation')"></ctx>
             </div>
-            <div class="decision-field-note" id="decision-scores-note" data-field="scores">
-              <strong><code>scores</code></strong>
-              <ctx :html="$page.contentSection('scores-explanation')"></ctx>
+            <div class="decision-field-note" id="decision-confidence-note" data-field="confidence">
+              <strong><code>confidence</code></strong>
+              <ctx :html="$page.contentSection('confidence-explanation')"></ctx>
             </div>
-            <div class="decision-field-note" id="decision-contribution-note" data-field="prompt_contribution">
-              <strong><code>prompt_contribution</code></strong>
-              <ctx :html="$page.contentSection('contribution-explanation')"></ctx>
+            <div class="decision-field-note" id="decision-probabilities-note" data-field="probabilities">
+              <strong><code>probabilities</code></strong>
+              <ctx :html="$page.contentSection('probabilities-explanation')"></ctx>
             </div>
           </div>
-          <div class="decision-probabilities"><ctx :html="$page.contentSection('probability-comparison')"></ctx></div>
         </div>
       </div>
     </fieldset>

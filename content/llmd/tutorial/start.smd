@@ -122,7 +122,7 @@ curl -fsS http://127.0.0.1:8000/v1/chat/completions \
 
 []($section.id('decision-instructions'))
 
-Read the selected animal in `answers.animal.label`. [Decision tutorial]($link.page('llmd/tutorial/ask-structured-questions')) · [API reference]($link.page('llmd/reference/v1/systemone'))
+Read the selected animal in `answers.animal.choice`. Gemma 4 and Qwen3.5 serve Decision only without a drafter. [Decision tutorial]($link.page('llmd/tutorial/ask-structured-questions')) · [API reference]($link.page('llmd/reference/v1/systemone'))
 
 []($section.id('decision-command'))
 
@@ -132,11 +132,12 @@ Read the selected animal in `answers.animal.label`. [Decision tutorial]($link.pa
 curl -sS --fail-with-body http://127.0.0.1:8000/v1/systemone \
   -H 'Content-Type: application/json' \
   -d '{
+    "model": "LFM3-1.7B",
     "state": "The animal sits on the mat, purrs and chases a red laser dot.",
     "questions": {
-      "animal": {"kind": "choice", "instructions": "Which animal is it?", "criteria": {"cat": null, "dog": "barks"}},
-      "cute": {"kind": "noul", "instructions": "Is it cute?", "ask_if": {"animal": ["cat"]}},
-      "rating": {"kind": "score", "instructions": "How playful is it?", "criteria": ["low", "medium", "high"], "depends_on": ["cute"]}
+      "animal": {"type": "choice", "instructions": "Which animal is it?", "criteria": {"cat": null, "dog": "barks"}},
+      "cute":   {"type": "noul", "instructions": "Is it cute?"},
+      "rating": {"type": "score", "instructions": "How playful is it?", "criteria": ["low", "medium", "high"]}
     }
   }'
 ```
@@ -160,28 +161,60 @@ curl -sS --fail-with-body http://127.0.0.1:8000/v1/embeddings \
 
 []($section.id('launch-response'))
 
-> []($block.id('example-chat-response').attrs('command-shell'))
+> []($block.id('llmd-chat-response'))
 >
-> [Example chat response · JSON](<$text.attrs('command-language','icon-code').title('Copy example chat response')>)
+> > []($block.id('example-chat-response').attrs('command-shell'))
+> >
+> > [Example chat response · JSON](<$text.attrs('command-language','icon-code').title('Copy example chat response')>)
+> >
+> > ```json
+> > {
+> >   "model": "LFM3-1.7B",
+> >   "choices": [{
+> >     "index": 0,
+> >     "message": {"role": "assistant", "content": "Hello!"},
+> >     "finish_reason": "stop"
+> >   }],
+> >   "usage": {
+> >     "prompt_tokens": 12,
+> >     "completion_tokens": 2,
+> >     "total_tokens": 14
+> >   }
+> > }
+> > ```
 >
-> ```json
-> {
->   "model": "LFM3-1.7B",
->   "choices": [{
->     "index": 0,
->     "message": {"role": "assistant", "content": "Hello!"},
->     "finish_reason": "stop"
->   }],
->   "usage": {
->     "prompt_tokens": 12,
->     "completion_tokens": 2,
->     "total_tokens": 14
->   }
-> }
-> ```
+> This illustrative response is for the default model's chat request. Read the
+> reply in `choices[0].message.content`. The model ID, generated text, and token
+> counts vary with your model and request. For other request types, see the
+> [Decision tutorial]($link.page('llmd/tutorial/ask-structured-questions')) or the
+> [embeddings tutorial]($link.page('llmd/tutorial/compare-texts-with-embeddings')).
 
-This illustrative response is for the default model's chat request. Read the
-reply in `choices[0].message.content`. The model ID, generated text, and token
-counts vary with your model and request. For other request types, see the
-[Decision tutorial]($link.page('llmd/tutorial/ask-structured-questions')) or the
-[embeddings tutorial]($link.page('llmd/tutorial/compare-texts-with-embeddings')).
+> []($block.id('llmd-decision-response'))
+>
+> > []($block.id('example-decision-response').attrs('command-shell'))
+> >
+> > [Example Decision response · JSON](<$text.attrs('command-language','icon-code').title('Copy example Decision response')>)
+> >
+> > ```json
+> > {
+> >   "model": "LFM3-1.7B",
+> >   "answers": {
+> >     "animal": {"type": "choice", "choice": "cat", "confidence": 0.6, "probabilities": {"cat": 0.8, "dog": 0.2}},
+> >     "cute": {"type": "noul", "noul": 0.9},
+> >     "rating": {
+> >       "type": "score",
+> >       "score": 1.6,
+> >       "confidence": 0.4,
+> >       "legend": {"0": "low", "1": "medium", "2": "high"},
+> >       "probabilities": {"0": 0.1, "1": 0.2, "2": 0.7}
+> >     }
+> >   },
+> >   "usage": {"input_tokens": 150, "output_tokens": 3}
+> > }
+> > ```
+>
+> This illustrative response is for the default model's Decision request. Read
+> the selected animal in `answers.animal.choice`. The model ID, scores, and
+> token counts vary with your model and request. See the
+> [Decision API reference]($link.page('llmd/reference/v1/systemone').ref('decision-response'))
+> for every answer field.

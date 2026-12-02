@@ -259,6 +259,7 @@ import { backends, presets, gemmaPreset, homePrefix, continuation, directoryErro
         commands[type.key] = selected && endpoint
           ? type.example.replace("http://127.0.0.1:8000/v1/" + type.route, apiUrl(endpoint, type.route)) : "";
         show(type.key + "-request", selected);
+        show(type.key + "-response", selected);
       }
 
       show("drafter-control", drafterField.options.length > 1);
@@ -272,6 +273,7 @@ import { backends, presets, gemmaPreset, homePrefix, continuation, directoryErro
       show("furiosa-requirements", backend === "furiosa");
       show("tpu-requirements", backend === "tpu");
       show("chat-request", requestType === "chat");
+      show("chat-response", requestType === "chat");
 
       const sourceHints = {
         hub: "Stream weights from Hugging Face on startup",

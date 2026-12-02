@@ -1,15 +1,15 @@
 ---
 .title = "Ask structured questions with Decision",
-.description = "Send a state and typed questions to LLMD, use conditional questions, and read scored labels.",
-.date = .date("2026-11-18T00:00:00"),
+.description = "Send a state and typed questions to LLMD and read the scored answers.",
+.date = .date("2026-12-02T00:00:00"),
 .layout = "llmd-ask-structured-questions.shtml",
 .custom = .{ .doc_section = "Tutorials" },
 ---
 []($section.id('introduction'))
 
 Send a shared state and typed questions to `POST /v1/systemone`. LLMD returns
-a scored label for each question it answers. This example classifies an animal,
-asks a follow-up for cats, and rates playfulness on a three-label scale.
+a scored answer for each question. This example classifies an animal, asks
+whether it is cute, and rates its playfulness on a three-level scale.
 
 # [Send a Decision request]($heading.id('send-a-decision-request'))
 
@@ -19,12 +19,7 @@ The catalog also lists the StartLux Decision v1.1 Instant and AutoThink
 models. Use the generated commands to start LLMD
 and check the loaded model with `GET /v1/models`.
 
-Explore either animal answer below. To try the request, run it in a second
-terminal. It uses port `8000`. The generated request uses the port you select.
-
-[]($section.id('decision-heading'))
-
-## [Follow the decision]($heading.id('follow-the-decision'))
+Run the request in a second terminal. It uses port `8000`.
 
 []($section.id('decision-request-command'))
 
@@ -34,11 +29,12 @@ terminal. It uses port `8000`. The generated request uses the port you select.
 curl -sS --fail-with-body http://127.0.0.1:8000/v1/systemone \
   -H 'Content-Type: application/json' \
   -d '{
+    "model": "LFM3-1.7B",
     "state": "The animal sits on the mat, purrs and chases a red laser dot.",
     "questions": {
-      "animal": {"kind": "choice", "instructions": "Which animal is it?", "criteria": {"cat": null, "dog": "barks"}},
-      "cute":   {"kind": "noul", "instructions": "Is it cute?", "ask_if": {"animal": ["cat"]}},
-      "rating": {"kind": "score", "instructions": "How playful is it?", "criteria": ["low", "medium", "high"], "depends_on": ["cute"]}
+      "animal": {"type": "choice", "instructions": "Which animal is it?", "criteria": {"cat": null, "dog": "barks"}},
+      "cute":   {"type": "noul", "instructions": "Is it cute?"},
+      "rating": {"type": "score", "instructions": "How playful is it?", "criteria": ["low", "medium", "high"]}
     }
   }'
 ```
@@ -49,17 +45,17 @@ Append `| jq .` to format a successful JSON response if you have jq installed.
 
 # [Read the answers]($heading.id('read-the-answers'))
 
-The `answers` object uses the question IDs from your request.
+The `answers` object uses the question IDs from your request. Each question is
+scored on its own; none sees another's answer.
 
-- `answers.animal.label` is `"cat"` or `"dog"` when the question succeeds.
-  The optional description `"barks"` gives the model context for the dog label.
-- `cute` runs only when `animal` returns `"cat"`. A `noul` answer is the string
-  `"true"` or `"false"`. When the condition fails, the entry is `{"skipped":true}`.
-- `rating` runs after `cute`. Its prompt includes the earlier label when
-  available. If `cute` was skipped, `rating` can still return `"low"`,
-  `"medium"`, or `"high"`. To rate only cats, add
-  `"ask_if": {"animal": ["cat"]}` to `rating`.
+- `answers.animal.choice` is `"cat"` or `"dog"`. `probabilities` gives
+  each option's share, and `confidence` how clearly the top option wins.
+  The description `"barks"` gives the model context for the dog option.
+- `answers.cute.noul` is the probability, from 0 to 1, that the answer is yes.
+- `answers.rating.score` is the probability-weighted mean of the level indexes,
+  from `0` (`"low"`) to `2` (`"high"`). `legend` maps each index back
+  to its level.
 
-Check each entry for `error` or `skipped` before reading its label and
-scores. See the [Decision API reference](/llmd/reference/v1/systemone/#decision)
-for label probabilities, token usage, and request validation.
+If any question fails, the whole request returns an error. See the
+[Decision API reference]($link.page('llmd/reference/v1/systemone').ref('decision-response'))
+for the answer fields, limits and errors.

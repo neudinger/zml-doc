@@ -1,7 +1,7 @@
 ---
 .title = "/v1/systemone",
-.description = "Score typed questions about a shared input with POST /v1/systemone. Read labels, probabilities, and conditional results.",
-.date = .date("2026-11-18T00:00:00"),
+.description = "Score typed questions about a shared state with POST /v1/systemone. Read choices, probabilities, scores, and confidence.",
+.date = .date("2026-12-02T00:00:00"),
 .layout = "llmd-systemone.shtml",
 .custom = .{ .doc_section = "Reference" },
 ---
@@ -9,88 +9,89 @@
 
 # [Send a Decision request]($heading.id('decision'))
 
-`POST /v1/systemone` accepts a JSON object and returns scored labels for the
-requested questions. The loaded model must support Decision. Use the
-[worked request](/llmd/tutorial/ask-structured-questions/#send-a-decision-request)
+`POST /v1/systemone` accepts a JSON object and returns a scored answer for every
+question. The loaded model must support Decision. Use the
+[worked request]($link.page('llmd/tutorial/ask-structured-questions').ref('send-a-decision-request'))
 or copy one from [Start]($link.page('llmd/tutorial/start').unsafeRef('send-a-decision-request')).
 
 | Request field | Type | Meaning |
 | --- | --- | --- |
-| `state` | String or object, required | Input shared by every question. The server renders an object as compact JSON. |
-| `questions` | Object, required | Maps question IDs to definitions. IDs must be nonempty and exclude the colon character. Send dependencies before the questions that reference them. |
-| `instructions` | String, optional | System instructions shared by all questions. |
-| `ask` | Array of question IDs, optional | Select the questions to answer. Include every dependency of the selected questions. Omitting this field asks all questions. |
-| `model` | String, optional | The endpoint uses the model already loaded by LLMD. The field can be omitted. |
+| `model` | String, required | Any name. LLMD answers with the loaded model and returns its served name in the response. |
+| `state` | String, object or array, required | Input shared by every question. Objects and arrays are rendered as JSON text. |
+| `questions` | Object, required | Maps question IDs to definitions. Answers use the same IDs. A request has at least one question. |
+| `assets` | Object, optional | Images for vision models. The current models reject a request with `assets`. |
 
-# [Question kinds and dependencies]($heading.id('question-kinds-and-dependencies'))
+# [Question types]($heading.id('question-types'))
 
-Each question requires `kind` and a string `instructions`. Its `criteria`
-describe the possible labels.
+Each question has a `type` and optional `instructions`. Instructions and
+criteria descriptions can be strings, objects or arrays.
 
-| `kind` | `criteria` | Successful `label` |
+| `type` | `criteria` | Answer fields |
 | --- | --- | --- |
-| `choice` | Required object mapping labels to descriptions. Use a string or `null` for each description. | One of the object keys. |
-| `noul` | Optional object with descriptions under `"true"` and `"false"`. | The string `"true"` or `"false"`. |
-| `score` | Required array of scale labels, such as `["low","medium","high"]`. | One of the supplied strings. |
+| `noul` | Optional object with descriptions under `"true"` and `"false"`. | `noul`: the probability of true. |
+| `choice` | Required object mapping option names to descriptions. Use `null` to judge an option by its name alone. | `choice`, `confidence`, `probabilities` keyed by option name. |
+| `score` | Required array of levels, lowest first, such as `["low","medium","high"]`. | `score`, `confidence`, `legend` and `probabilities` keyed `"0"` to `"n-1"`. |
+| `box` | None. | Not served by the current models. |
 
-Use `depends_on` to supply a list of earlier question IDs whose available
-labels become context. Use `ask_if` to gate execution. Its keys are earlier
-question IDs and its values are arrays of acceptable labels. Every named
-question must return a label in its corresponding array for the question to run.
+Every question is scored independently from the shared state. Questions do not
+see each other's answers.
 
 # [Read the response]($heading.id('decision-response'))
 
-`answers` maps question IDs to results. This example asks only for `animal`
-with `"ask": ["animal"]`. Token IDs, scores and counts are illustrative.
+`answers` maps question IDs to results, each tagged with its `type`. The
+values below are illustrative; they were not produced by a run.
 
-[]($section.id('label-explanation'))
+[]($section.id('choice-explanation'))
 
-The winning label is `"cat"`. It has the highest probability among the offered labels.
+The option with the highest probability. Here `"cat"`.
 
-[]($section.id('scores-explanation'))
+[]($section.id('confidence-explanation'))
 
-Each entry names a label and its first `token_id`. `logprob` is that token’s log probability across the full vocabulary. `probability` is its share among the offered labels.
+How far the top probability sits above an even split, from 0 to 1. For a choice
+between *n* options it is `(n × top − 1) / (n − 1)`: `(2 × 0.8 − 1) / 1 = 0.6`.
+For a score, it is 1 minus the spread of probability around the most likely
+level, relative to an even split. `[0.1, 0.2, 0.7]` gives `0.4`.
 
-[]($section.id('contribution-explanation'))
+[]($section.id('probabilities-explanation'))
 
-The first tokens for cat and dog together account for half the probability mass. Cat’s share among those two labels is `0.4 / 0.5 = 0.8`.
-
-[]($section.id('probability-comparison'))
-
-**Across the full vocabulary**
-
-Cat 40% · Dog 10% · Other tokens 50%
-
-**Among the offered labels**
-
-Cat 80% · Dog 20%
+Each option's share among the offered options only. The model's first-token
+log probabilities for the options are normalized with a softmax, so they sum to 1.
+A score's `score` is the probability-weighted mean of the level indexes:
+`0 × 0.1 + 1 × 0.2 + 2 × 0.7 = 1.6`.
 
 []($section.id('reference-notes'))
 
-`usage` totals prompt and cached tokens across the questions that ran.
+`usage.input_tokens` totals the prompt tokens of every question.
+`usage.output_tokens` is the number of questions, because each question reads one token.
 
-## [Per-question outcomes]($heading.id('decision-outcomes'))
+# [How questions are scored]($heading.id('how-questions-are-scored'))
 
-An HTTP 200 response can contain all three outcomes. Check each entry in `answers` before reading its label.
+Each question becomes one prompt holding the full state, followed by its
+instructions and labelled options. LLMD reads the next-token probabilities of
+the option labels instead of generating text.
 
-| Outcome | Fields in the entry | How to handle it |
+| Models | Option labels | Temperature |
 | --- | --- | --- |
-| Answered | `label`, `scores`, `prompt_contribution` | Read the winning label and its score. |
-| Skipped | `{"skipped":true}` | An `ask_if` condition was false. Continue without a label. |
-| Failed | For example, `{"error":"prompt_too_long"}` | Handle this question’s error. Other entries can still contain answers. |
+| Chat models with Decision | `yes`/`no`, letters `A`–`Z`, digits `0`–`9`. | 1 |
+| StartLux Decision | Letters, with a final "None of the above" option for choices. | Calibrated per question type by the checkpoint. |
 
 # [Limits and errors]($heading.id('decision-limits-and-errors'))
 
-Per-question errors include `prompt_too_long`, `unsupported_chat_template`,
-`resource_exhausted`, and `aborted`. An unsupported model or invalid request
-returns HTTP 400 with a plain-text explanation.
-For `ForwardDependency`, put the referenced question earlier in the JSON
-object. For `DuplicateOptionToken`, choose labels whose first tokens differ.
+A failure in any question fails the whole request. Errors return JSON with a
+`detail` field.
 
-LLMD revision `ca575167` limits the request body to 4 MiB, accepts 1–1,024
-questions, and scores 2–16 options per question. 
-Its Decision path is enabled for the LFM3 model implementation.
-See the [Decision catalog]($link.page('llmd/reference/models').ref('decision'))
-for available model.
+| Status | When |
+| --- | --- |
+| 400 | The model doesn't serve Decision, the body isn't `application/json` or valid JSON, content nests deeper than 64 levels or holds a non-finite number, or a question uses `box`, `assets` or more choices than the model reads. |
+| 400 `max_tokens_exceeded` | A question is longer than the model's context, or all questions together exceed 16,000,000 prompt tokens. |
+| 413 | The body is over 32 MiB. |
+| 415 | The body is compressed. |
+| 422 | The body doesn't match the schema, has no questions, or a choice has 0 or more than 255 options, or a score has 0 or more than 10 levels. |
+| 500 | A question could not be prepared. |
+| 529 | The server could not answer every question. Retry later. |
 
-Per-request concurrency can be set with [`--systemone-window`](/llmd/reference/flags/#systemone).
+Chat models read at most 26 choices per question and StartLux Decision models at most 25.
+
+Gemma 4, GLM, LFM 3, Qwen3.5 and StartLux Decision models serve Decision. 
+Gemma 4 and Qwen3.5 lose Decision when they run with a drafter.
+See the [Decision catalog](/llmd/reference/models#decision) for available models.

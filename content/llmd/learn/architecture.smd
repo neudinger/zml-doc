@@ -10,7 +10,7 @@
 | Endpoint | URL | Description |
 | --- | --- | --- |
 | [Chat completions](/llmd/reference/v1/chat/completions/) | [/v1/chat/completions]($text.id('component-chat-completions')) | OpenAI compatible Chat API |
-| [Decision](/llmd/reference/v1/systemone/) | [/v1/systemone]($text.id('component-decision')) | The client supplies one state and a set of yes/no, choice or score questions. A question can depend on an earlier answer. |
+| [Decision](/llmd/reference/v1/systemone/) | [/v1/systemone]($text.id('component-decision')) | The client supplies one state and a set of yes/no, choice or score questions. Each question is scored independently. |
 | [Embeddings](/llmd/reference/v1/embeddings/) | [/v1/embeddings]($text.id('component-embeddings')) | Transform arbitrary text in searchable vectors |
 
 For [observability]($text.id('component-observability')), LLMD exposes Prometheus metrics and provides crash reports.
