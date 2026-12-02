@@ -1,5 +1,6 @@
 <extend template="content.shtml">
 <head id="site-head">
+  <script defer src="$site.asset('code-copy.js').link()"></script>
   <link rel="modulepreload" href="$site.asset('llmd-launch-commands.js').link()">
   <script type="module" src="$site.asset('llmd-models.js').link()"></script>
 </head>
@@ -18,7 +19,7 @@
           </ctx>
           <div class="model-catalog-toolbar" data-pagefind-ignore hidden>
             <label class="model-catalog-field">
-              <input type="search" name="checkpoint" aria-label="Search models" placeholder="Model, family, or drafter" autocomplete="off">
+              <input type="search" name="checkpoint" aria-label="Search models" placeholder="$ctx.group.eql('chat').then('Model, family, or drafter', 'Model or family')" autocomplete="off">
             </label>
             <label class="model-catalog-field">
               <select name="backend" aria-label="Backend"><option value="">All backends</option></select>
@@ -44,7 +45,8 @@
                       <ctx model="$loop.it" :if="$loop.it.get($ctx.group)">
                         <tr data-checkpoint="$ctx.model.get('id')" data-family="$ctx.model.get('family')" data-precision="$ctx.model.get('precision')">
                           <td>
-                            <a href="$ctx.model.get('id').prefix('https://huggingface.co/')" :text="$ctx.model.get('id')"></a>
+                            <span data-model-name :text="$ctx.model.get('id')"></span>
+                            <a class="model-catalog-external" href="$ctx.model.get('id').prefix('https://huggingface.co/')" aria-label="$ctx.model.get('id').prefix('View ').suffix(' on Hugging Face')" title="View on Hugging Face">↗</a>
                             <ctx :if="$ctx.group.eql('chat')">
                               <span id="$ctx.model.get('id').prefix('routine-').suffix('--standard')"></span>
                               <span id="$ctx.model.get('id').prefix('routine-').suffix('--native')"></span>
@@ -84,10 +86,12 @@
                 </table>
               </div>
 
-              <section id="$ctx.group.prefix('model-catalog-recipe-')" class="model-catalog-recipe" aria-label="Selected configuration" hidden data-pagefind-ignore>
-                <div class="command-shell" data-model-launch data-copy-label="Copy LLMD install and start commands"><p><span class="command-language icon-code">Host shell</span></p><pre><code class="sh"></code></pre></div>
-                <select class="model-catalog-drafter" name="drafter" aria-label="Drafter"></select>
-              </section>
+              <template id="$ctx.group.prefix('model-catalog-recipe-')" data-model-recipe>
+                <section class="model-catalog-recipe" aria-label="Selected configuration" data-pagefind-ignore>
+                  <div class="command-shell" data-model-launch data-copy-label="Copy LLMD install and start commands"><p><span class="command-language icon-code">Host shell</span></p><pre><code class="sh"></code></pre></div>
+                  <select class="model-catalog-drafter" name="drafter" aria-label="Drafter"></select>
+                </section>
+              </template>
             </div>
           </div>
         </section>

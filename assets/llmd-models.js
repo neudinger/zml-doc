@@ -14,45 +14,9 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
   const status = catalog.querySelector('[role="status"]');
   const empty = catalog.querySelector("[data-model-empty]");
   const navigator = catalog.querySelector(".model-catalog-navigator");
-  const familyResults = navigator.querySelector("[data-model-results]");
-  const panel = catalog.querySelector(".model-catalog-recipe");
-  const drafterSelect = panel.querySelector('select[name="drafter"]');
-  drafterSelect.hidden = true;
-  const drafterButton = document.createElement("button");
-  drafterButton.type = "button";
-  drafterButton.className = "model-catalog-drafter";
-  drafterButton.setAttribute("aria-label", "Choose drafter");
-  drafterButton.setAttribute("aria-haspopup", "menu");
-  const drafterMenu = document.createElement("div");
-  drafterMenu.id = "model-catalog-drafter-menu-" + capability;
-  drafterMenu.className = "model-catalog-drafter-menu";
-  drafterMenu.setAttribute("popover", "auto");
-  drafterMenu.setAttribute("role", "menu");
-  drafterMenu.setAttribute("aria-label", "Drafter");
-  drafterButton.setAttribute("popovertarget", drafterMenu.id);
-  panel.append(drafterButton, drafterMenu);
-  drafterMenu.addEventListener("keydown", event => {
-    const items = [...drafterMenu.querySelectorAll("button")];
-    const index = items.indexOf(document.activeElement);
-    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
-      event.preventDefault();
-      const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1
-        : (index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
-      items[next].focus();
-    }
-  });
-  drafterMenu.addEventListener("toggle", event => {
-    drafterButton.setAttribute("aria-expanded", String(event.newState === "open"));
-    if (event.newState === "open") {
-      positionDrafter();
-      drafterMenu.querySelector('[aria-checked="true"]')?.focus();
-    }
-  });
-  const launchCode = panel.querySelector("[data-model-launch] code");
-  const detailRow = document.createElement("tr");
-  detailRow.className = "model-catalog-detail-row";
-  const detailCell = detailRow.insertCell();
-  let selected = null;
+  const panelTemplate = catalog.querySelector('template[data-model-recipe]');
+  const terminals = new Map();
+  let terminalIndex = 0;
 
   const [header, ...rows] = Array.from(table.rows);
   const sourceBody = rows[0]?.parentElement;
@@ -102,9 +66,10 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
     heading.scope = "row";
     heading.append(...label.childNodes);
     if (capability === "chat") {
-      heading.querySelector("a").after(document.createTextNode(` (${quantity(drafters.length, "drafter")})`));
+      heading.querySelector(".model-catalog-external").after(document.createTextNode(` (${quantity(drafters.length, "drafter")})`));
     }
     label.replaceWith(heading);
+    const panelId = `${panelTemplate.id}-${terminalIndex++}`;
     const cells = backendCells.map((cell, index) => {
       const { backend } = columns[index];
       const caption = document.createElement("span");
@@ -121,7 +86,7 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
       button.type = "button";
       button.className = "model-catalog-cell";
       button.setAttribute("aria-label", `${name}, ${backend}, ${precision}`);
-      button.setAttribute("aria-controls", panel.id);
+      button.setAttribute("aria-controls", panelId);
       button.setAttribute("aria-pressed", "false");
       button.textContent = "✓";
 
@@ -129,8 +94,8 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
       dash.textContent = "—";
       dash.hidden = true;
       cell.replaceChildren(caption, button, dash);
-      const recipe = { name, backend, key, precision, drafters, button, dash, row };
-      button.addEventListener("click", () => selectRecipe(recipe));
+      const recipe = { name, backend, key, precision, drafters, button, dash, row, panelId };
+      button.addEventListener("click", () => toggleRecipe(recipe));
       return { cell, recipe };
     });
     if (!families.has(familyName)) {
@@ -166,96 +131,154 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
     return `${count} ${count === 1 ? singular : plural}`;
   }
 
-  function selectRecipe(recipe) {
-    const previousDrafter = selected?.name === recipe?.name ? drafterSelect.value : undefined;
-    selected?.button.setAttribute("aria-pressed", "false");
-    selected?.row.removeAttribute("data-selected-model");
-    selected = recipe;
-    if (!recipe) familyResults.append(panel);
-    detailRow.remove();
-    panel.hidden = !recipe;
-    if (!recipe) return;
-
-    detailCell.colSpan = 1 + columns.filter(({ cell }) => !cell.hidden).length;
-    detailCell.append(panel);
-    recipe.row.after(detailRow);
-    recipe.button.setAttribute("aria-pressed", "true");
-    recipe.row.setAttribute("data-selected-model", "");
-    const options = [new Option("none", ""), ...recipe.drafters.map(id => new Option(id, id))];
-    drafterSelect.replaceChildren(...options);
-    drafterSelect.value = options.some(option => option.value === previousDrafter) ? previousDrafter
-      : recipe.drafters.includes("native") ? "native" : "";
-    updateLaunch();
+  function toggleRecipe(recipe) {
+    let terminal = terminals.get(recipe.row);
+    if (!terminal) {
+      terminal = createTerminal(recipe);
+      terminals.set(recipe.row, terminal);
+    }
+    terminal.selectRecipe(terminal.recipe === recipe ? null : recipe);
+    refreshTerminals();
   }
 
-  function updateLaunch() {
-    const chat = capability === "chat";
-    const hasDrafters = chat && drafterSelect.options.length > 1;
-    drafterButton.hidden = !hasDrafters;
-    if (drafterMenu.matches(":popover-open")) drafterMenu.hidePopover();
-    drafterMenu.replaceChildren(...[...drafterSelect.options].map(option => {
-      const item = document.createElement("button");
-      item.type = "button";
-      item.textContent = option.textContent;
-      item.setAttribute("role", "menuitemradio");
-      item.setAttribute("aria-checked", String(option.selected));
-      item.addEventListener("click", () => {
-        drafterSelect.value = option.value;
-        updateLaunch();
-        drafterButton.focus();
-      });
-      return item;
-    }));
-    launchCode.textContent = launchCommand({
-      backend: selected.key,
-      checkpoint: selected.name,
-      drafter: hasDrafters ? drafterSelect.value : "",
-      hasDrafters,
-      port: 8000,
+  function refreshTerminals() {
+    for (const [row, terminal] of terminals) {
+      const { recipe, panel, drafterMenu, detailRow } = terminal;
+      panel.hidden = !recipe || recipe.button.hidden || recipe.button.parentElement.hidden;
+      if (panel.hidden && drafterMenu.matches(":popover-open")) drafterMenu.hidePopover();
+      detailRow.cells[0].colSpan = 1 + columns.filter(({ cell }) => !cell.hidden).length;
+      detailRow.hidden = panel.hidden;
+      row.toggleAttribute("data-selected-model", !detailRow.hidden);
+    }
+  }
+
+  function createTerminal(initialRecipe) {
+    const panel = panelTemplate.content.firstElementChild.cloneNode(true);
+    panel.id = initialRecipe.panelId;
+    const detailRow = document.createElement("tr");
+    detailRow.className = "model-catalog-detail-row";
+    detailRow.insertCell().append(panel);
+    initialRecipe.row.after(detailRow);
+    let selected = null;
+    const drafterSelect = panel.querySelector('select[name="drafter"]');
+    drafterSelect.hidden = true;
+    const drafterButton = document.createElement("button");
+    drafterButton.type = "button";
+    drafterButton.className = "model-catalog-drafter";
+    drafterButton.setAttribute("aria-label", "Choose drafter");
+    drafterButton.setAttribute("aria-haspopup", "menu");
+    const drafterMenu = document.createElement("div");
+    drafterMenu.id = panel.id + "-drafter-menu";
+    drafterMenu.className = "model-catalog-drafter-menu";
+    drafterMenu.setAttribute("popover", "auto");
+    drafterMenu.setAttribute("role", "menu");
+    drafterMenu.setAttribute("aria-label", "Drafter");
+    drafterButton.setAttribute("popovertarget", drafterMenu.id);
+    panel.append(drafterButton, drafterMenu);
+    drafterMenu.addEventListener("keydown", event => {
+      const items = [...drafterMenu.querySelectorAll("button")];
+      const index = items.indexOf(document.activeElement);
+      if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+        event.preventDefault();
+        const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1
+          : (index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+        items[next].focus();
+      }
     });
-    launchCode.dispatchEvent(new Event("codechange", { bubbles: true }));
-    drafterMenu.style.fontSize = getComputedStyle(launchCode).fontSize;
-    if (hasDrafters) {
-      const anchor = document.createElement("span");
-      anchor.className = "model-catalog-drafter-anchor";
-      anchor.setAttribute("aria-hidden", "true");
-      launchCode.append(anchor);
-      // Wrap the final argument without adding any text to the copied command.
-      const walker = document.createTreeWalker(launchCode, NodeFilter.SHOW_TEXT);
-      let start;
-      let node;
-      while ((node = walker.nextNode())) {
-        const newline = node.textContent.lastIndexOf("\n");
-        if (newline !== -1) start = { node, offset: newline + 1 };
+    drafterMenu.addEventListener("toggle", event => {
+      drafterButton.setAttribute("aria-expanded", String(event.newState === "open"));
+      if (event.newState === "open") {
+        positionDrafter();
+        drafterMenu.querySelector('[aria-checked="true"]')?.focus();
       }
-      if (start) {
-        const range = document.createRange();
-        range.setStart(start.node, start.offset);
-        range.setEndAfter(anchor);
-        const line = document.createElement("span");
-        line.className = "model-catalog-drafter-line";
-        line.append(range.extractContents());
-        range.insertNode(line);
+    });
+    const launchCode = panel.querySelector("[data-model-launch] code");
+    function updateLaunch() {
+      const chat = capability === "chat";
+      const hasDrafters = chat && drafterSelect.options.length > 1;
+      drafterButton.hidden = !hasDrafters;
+      if (drafterMenu.matches(":popover-open")) drafterMenu.hidePopover();
+      drafterMenu.replaceChildren(...[...drafterSelect.options].map(option => {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.textContent = option.textContent;
+        item.setAttribute("role", "menuitemradio");
+        item.setAttribute("aria-checked", String(option.selected));
+        item.addEventListener("click", () => {
+          drafterSelect.value = option.value;
+          updateLaunch();
+          drafterButton.focus();
+        });
+        return item;
+      }));
+      launchCode.textContent = launchCommand({
+        backend: selected.key,
+        checkpoint: selected.name,
+        drafter: hasDrafters ? drafterSelect.value : "",
+        hasDrafters,
+        port: 8000,
+      });
+      launchCode.dispatchEvent(new Event("codechange", { bubbles: true }));
+      drafterMenu.style.fontSize = getComputedStyle(launchCode).fontSize;
+      if (hasDrafters) {
+        const anchor = document.createElement("span");
+        anchor.className = "model-catalog-drafter-anchor";
+        anchor.setAttribute("aria-hidden", "true");
+        launchCode.append(anchor);
+        // Wrap the final argument without adding any text to the copied command.
+        const walker = document.createTreeWalker(launchCode, NodeFilter.SHOW_TEXT);
+        let start;
+        let node;
+        while ((node = walker.nextNode())) {
+          const newline = node.textContent.lastIndexOf("\n");
+          if (newline !== -1) start = { node, offset: newline + 1 };
+        }
+        if (start) {
+          const range = document.createRange();
+          range.setStart(start.node, start.offset);
+          range.setEndAfter(anchor);
+          const line = document.createElement("span");
+          line.className = "model-catalog-drafter-line";
+          line.append(range.extractContents());
+          range.insertNode(line);
+        }
+        drafterButton.title = drafterSelect.selectedOptions[0].textContent;
+        positionDrafter();
       }
-      drafterButton.title = drafterSelect.selectedOptions[0].textContent;
-      positionDrafter();
     }
 
-  }
+    function positionDrafter() {
+      const anchor = launchCode.querySelector(".model-catalog-drafter-line");
+      if (!anchor || drafterButton.hidden) return;
+      const box = panel.getBoundingClientRect();
+      const point = anchor.getBoundingClientRect();
+      drafterButton.style.left = `${point.left - box.left - panel.clientLeft}px`;
+      drafterButton.style.top = `${point.top - box.top - panel.clientTop}px`;
+      drafterButton.style.width = `${point.width}px`;
+      drafterButton.style.height = `${point.height}px`;
+      drafterMenu.style.left = `${Math.max(8, Math.min(point.left, innerWidth - Math.min(640, innerWidth - 16) - 8))}px`;
+      drafterMenu.style.top = `${point.bottom + 4}px`;
+    }
+    new ResizeObserver(positionDrafter).observe(panel);
+    drafterSelect.addEventListener("change", updateLaunch);
 
-  function positionDrafter() {
-    const anchor = launchCode.querySelector(".model-catalog-drafter-line");
-    if (!anchor || drafterButton.hidden) return;
-    const box = panel.getBoundingClientRect();
-    const point = anchor.getBoundingClientRect();
-    drafterButton.style.left = `${point.left - box.left - panel.clientLeft}px`;
-    drafterButton.style.top = `${point.top - box.top - panel.clientTop}px`;
-    drafterButton.style.width = `${point.width}px`;
-    drafterButton.style.height = `${point.height}px`;
-    drafterMenu.style.left = `${Math.max(8, Math.min(point.left, innerWidth - Math.min(640, innerWidth - 16) - 8))}px`;
-    drafterMenu.style.top = `${point.bottom + 4}px`;
+    function selectRecipe(recipe) {
+      const previousDrafter = selected ? drafterSelect.value : undefined;
+      selected?.button.setAttribute("aria-pressed", "false");
+      selected = recipe;
+      if (!recipe) return;
+
+      recipe.button.setAttribute("aria-pressed", "true");
+      panel.setAttribute("aria-label", `${recipe.name}, ${recipe.backend} launch command`);
+      const options = [new Option("none", ""), ...recipe.drafters.map(id => new Option(id, id))];
+      drafterSelect.replaceChildren(...options);
+      drafterSelect.value = options.some(option => option.value === previousDrafter) ? previousDrafter
+        : recipe.drafters.includes("native") ? "native" : "";
+      updateLaunch();
+    }
+
+    return { panel, detailRow, drafterMenu, selectRecipe, get recipe() { return selected; } };
   }
-  new ResizeObserver(positionDrafter).observe(panel);
 
   function updateFilters() {
     const query = search.value.trim().toLowerCase();
@@ -300,7 +323,6 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
         if (!checkpoint.row.hidden) visibleCheckpoints++;
       }
 
-      family.matches = matches;
       family.body.hidden = !visibleCheckpoints;
       if (!visibleCheckpoints) continue;
 
@@ -316,16 +338,13 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
       quantity(checkpointCount, "model"),
       quantity(recipeCount, "model/backend pair"),
     ].join(" · ");
-    const matches = offeredFamilies.flatMap(family => family.matches);
-    selectRecipe(matches.includes(selected) ? selected : null);
+    refreshTerminals();
   }
 
   search.addEventListener("input", updateFilters);
   backendFilter.addEventListener("change", updateFilters);
   precisionFilter.addEventListener("change", updateFilters);
   draftersOnly?.addEventListener("change", updateFilters);
-  drafterSelect.addEventListener("change", updateLaunch);
-
   matrix.classList.add("is-interactive");
   catalog.querySelector(".model-catalog-toolbar").hidden = false;
   updateFilters();

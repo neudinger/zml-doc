@@ -8,7 +8,10 @@
   status.setAttribute("role", "status");
   document.body.append(status);
 
-  for (const code of document.querySelectorAll(".prose pre > code")) {
+  const initialized = new WeakSet();
+  function initialize(code) {
+    if (initialized.has(code)) return;
+    initialized.add(code);
     const pre = code.parentElement;
     const block = document.createElement("div");
     block.className = "code-block";
@@ -72,4 +75,10 @@
     if (previous?.matches("p") && !previous.hasChildNodes()) previous.remove();
     block.append(header, pre);
   }
+
+  const selector = ".prose pre > code";
+  for (const code of document.querySelectorAll(selector)) initialize(code);
+  document.addEventListener("codechange", event => {
+    if (event.target.matches(selector)) initialize(event.target);
+  });
 })();

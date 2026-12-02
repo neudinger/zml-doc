@@ -1156,8 +1156,8 @@ html:has(.client-example-controls:not([hidden])) { scrollbar-gutter: stable; }
   display: grid;
   gap: 0;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: 0.4rem;
+  border: 0;
+  border-radius: 0;
   background: var(--code);
   font-size: 0.9rem;
 }
@@ -1274,7 +1274,7 @@ html:has(.client-example-controls:not([hidden])) { scrollbar-gutter: stable; }
 .model-catalog-recipe [data-model-launch] .code-copy[data-copied]::before {
   mask-image: url('/icons/clipboard-check.svg');
 }
-.model-catalog-recipe [data-model-launch] pre { padding: 0.75rem; }
+.model-catalog-recipe [data-model-launch] pre { padding: 0.75rem; border: 0; border-radius: 0; background: transparent; }
 .model-catalog-recipe :is([data-model-details], [data-model-drafter]) { display: block; color: var(--muted); }
 .model-catalog-recipe [data-model-checkpoint], .model-catalog-recipe [data-model-drafter],
 .model-catalog-table.is-interactive tbody th { overflow-wrap: anywhere; }
@@ -1336,7 +1336,7 @@ html:has(.client-example-controls:not([hidden])) { scrollbar-gutter: stable; }
 .model-catalog-table.is-interactive td { color: var(--muted); font-size: 0.85rem; }
 .model-catalog-table.is-interactive .model-catalog-detail-row > td {
   grid-column: 1 / -1;
-  padding: 0.5rem 0.25rem 0.85rem;
+  padding: 0;
   text-align: start;
 }
 .model-catalog-cell {
@@ -1712,3 +1712,13 @@ fieldset.batch-controls { border: 0; margin: 1rem 0; padding: 0; }
 /* Shared template extension points keep page layouts inside the document grid. */
 .document-overview { display: contents; }
 .document-content { min-inline-size: 0; }
+
+.model-catalog-external { display: inline-block; margin-inline-end: 0.25em; white-space: nowrap; }
+
+/* Keep the selected model and its terminal in one continuous table entry. */
+.model-catalog-table.is-interactive tr[data-selected-model] > :is(th, td) { border-block-end: 0; }
+.model-catalog-table.is-interactive tbody .model-catalog-detail-row:not([hidden]) {
+  padding: 0;
+  border-block-start: 0;
+}
+.model-catalog-table.is-interactive .model-catalog-detail-row > td { border-block-start: 0; }
