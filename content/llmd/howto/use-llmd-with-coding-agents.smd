@@ -1,0 +1,72 @@
+---
+.title = "Use LLMD with coding agents",
+.description = "Give coding agents the LLMD docs through llms.txt, and point OpenAI-compatible tools at your server.",
+.date = .date("2026-11-30T00:00:00"),
+.layout = "content.shtml",
+.custom = .{ .doc_section = "How To" },
+---
+
+Coding agents write better LLMD code when they read these docs first, and many
+agent tools can use LLMD itself as their model. This page covers both.
+
+# [Give your agent the docs]($heading.id('give-your-agent-the-docs'))
+
+This site publishes [llms.txt]($link.site().alternative('llms')), a plain-text
+index for language models. It lists every page with a one-line summary and the
+rules an agent most often gets wrong: one model per server, the model ID from
+`/v1/models`, and LLMD flag names instead of vLLM ones. The file is generated
+from the site navigation on every build.
+
+Add this to the instruction file your agent reads, such as `AGENTS.md` or
+`CLAUDE.md`, in the repository that calls LLMD. Replace `DOCS_URL` with the
+address of this site.
+
+```markdown
+## LLMD
+
+- Before changing code that calls LLMD, read DOCS_URL/llms.txt and the pages it links.
+- LLMD serves one model over an OpenAI-compatible API at http://127.0.0.1:8000/v1.
+- Read the model ID from GET /v1/models. Do not hard-code it.
+- Take launch flags from the LLMD flags list. Do not reuse vLLM flag names.
+- LLMD can ignore unknown request fields. Use only fields in the chat completions reference.
+```
+
+You can also paste the file into a chat: ask the agent to fetch
+`DOCS_URL/llms.txt` before it answers questions about LLMD.
+
+# [Use LLMD as an agent's model]($heading.id('use-llmd-as-a-model'))
+
+Tools that accept a custom OpenAI-compatible endpoint can send their requests
+to LLMD. Check these four points in the tool's settings.
+
+1. **Endpoint.** Use the base URL ending in `/v1`, for example
+   `http://127.0.0.1:8000/v1`. The tool must call chat completions; LLMD does
+   not document the Responses API.
+2. **Key.** Enter any placeholder, such as `local`, unless a proxy in front of
+   LLMD requires a real token.
+3. **Model.** Enter the ID from `GET /v1/models`, or start LLMD with
+   `--model-name` set to the name the tool expects.
+4. **Tools and context.** Agents send tool definitions and long histories.
+   Serve a model whose chat template supports tool calling, and size
+   `--max-context-len` and memory with
+   [Optimize batch size]($link.page('llmd/howto/optimize-batch-size')).
+
+Start the server with a name the tool can use:
+
+```sh
+llmd --model=hf://LiquidAI/LFM3-1.7B \
+  --model-name=agent-model \
+  --listen=127.0.0.1:8000
+```
+
+# [Check tool calling before you connect]($heading.id('check-tool-calling'))
+
+An agent fails in confusing ways when the model cannot call tools. Send the
+tool request from [Call tools from a client]($link.page('llmd/reference/v1/chat/completions').ref('call-tools-from-a-client'))
+with your served ID. A working setup returns
+`choices[0].message.tool_calls` and `finish_reason` set to `tool_calls`.
+If you get plain text instead, choose a tool-capable model in the
+[model catalog]($link.page('llmd/reference/models')).
+
+For application code that calls LLMD directly, see
+[Connect an application to LLMD]($link.page('llmd/howto/connect-an-application-to-llmd')).

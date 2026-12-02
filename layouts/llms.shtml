@@ -1,0 +1,24 @@
+<ctx catalog="$site.asset('docs-navigation.ziggy').ziggy()"># ZML documentation
+
+> LLMD is ZML's LLM server. It exposes an OpenAI-compatible HTTP API (`/v1/models`, `/v1/chat/completions`, `/v1/embeddings`) plus `/v1/systemone` for typed questions.
+
+Rules for agents writing code against LLMD:
+
+- One LLMD process serves one model. Read its ID from `GET /v1/models` (`data[0].id`) instead of hard-coding it; `--model-name` sets it.
+- The default listener is `0.0.0.0:8000`. Clients use the base URL `http://HOST:PORT/v1`. LLMD has no built-in authentication; any placeholder API key works locally.
+- LLMD implements a subset of the OpenAI chat completions API. It can ignore unknown request fields, so check the request fields reference before relying on a field.
+- Take launch flags only from the flags list below. Do not reuse vLLM flag names.
+
+## LLMD
+<ctx :loop="$ctx.catalog.get('llmd')"><ctx :loop="$loop.it.get('groups')"><ctx :loop="$loop.it.get('pages')"><ctx page="$site.page($loop.it.get('path'))"><ctx :if="$ctx.page.draft.not()">- [<ctx :text="$loop.it.get('label')"></ctx>](<ctx :text="$site.host_url.addPath($ctx.page.link())"></ctx>): <ctx :text="$ctx.page.description"></ctx>
+</ctx></ctx></ctx></ctx></ctx>
+<ctx :if="$site.page('zml').draft.not()">
+## ZML
+<ctx :loop="$ctx.catalog.get('zml')"><ctx :loop="$loop.it.get('groups')"><ctx :loop="$loop.it.get('pages')"><ctx page="$site.page($loop.it.get('path'))"><ctx :if="$ctx.page.draft.not()">- [<ctx :text="$loop.it.get('label')"></ctx>](<ctx :text="$site.host_url.addPath($ctx.page.link())"></ctx>): <ctx :text="$ctx.page.description"></ctx>
+</ctx></ctx></ctx></ctx></ctx>
+</ctx>
+## Optional
+
+- [ZML source](https://github.com/zml/zml): framework and LLMD source code.
+- [ZML website](https://zml.ai/): release notes and announcements.
+</ctx>

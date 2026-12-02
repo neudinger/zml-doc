@@ -1,0 +1,69 @@
+---
+.title = "Switch from OpenAI",
+.description = "Point your OpenAI client at LLMD and check the API features your application uses.",
+.date = .date("2026-11-30T00:00:00"),
+.layout = "content.shtml",
+.custom = .{ .doc_section = "How To" },
+---
+
+LLMD speaks a subset of the OpenAI API, so most applications switch by changing
+where the client points. Start a chat model with the
+[Start tutorial]($link.page('llmd/tutorial/start')), then point your client at
+LLMD. To migrate a server launch, see
+[Switch from vLLM]($link.page('llmd/howto/switch-from-vllm')).
+
+# [Point OpenAI client code at LLMD]($heading.id('point-openai-code-at-llmd'))
+
+The official OpenAI SDKs read their endpoint and key from the environment. Set
+both before you start your application. The code stays as it is.
+
+```sh
+export OPENAI_BASE_URL=http://127.0.0.1:8000/v1
+export OPENAI_API_KEY=local
+```
+
+`local` is a placeholder: LLMD has no built-in authentication. For a shared
+deployment, put an authenticating proxy in front of it as described in
+[Deploy LLMD]($link.page('llmd/howto/deploy-llmd')).
+
+Your code still sends a `model` name. One LLMD process serves one model, and
+`--model-name` sets the ID it reports. Start LLMD with the name your code
+already uses so no request changes.
+
+```sh
+llmd --model=hf://LiquidAI/LFM3-1.7B \
+  --model-name=my-chat-model \
+  --listen=127.0.0.1:8000
+```
+
+Confirm the ID with `curl -fsS http://127.0.0.1:8000/v1/models`. If your
+application switches between several models by name, run one LLMD per model
+and route by name in front of them.
+
+# [Check the features your app uses]($heading.id('check-features'))
+
+Review this list before you switch traffic. LLMD can ignore request fields it
+does not know, so an unsupported option may fail silently rather than with an
+error.
+
+| What your app uses | In LLMD | Where to check |
+| --- | --- | --- |
+| Chat completions | Supported | [/v1/chat/completions]($link.page('llmd/reference/v1/chat/completions')) |
+| Streaming (`stream`, `stream_options.include_usage`) | Supported | [Stream a chat completion]($link.page('llmd/reference/v1/chat/completions').ref('stream-a-chat-completion')) |
+| Tool calls (`tools`) | Supported with a tool-capable model and chat template | [Call tools from a client]($link.page('llmd/reference/v1/chat/completions').ref('call-tools-from-a-client')) |
+| `max_completion_tokens`, `max_tokens`, `temperature`, `top_p` | Supported | [Request fields]($link.page('llmd/reference/v1/chat/completions').ref('request-fields')) |
+| Embeddings | Supported with an embedding model | [/v1/embeddings]($link.page('llmd/reference/v1/embeddings')) |
+| Typed answers or classification | Use `/v1/systemone` instead of JSON prompts | [Ask structured questions]($link.page('llmd/tutorial/ask-structured-questions')) |
+| `response_format` | Not supported | |
+| Responses API | Not supported | Coming soon |
+| Images, audio APIs | Not supported | Keep these calls on their current provider |
+
+# [Verify the switch]($heading.id('verify-the-switch'))
+
+1. Check that the server reports the model name your application sends:
+   `curl -fsS http://127.0.0.1:8000/v1/models`.
+2. Run your application's own tests or a smoke request against LLMD.
+3. Compare behavior, not exact text. 
+   Generated text varies between servers and runs, and sampling defaults can differ. 
+   Set `temperature` and `top_p` per request if your tests depend on them.
+4. If something fails, see [Monitoring and troubleshooting]($link.page('llmd/howto/monitoring-and-troubleshooting')).

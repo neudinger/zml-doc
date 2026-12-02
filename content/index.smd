@@ -3,4 +3,5 @@
 .description = "Build inference models in Zig or serve them over HTTP.",
 .date = .date("2026-11-06T00:00:00"),
 .layout = "home.shtml",
+.alternatives = [.{ .name = "llms", .layout = "llms.shtml", .output = "llms.txt" }],
 ---

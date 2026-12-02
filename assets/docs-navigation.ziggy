@@ -83,6 +83,9 @@
                     .label = "Integration",
                     .pages = [
                         .{ .path = "llmd/howto/connect-an-application-to-llmd", .label = "Connect an application to LLMD", .icon = "icon-code" },
+                        .{ .path = "llmd/howto/switch-from-openai", .label = "Switch from OpenAI", .icon = "icon-signpost" },
+                        .{ .path = "llmd/howto/switch-from-vllm", .label = "Switch from vLLM", .icon = "icon-signpost" },
+                        .{ .path = "llmd/howto/use-llmd-with-coding-agents", .label = "Use LLMD with coding agents", .icon = "icon-terminal" },
                     ],
                 },
             ],
