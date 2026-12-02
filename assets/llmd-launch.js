@@ -32,11 +32,11 @@ import { backends, presets, gemmaPreset, homePrefix, continuation, directoryErro
     );
     const part = name => root.querySelector(`[data-${name}], #llmd-${name}, #${name}`);
     const field = name => form.elements.namedItem(name);
-    const codeBlocks = [...root.querySelectorAll(".command-shell[data-command] code")];
+    const codeBlocks = [...root.querySelectorAll(".command-shell[data-command] code, #chat-command code, #decision-command code")];
     for (const code of codeBlocks) {
       const shell = code.closest(".command-shell");
-      code.dataset.command = shell.dataset.command;
-      code.dataset.copyLabel = shell.dataset.copyLabel;
+      code.dataset.command = shell.dataset.command ?? shell.id.replace(/-command$/, "");
+      if (shell.dataset.copyLabel) code.dataset.copyLabel = shell.dataset.copyLabel;
     }
     const checkpointField = field("checkpoint");
     const backendField = field("backend");
@@ -191,8 +191,9 @@ import { backends, presets, gemmaPreset, homePrefix, continuation, directoryErro
           sourceField.value = "download";
         }
       }
-      if (fragment === "send-a-chat-request") refreshRequest("chat");
-      if (fragment === "send-a-decision-request") refreshRequest("decision");
+      const request = document.getElementById(fragment)?.closest("[data-chat-request], [data-decision-request]");
+      if (request?.hasAttribute("data-chat-request")) refreshRequest("chat");
+      if (request?.hasAttribute("data-decision-request")) refreshRequest("decision");
       if (fragment === "send-an-embeddings-request") {
         const embeddings = requestTypes.find(type => type.key === "embeddings");
         if (!embeddings.checkpoints.has(checkpointField.value) && embeddings.checkpoints.size) {
@@ -259,7 +260,6 @@ import { backends, presets, gemmaPreset, homePrefix, continuation, directoryErro
         commands[type.key] = selected && endpoint
           ? type.example.replace("http://127.0.0.1:8000/v1/" + type.route, apiUrl(endpoint, type.route)) : "";
         show(type.key + "-request", selected);
-        show(type.key + "-response", selected);
       }
 
       show("drafter-control", drafterField.options.length > 1);
@@ -273,7 +273,6 @@ import { backends, presets, gemmaPreset, homePrefix, continuation, directoryErro
       show("furiosa-requirements", backend === "furiosa");
       show("tpu-requirements", backend === "tpu");
       show("chat-request", requestType === "chat");
-      show("chat-response", requestType === "chat");
 
       const sourceHints = {
         hub: "Stream weights from Hugging Face on startup",

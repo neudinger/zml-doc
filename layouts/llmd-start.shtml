@@ -113,7 +113,7 @@
           <div :html="$page.contentSection('server-startup')"></div>
           <div class="llmd-launch-hint" :html="$page.contentSection('flags-link')"></div>
         </section>
-        <section aria-labelledby="first-request">
+        <section id="launch-response" aria-labelledby="first-request">
           <ctx :html="$page.contentSection('request-heading')"></ctx>
           <div class="llmd-launch-field" data-request-type data-pagefind-ignore hidden>
             <label for="llmd-request-type">Request type</label>
@@ -122,13 +122,13 @@
               <option value="decision">Decision</option>
             </select>
           </div>
-          <div id="send-a-chat-request" data-chat-request>
-            <div class="llmd-launch-hint" :html="$page.contentSection('chat-instructions')"></div>
-            <div class="command-shell command-terminal" data-command="chat" data-copy-label="Copy chat request command" :html="$page.contentSection('chat-command')"></div>
+          <div id="send-a-chat-request" class="llmd-launch-exchange" data-chat-request>
+            <ctx :html="$page.contentSection('chat-command')"></ctx>
+            <ctx :html="$page.contentSection('llmd-chat-response')"></ctx>
           </div>
-          <div id="send-a-decision-request" data-decision-request hidden>
-            <div class="llmd-launch-hint" :html="$page.contentSection('decision-instructions')"></div>
-            <div class="command-shell command-terminal" data-command="decision" data-copy-label="Copy Decision request command" :html="$page.contentSection('decision-command')"></div>
+          <div id="send-a-decision-request" class="llmd-launch-exchange" data-decision-request hidden>
+            <ctx :html="$page.contentSection('decision-command')"></ctx>
+            <ctx :html="$page.contentSection('llmd-decision-response')"></ctx>
           </div>
           <div id="send-an-embeddings-request" data-embeddings-request hidden>
             <div class="llmd-launch-hint" :html="$page.contentSection('embeddings-instructions')"></div>
@@ -136,7 +136,6 @@
           </div>
         </section>
       </form>
-      <div :html="$page.contentSection('launch-response')"></div>
     </div>
   </div>
   <div hidden data-llmd-models data-pagefind-ignore>

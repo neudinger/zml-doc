@@ -66,7 +66,7 @@ Run these commands on the LLMD host with [uv]($link.url('https://docs.astral.sh/
 
 []($section.id('download-model-command'))
 
-[Download model · Host shell]($text.attrs('command-language','icon-code').id('download-checkpoint'))
+[Download model]($text.attrs('command-language','icon-code').id('download-checkpoint'))
 
 ```sh
 
@@ -74,7 +74,7 @@ Run these commands on the LLMD host with [uv]($link.url('https://docs.astral.sh/
 
 []($section.id('download-drafter-command'))
 
-[Download drafter · Host shell]($text.attrs('command-language','icon-code').id('download-drafter'))
+[Download drafter]($text.attrs('command-language','icon-code').id('download-drafter'))
 
 ```sh
 
@@ -106,27 +106,48 @@ The server will first read the model metadata, compile the kernels for the curre
 
 # [Send a request]($heading.id('first-request'))
 
-[]($section.id('chat-instructions'))
+Run the curl command in a second terminal on the LLMD host.
+Appending `| jq . ` is optional but allows pretty printing.
 
-Read the reply in `choices[0].message.content`. [Chat API]($link.page('llmd/reference/v1/chat/completions'))
+[]($section.id('chat-command').attrs('command-shell'))
 
-[]($section.id('chat-command'))
-
-[Host shell]($text.attrs('command-language','icon-code'))
+[Chat request](<$text.id('chat-example').attrs('command-language','icon-code').title('Copy chat request command')>)
 
 ```sh
 curl -fsS http://127.0.0.1:8000/v1/chat/completions \
   -H 'Content-Type: application/json' \
-  -d '{"model":"LFM3-1.7B","messages":[{"role":"user","content":"Reply with one short greeting."}]}'
+  -d '{
+    "model": "LFM3-1.7B",
+    "messages": [{"role": "user", "content": "Reply with one short greeting."}]
+  }' | jq .
 ```
 
-[]($section.id('decision-instructions'))
+[]($section.id('llmd-chat-response').attrs('command-shell'))
 
-Read the selected animal in `answers.animal.choice`. Gemma 4 and Qwen3.5 serve Decision only without a drafter. [Decision tutorial]($link.page('llmd/tutorial/ask-structured-questions')) · [API reference]($link.page('llmd/reference/v1/systemone'))
+[Example chat response](<$text.id('example-chat-response').attrs('command-language','icon-code').title('Copy example chat response')>)
 
-[]($section.id('decision-command'))
+```json
+{
+  "model": "LFM3-1.7B",
+  "choices": [{
+    "index": 0,
+    "message": {
+      "role": "assistant",
+      "content": "Hello!"
+    },
+    "finish_reason": "stop"
+  }],
+  "usage": {
+    "prompt_tokens": 12,
+    "completion_tokens": 2,
+    "total_tokens": 14
+  }
+}
+```
 
-[Host shell]($text.attrs('command-language','icon-code'))
+[]($section.id('decision-command').attrs('command-shell'))
+
+[Decision request](<$text.id('decision-example').attrs('command-language','icon-code').title('Copy Decision request command')>)
 
 ```sh
 curl -sS --fail-with-body http://127.0.0.1:8000/v1/systemone \
@@ -135,12 +156,53 @@ curl -sS --fail-with-body http://127.0.0.1:8000/v1/systemone \
     "model": "LFM3-1.7B",
     "state": "The animal sits on the mat, purrs and chases a red laser dot.",
     "questions": {
-      "animal": {"type": "choice", "instructions": "Which animal is it?", "criteria": {"cat": null, "dog": "barks"}},
-      "cute":   {"type": "noul", "instructions": "Is it cute?"},
-      "rating": {"type": "score", "instructions": "How playful is it?", "criteria": ["low", "medium", "high"]}
+      "animal": {
+        "type": "choice",
+        "instructions": "Which animal is it?",
+        "criteria": {"cat": null, "dog": "barks"}
+      },
+      "cute": {
+        "type": "noul",
+        "instructions": "Is it cute?"
+      },
+      "rating": {
+        "type": "score",
+        "instructions": "How playful is it?",
+        "criteria": ["low", "medium", "high"]
+      }
     }
   }'
 ```
+
+[]($section.id('llmd-decision-response').attrs('command-shell'))
+
+[Example Decision response](<$text.id('example-decision-response').attrs('command-language','icon-code').title('Copy example Decision response')>)
+
+```json
+{
+  "model": "LFM3-1.7B",
+  "answers": {
+    "animal": {
+      "type": "choice",
+      "choice": "cat",
+      "confidence": 0.6,
+      "probabilities": {"cat": 0.8, "dog": 0.2}
+    },
+    "cute": {"type": "noul", "noul": 0.9},
+    "rating": {
+      "type": "score",
+      "score": 1.6,
+      "confidence": 0.4,
+      "legend": {"0": "low", "1": "medium", "2": "high"},
+      "probabilities": {"0": 0.1, "1": 0.2, "2": 0.7}
+    }
+  },
+  "usage": {"input_tokens": 150, "output_tokens": 3}
+}
+```
+
+[Decision tutorial]($link.page('llmd/tutorial/ask-structured-questions')) ·
+[API reference]($link.page('llmd/reference/v1/systemone'))
 
 []($section.id('embeddings-instructions'))
 
@@ -158,63 +220,3 @@ curl -sS --fail-with-body http://127.0.0.1:8000/v1/embeddings \
     "encoding_format": "float"
   }'
 ```
-
-[]($section.id('launch-response'))
-
-> []($block.id('llmd-chat-response'))
->
-> > []($block.id('example-chat-response').attrs('command-shell'))
-> >
-> > [Example chat response · JSON](<$text.attrs('command-language','icon-code').title('Copy example chat response')>)
-> >
-> > ```json
-> > {
-> >   "model": "LFM3-1.7B",
-> >   "choices": [{
-> >     "index": 0,
-> >     "message": {"role": "assistant", "content": "Hello!"},
-> >     "finish_reason": "stop"
-> >   }],
-> >   "usage": {
-> >     "prompt_tokens": 12,
-> >     "completion_tokens": 2,
-> >     "total_tokens": 14
-> >   }
-> > }
-> > ```
->
-> This illustrative response is for the default model's chat request. Read the
-> reply in `choices[0].message.content`. The model ID, generated text, and token
-> counts vary with your model and request. For other request types, see the
-> [Decision tutorial]($link.page('llmd/tutorial/ask-structured-questions')) or the
-> [embeddings tutorial]($link.page('llmd/tutorial/compare-texts-with-embeddings')).
-
-> []($block.id('llmd-decision-response'))
->
-> > []($block.id('example-decision-response').attrs('command-shell'))
-> >
-> > [Example Decision response · JSON](<$text.attrs('command-language','icon-code').title('Copy example Decision response')>)
-> >
-> > ```json
-> > {
-> >   "model": "LFM3-1.7B",
-> >   "answers": {
-> >     "animal": {"type": "choice", "choice": "cat", "confidence": 0.6, "probabilities": {"cat": 0.8, "dog": 0.2}},
-> >     "cute": {"type": "noul", "noul": 0.9},
-> >     "rating": {
-> >       "type": "score",
-> >       "score": 1.6,
-> >       "confidence": 0.4,
-> >       "legend": {"0": "low", "1": "medium", "2": "high"},
-> >       "probabilities": {"0": 0.1, "1": 0.2, "2": 0.7}
-> >     }
-> >   },
-> >   "usage": {"input_tokens": 150, "output_tokens": 3}
-> > }
-> > ```
->
-> This illustrative response is for the default model's Decision request. Read
-> the selected animal in `answers.animal.choice`. The model ID, scores, and
-> token counts vary with your model and request. See the
-> [Decision API reference]($link.page('llmd/reference/v1/systemone').ref('decision-response'))
-> for every answer field.
