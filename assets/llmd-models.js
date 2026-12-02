@@ -1,6 +1,15 @@
 import { launchCommand } from "./llmd-launch-commands.js";
 import { compareCheckpoints, compareNames, modelFamily } from "./llmd-model-families.js";
 
+const platformStorageKey = "llmd-model-platform";
+let lastPlatform;
+try { lastPlatform = localStorage.getItem(platformStorageKey); } catch {}
+
+function rememberPlatform(key) {
+  lastPlatform = key;
+  try { localStorage.setItem(platformStorageKey, key); } catch {}
+}
+
 document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
   const matrix = catalog.querySelector(".model-catalog-table");
   const table = matrix?.querySelector("table");
@@ -52,12 +61,6 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
   for (const { row, name, series, familyName } of models) {
     const [label, familyCell, ...backendCells] = Array.from(row.cells);
     const drafters = [...new Set(Array.from(row.querySelectorAll("[data-drafter]"), item => item.dataset.drafter))];
-    // Preserve fragment links when removing the source drafter list.
-    for (const item of row.querySelectorAll("[data-drafter][id]")) {
-      const anchor = document.createElement("span");
-      anchor.id = item.id;
-      label.append(anchor);
-    }
     row.querySelector("[data-model-drafters]")?.remove();
     row.querySelector("[data-model-sources]")?.remove();
     const precision = row.dataset.precision;
@@ -132,13 +135,46 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
   }
 
   function toggleRecipe(recipe) {
+    rememberPlatform(recipe.key);
+    selectRecipe(recipe, true);
+  }
+
+  function selectRecipe(recipe, toggle = false) {
     let terminal = terminals.get(recipe.row);
     if (!terminal) {
       terminal = createTerminal(recipe);
       terminals.set(recipe.row, terminal);
     }
-    terminal.selectRecipe(terminal.recipe === recipe ? null : recipe);
+    terminal.selectRecipe(toggle && terminal.recipe === recipe ? null : recipe);
     refreshTerminals();
+  }
+
+  function revealModel() {
+    let id;
+    try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+    const target = document.getElementById(id);
+    if (!target?.matches("[data-model-name]") || !catalog.contains(target)) return;
+    const row = target.closest("tr");
+    const family = [...families.values()].find(family => family.checkpoints.some(model => model.row === row));
+    const model = family?.checkpoints.find(model => model.row === row);
+    if (!model) return;
+
+    search.value = "";
+    precisionFilter.value = "";
+    if (draftersOnly) draftersOnly.checked = false;
+    const recipes = model.cells.map(cell => cell.recipe).filter(Boolean);
+    const recipe = recipes.find(recipe => recipe.key === lastPlatform) || recipes[0];
+    if (recipe && backendFilter.value && backendFilter.value !== recipe.backend) backendFilter.value = "";
+    family.collapsed = false;
+    family.body.classList.remove("is-collapsed");
+    family.heading.querySelector("button").setAttribute("aria-expanded", "true");
+    updateFilters();
+    if (recipe) selectRecipe(recipe);
+    requestAnimationFrame(() => {
+      const top = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--docs-sticky-top")) || 0;
+      const headerHeight = table.tHead.getBoundingClientRect().height;
+      window.scrollBy({ top: row.getBoundingClientRect().top - top - headerHeight - 8, behavior: "instant" });
+    });
   }
 
   function refreshTerminals() {
@@ -342,10 +378,19 @@ document.querySelectorAll("[data-model-catalog]").forEach(catalog => {
   }
 
   search.addEventListener("input", updateFilters);
-  backendFilter.addEventListener("change", updateFilters);
+  backendFilter.addEventListener("change", () => {
+    if (backends[backendFilter.value]) rememberPlatform(backends[backendFilter.value].key);
+    updateFilters();
+  });
   precisionFilter.addEventListener("change", updateFilters);
   draftersOnly?.addEventListener("change", updateFilters);
   matrix.classList.add("is-interactive");
   catalog.querySelector(".model-catalog-toolbar").hidden = false;
   updateFilters();
+  window.addEventListener("hashchange", revealModel);
+  catalog.addEventListener("click", event => {
+    const link = event.target.closest("a[data-model-name]");
+    if (link && !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && link.hash === location.hash) revealModel();
+  });
+  revealModel();
 });

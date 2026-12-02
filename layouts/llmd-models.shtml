@@ -45,16 +45,12 @@
                       <ctx model="$loop.it" :if="$loop.it.get($ctx.group)">
                         <tr data-checkpoint="$ctx.model.get('id')" data-family="$ctx.model.get('family')" data-precision="$ctx.model.get('precision')">
                           <td>
-                            <span data-model-name :text="$ctx.model.get('id')"></span>
-                            <a class="model-catalog-external" href="$ctx.model.get('id').prefix('https://huggingface.co/')" aria-label="$ctx.model.get('id').prefix('View ').suffix(' on Hugging Face')" title="View on Hugging Face">↗</a>
-                            <ctx :if="$ctx.group.eql('chat')">
-                              <span id="$ctx.model.get('id').prefix('routine-').suffix('--standard')"></span>
-                              <span id="$ctx.model.get('id').prefix('routine-').suffix('--native')"></span>
-                              <span id="$ctx.model.get('id').prefix('routine-').suffix('--external')"></span>
+                            <ctx model_anchor="$ctx.model.get('id').prefix($ctx.group.eql('embeddings').then('embedding', $ctx.group), '-')">
+                              <a id="$ctx.model_anchor" href="$ctx.model_anchor.prefix('#')" data-model-name :text="$ctx.model.get('id')"></a>
                             </ctx>
-                            <span :if="$ctx.group.eql('chat').not()" id="$ctx.model.get('id').prefix('request-').suffix('--', $ctx.group)"></span>
+                            <a class="model-catalog-external" href="$ctx.model.get('id').prefix('https://huggingface.co/')" aria-label="$ctx.model.get('id').prefix('View ').suffix(' on Hugging Face')" title="View on Hugging Face">↗</a>
                             <ul data-model-drafters :if="$ctx.group.eql('chat')">
-                              <ctx :loop="$ctx.model.get('drafters')"><li id="$ctx.model.get('id').prefix('pair-').suffix('--', $loop.it)" data-drafter="$loop.it" :text="$loop.it"></li></ctx>
+                              <ctx :loop="$ctx.model.get('drafters')"><li data-drafter="$loop.it" :text="$loop.it"></li></ctx>
                             </ul>
                             <ul data-model-sources>
                               <ctx :loop="$ctx.model.get('presets')">

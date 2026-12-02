@@ -13,17 +13,16 @@ whether it is cute, and rates its playfulness on a three-level scale.
 
 # [Send a Decision request]($heading.id('send-a-decision-request'))
 
-In the [Decision catalog]($link.page('llmd/reference/models').ref('decision')),
-choose `LiquidAI/LFM3-1.7B` and your backend, then choose **Configure launch**.
-The catalog also lists the StartLux Decision v1.1 Instant and AutoThink
-models. Use the generated commands to start LLMD
-and check the loaded model with `GET /v1/models`.
+In the [Decision catalog](/llmd/reference/models#decision),
+choose a [`StartLux Decision`]($link.page('llmd/reference/models').unsafeRef('decision-startlux-models/StartLux-Decision-v1.1-0.8B-Instant'))
+and your backend, to get the launch command.
+`StartLux Decision` models are specifically tune for decisions, 
+but other chat models can be used in decision mode.
+Use the launch command to start LLMD.
 
-Run the request in a second terminal. It uses port `8000`.
+Run the request in a second terminal. By default it uses port `8000`.
 
 []($section.id('decision-request-command'))
-
-[Shell · POST /v1/systemone](<$text.attrs('command-language','icon-code').title('Copy Decision request')>)
 
 ```sh
 curl -sS --fail-with-body http://127.0.0.1:8000/v1/systemone \
@@ -45,8 +44,8 @@ Append `| jq .` to format a successful JSON response if you have jq installed.
 
 # [Read the answers]($heading.id('read-the-answers'))
 
-The `answers` object uses the question IDs from your request. Each question is
-scored on its own; none sees another's answer.
+The `answers` object uses the question IDs from your request. 
+Each question is scored independently.
 
 - `answers.animal.choice` is `"cat"` or `"dog"`. `probabilities` gives
   each option's share, and `confidence` how clearly the top option wins.
