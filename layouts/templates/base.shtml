@@ -101,7 +101,7 @@
     <super>
   </main>
   <footer class="site-footer page-width">
-    <span>ZML documentation</span>
+    <span>LLMD documentation</span>
     <a href="https://github.com/zml/zml" :text="$site.index().isCurrent().then('GitHub', 'ZML source')"></a>
   </footer>
   <dialog id="mobile-navigation" class="mobile-navigation" aria-labelledby="mobile-navigation-title" data-pagefind-ignore>
