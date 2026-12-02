@@ -12,7 +12,7 @@
         .{ .id = "native", .label = "Native", .command_label = "Shell", .flow = ["Host shell", "LLMD process"] },
     ],
     .environment_groups = [
-        .{ .id = "model-storage-and-credentials", .label = "Model access", .variables = [
+        .{ .id = "model-access", .label = "Model access", .variables = [
             .{
                 .name = "HF_TOKEN",
                 .llmd_aliases = ["model-storage-setup", "gated-model-access"],
@@ -84,7 +84,7 @@
                 },
             },
         ] },
-        .{ .id = "llmd-outbound-proxies", .label = "Network", .llmd_only = true, .variables = [
+        .{ .id = "network", .label = "Network", .llmd_only = true, .variables = [
             .{
                 .name = "https_proxy",
                 .fallback = "Checks https_proxy, HTTPS_PROXY, all_proxy, and ALL_PROXY in order. The first nonempty value wins. Default is a direct connection.",

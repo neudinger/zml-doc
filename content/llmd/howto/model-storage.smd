@@ -2,16 +2,45 @@
 .title = "How to store models",
 .description = "Start LLMD using models on local or remote storage",
 .date = .date("2026-11-16T00:00:00"),
-.layout = "llmd-model-storage.shtml",
+.layout = "content.shtml",
 .custom = .{ .doc_section = "How To" },
 ---
-[]($section.id('introduction'))
 
-# [Launch by model source]($heading.id('launch-by-model-source'))
+# [Download models from HuggingFace]($heading.id('download'))
 
-[]($section.id('local-launch-example'))
+LLMD can read model weights from disk or over network.
+Even though streaming model from HuggingFace is convenient,
+big models will quickly reach the APIs quotas,
+and the download will be throttled.
 
-[local launch command](<$text.attrs('command-language','icon-code').title('Copy local launch command')>)
+We recommend to save the model weights on disk for a persistent machine,
+or to use owned cloud storage for cloud deployement.
+LLMD `--model` flags accepts local folders,
+HuggingFace repositories (`hf://Qwen/Qwen3-4B`), 
+AWS S3 uris `s3://<my-bucket>/Qwen3-4B` or Google Cloud Storage `gs://<my-bucket>/Qwen3-4B`.
+
+Models are read from `safetensors` files,
+assuming the file layout found in their original HuggingFace repository.
+This typically includes `model.safetensors.index.json`, `config.json`, `tokenizer.json` and `chat_template.jinja`.
+
+To download files locally, you can use the official HuggingFace cli, which is distributed through [uv Python package manager](https://docs.astral.sh/uv/getting-started/installation/).
+
+The command below shows the optional `--revision` flag.
+
+```sh
+uvx --from huggingface_hub hf download Qwen/Qwen3-4B \
+  --revision 8136a03248eac0530d0f630f9a4e21810f9137de \
+  --local-dir "${HOME}/models/Qwen/Qwen3-4B"
+```
+
+Some HuggingFace repository include several file formats for the weights, 
+like a Pytorch file that LLMD won't read.
+In that case avoiding to copy those will save disk usage. This can be done by passing eg `--exclude='*.pt'` to `hf` CLI.
+
+# [Local model]($heading.id('local'))
+
+Point LLMD to a directory with the configuration, tokenizer and weights.
+This is the same directory supplied to `hf download`
 
 ```sh
 llmd --model="${HOME}/models/Qwen/Qwen3-4B" \
@@ -19,23 +48,22 @@ llmd --model="${HOME}/models/Qwen/Qwen3-4B" \
   --listen=127.0.0.1:8000
 ```
 
-Point LLMD to a directory with the [configuration, tokenizer and weights]($link.ref('local')).
+In the [start page](/llmd/tutorial/start/),
+selecting `Download first` in [Choose a model](/llmd/tutorial/start#choose-model)
+generates a host command that saves the model under `${HOME}/models/<org>/<model>`.
 
-[]($section.id('hugging-face-launch-example'))
+# [Cloud storage]($heading.id('cloud'))
 
-[Hugging Face launch command](<$text.attrs('command-language','icon-code').title('Copy Hugging Face launch command')>)
+Once you've download the models you can upload them to a cloud bucket you own.
+Keep the model files together under one bucket prefix.
+LLMD can then load the weights from the network by passing
+`--model=s3://my-bucket/llm/model`
+or `--model=gs://my-bucket/llm/model`. 
 
-```sh
-llmd --model=hf://Qwen/Qwen3-4B \
-  --model-name=qwen3-4b \
-  --listen=127.0.0.1:8000
-```
+LLMD will use [environment variables]($link.page('llmd/reference/environment-variables').unsafeRef('model-access')) 
+to get the credentials corresponding to the requested URI.
 
-Append `@revision` to pin a revision. Set `HF_TOKEN` for gated access.
-
-[]($section.id('s3-launch-example'))
-
-[S3 launch command](<$text.attrs('command-language','icon-code').title('Copy S3 launch command')>)
+Depending on your production setup, you may also need to set [HTTPS_PROXY or equivalent]($link.page('llmd/reference/environment-variables').unsafeRef('network')).
 
 ```sh
 llmd --model=s3://my-bucket/llm/Qwen3-4B \
@@ -43,52 +71,14 @@ llmd --model=s3://my-bucket/llm/Qwen3-4B \
   --listen=127.0.0.1:8000
 ```
 
-Replace the bucket and prefix. For private storage, configure [AWS credentials]($link.ref('cloud')).
+# [HuggingFace]($heading.id('hf'))
 
-[]($section.id('gcs-launch-example'))
-
-[GCS launch command](<$text.attrs('command-language','icon-code').title('Copy GCS launch command')>)
+As said earlier this should be avoided for big models.
+In LLMD, HF uris support a `@revision` suffix to specify a  specific version.
+`HF_TOKEN` is required for gated models.
 
 ```sh
-llmd --model=gs://my-bucket/llm/Qwen3-4B \
+llmd --model=hf://Qwen/Qwen3-4B@8136a03248eac0530d0f630f9a4e21810f9137de \
   --model-name=qwen3-4b \
   --listen=127.0.0.1:8000
 ```
-
-Replace the bucket and prefix. For private storage, configure [Google Cloud credentials]($link.ref('cloud')).
-
-[]($section.id('reference-notes'))
-
-# [Model storage prerequisites]($heading.id('model-storage-prerequisites'))
-
-Models are loaded from `safetensors` files, assuming the file layout found in their original Huggingface repository.
-This typically includes `model.safetensors.index.json`, `config.json`, `tokenizer.json` and `chat_template.jinja`.
-Some HuggingFace repository include several file formats for the weights, like a Pytorch file that LLMD won't read.
-In that case avoiding to copy those can save disk usage.
-
-## [Local model files]($heading.id('local'))
-
-Point `--model` to the directory containing `config.json`. Keep the tokenizer,
-Safetensors weights, weight index and all its shards, and any supplied chat
-template or generation settings together from the same revision.
-
-In the [start page](/llmd/tutorial/start/),
-selecting `Download first` in [Choose a weight source]($link.page('llmd/tutorial/start').unsafeRef('loading-methods'))
-generates a host command that saves the model under `${HOME}/models/<org>/<model>`.
-
-To pin a download, add `--revision <commit>` to that command and give each
-revision its own local directory. Native LLMD reads the host path directly.
-For Docker, see [Run a local model](/llmd/reference/docker-options/#run-a-local-checkpoint).
-
-## [Cloud model URIs]($heading.id('cloud'))
-
-Use `--model=hf://org/repo@revision` to select a Hugging Face revision at launch. 
-This is discouraged for big models, since it will likely hit the free tier rate limits.
-
-For S3 or Google Cloud Storage, keep the model files together under one bucket prefix
-and pass `--model=s3://my-bucket/llm/model`
-or `--model=gs://my-bucket/llm/model`. 
-
-Configure [model storage credentials]($link.page('llmd/reference/environment-variables').unsafeRef('model-storage-and-credentials'))
-in the environment that runs LLMD. 
-Depending on your production setup, you may also need to set [HTTPS_PROXY or equivalent]($link.page('llmd/reference/environment-variables').unsafeRef('llmd-outbound-proxies')).

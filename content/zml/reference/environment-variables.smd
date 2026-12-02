@@ -9,7 +9,7 @@
     .product = "ZML",
     .doc_section = "Reference",
     .environment_groups = [
-        .{ .id = "model-storage-and-credentials", .label = "Model access", .variables = [
+        .{ .id = "model-access", .label = "Model access", .variables = [
             .{
                 .name = "HF_TOKEN",
                 .llmd_aliases = ["model-storage-setup", "gated-model-access"],
@@ -81,7 +81,7 @@
                 },
             },
         ] },
-        .{ .id = "llmd-outbound-proxies", .label = "Network", .llmd_only = true, .variables = [
+        .{ .id = "network", .label = "Network", .llmd_only = true, .variables = [
             .{
                 .name = "https_proxy",
                 .fallback = "Checks https_proxy, HTTPS_PROXY, all_proxy, and ALL_PROXY in order. The first nonempty value wins. Default is a direct connection.",
@@ -257,5 +257,5 @@ the approved account. Export `HF_TOKEN` or sign in with
 # [LLMD environment variables]($heading.id('llmd-environment-variables'))
 
 - [Pass variables to Docker]($link.page('llmd/reference/environment-variables').unsafeRef('pass-variables-to-docker').id('pass-variables-to-docker'))
-- [Outbound proxies]($link.page('llmd/reference/environment-variables').unsafeRef('llmd-outbound-proxies').id('llmd-outbound-proxies'))
+- [Outbound proxies]($link.page('llmd/reference/environment-variables').unsafeRef('network').id('network'))
 - [Reporting controls]($link.page('llmd/reference/environment-variables').unsafeRef('llmd-reporting-controls').id('llmd-reporting-controls'))
