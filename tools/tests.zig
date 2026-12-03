@@ -223,22 +223,25 @@ fn checkProductLinks(fixture: *Fixture, zml_hidden: bool) !void {
     const home = try files.read(allocator, std.testing.io, try fixture.path("dist/index.html"));
     try std.testing.expect(std.mem.indexOf(u8, home, "id=\"serve-models-with-llmd\"") != null);
     try std.testing.expectEqual(!zml_hidden, std.mem.indexOf(u8, home, "id=\"build-with-zml\"") != null);
-    for ([_][]const u8{
-        "dist/llmd/tutorial/start/index.html",
-        "dist/llmd/reference/models/index.html",
-        "dist/llmd/reference/environment-variables/index.html",
-    }) |path| {
-        const page = try files.read(allocator, std.testing.io, try fixture.path(path));
-        const product_menu = std.mem.cut(u8, page, "aria-label=\"Product documentation\"") orelse return error.MissingProductNavigation;
-        const contents = std.mem.cut(u8, product_menu[1], "</nav>") orelse return error.MissingProductNavigation;
-        var links = website.attributes(contents[0], "href");
-        if (!zml_hidden) {
-            const zml_link = links.next() orelse return error.MissingZmlProductLink;
-            try std.testing.expect(std.mem.endsWith(u8, zml_link, "/zml/"));
+    var roots = website.attributes(home, "data-site-root");
+    const root = roots.next() orelse return error.InvalidSiteRoot;
+    for (try files.list(allocator, std.testing.io, try fixture.path("dist"))) |path| {
+        const zml = std.mem.startsWith(u8, path, "zml/");
+        if ((!zml and !std.mem.startsWith(u8, path, "llmd/")) or !std.mem.endsWith(u8, path, ".html")) continue;
+        const page = try files.read(allocator, std.testing.io, try fixture.path(try std.fs.path.join(allocator, &.{ "dist", path })));
+        try std.testing.expect(std.mem.indexOf(u8, page, "class=\"page-width product-tabs\"") == null);
+        const other_product = try std.fmt.allocPrint(allocator, "{s}{s}/", .{ root, if (zml) "llmd" else "zml" });
+        var links = website.attributes(page, "href");
+        while (links.next()) |link| {
+            try std.testing.expect(!std.mem.startsWith(u8, link, other_product));
         }
-        const llmd_link = links.next() orelse return error.MissingLlmdProductLink;
-        try std.testing.expect(std.mem.endsWith(u8, llmd_link, "/llmd/tutorial/start/"));
-        try std.testing.expect(links.next() == null);
+        if (std.mem.indexOf(u8, page, "http-equiv=\"refresh\"") != null) continue;
+        const brand = try std.fmt.allocPrint(allocator, "href=\"{s}{s}\" aria-label=\"{s} documentation home\"", .{
+            root, if (zml) "zml/" else "llmd/tutorial/start/", if (zml) "ZML" else "LLMD",
+        });
+        try std.testing.expect(std.mem.indexOf(u8, page, brand) != null);
+        const search_filter = try std.fmt.allocPrint(allocator, "data-pagefind-filter=\"product[content]\" content=\"{s}\"", .{if (zml) "zml" else "llmd"});
+        try std.testing.expect(std.mem.indexOf(u8, page, search_filter) != null);
     }
 }
 

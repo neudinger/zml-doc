@@ -1,6 +1,7 @@
 <extend template="base.shtml">
 <head id="site-head">
   <meta name="description" content="$page.description">
+  <meta data-pagefind-filter="product[content]" content="$page.link().startsWith($site.page('zml').link()).then('zml', 'llmd')">
   <ctx title="$page.title.suffix($page.custom.has('product').then(' · '), $page.custom.getOr('product', ''))">
     <title :text="$ctx.title"></title>
     <meta data-pagefind-filter="page_title[content]" content="$ctx.title">

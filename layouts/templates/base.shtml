@@ -24,10 +24,13 @@
   </ctx>
   <header class="site-header">
     <div class="page-width header-inner">
-      <a class="brand" href="$site.index().link()" aria-label="ZML documentation home">
-        <img src="$site.asset('zml-mark.svg').link()" alt="" width="32" height="32">
-        <strong>ZML</strong> <ctx :if="$site.index().isCurrent().not()"><span>/ documentation</span></ctx>
-      </a>
+      <ctx zml="$page.link().startsWith($site.page('zml').link())">
+        <a class="brand" href="$site.index().isCurrent().then($site.index().link(), $ctx.zml.then($site.page('zml').link(), $site.page('llmd/tutorial/start').link()))"
+           aria-label="$ctx.zml.then('ZML', 'LLMD').suffix(' documentation home')">
+          <img src="$site.asset('zml-mark.svg').link()" alt="" width="32" height="32">
+          <strong :text="$ctx.zml.then('ZML', 'LLMD')"></strong> <ctx :if="$site.index().isCurrent().not()"><span>/ documentation</span></ctx>
+        </a>
+      </ctx>
       <div class="header-actions">
         <ctx :if="$build.development.not()">
           <pagefind-modal-trigger class="site-search" placeholder="Search docs"></pagefind-modal-trigger>
@@ -41,17 +44,6 @@
          section="$page.custom.getOr('doc_section', 'Learn')"
          zml="$page.link().startsWith($site.page('zml').link())"
          llmd="$page.link().startsWith($site.index().link().addPath('llmd/'))">
-      <nav class="page-width product-tabs" aria-label="Product documentation">
-        <ctx zml_target="$site.page('zml')"
-             llmd_target="$site.page('llmd/tutorial/start')">
-          <ctx :if="$ctx.zml_target.draft.not()">
-            <a href="$ctx.zml_target.link()"
-               aria-current="$ctx.zml_target.isCurrent().then('page', $ctx.zml.then('location', 'false'))">ZML</a>
-          </ctx>
-          <a href="$ctx.llmd_target.link()"
-             aria-current="$ctx.llmd_target.isCurrent().then('page', $ctx.llmd.then('location', 'false'))">LLMD</a>
-        </ctx>
-      </nav>
       <ctx :if="$ctx.zml.or($ctx.llmd)">
         <div class="section-nav">
           <nav class="page-width section-tabs" aria-label="Documentation sections">
@@ -101,7 +93,7 @@
     <super>
   </main>
   <footer class="site-footer page-width">
-    <span>LLMD documentation</span>
+    <span :text="$page.link().startsWith($site.page('zml').link()).then('ZML documentation', 'LLMD documentation')"></span>
     <a href="https://github.com/zml/zml" :text="$site.index().isCurrent().then('GitHub', 'ZML source')"></a>
   </footer>
   <dialog id="mobile-navigation" class="mobile-navigation" aria-labelledby="mobile-navigation-title" data-pagefind-ignore>
@@ -160,7 +152,7 @@
         <pagefind-input></pagefind-input>
       </pagefind-modal-header>
       <pagefind-modal-body>
-        <pagefind-summary default-message="$site.page('zml').draft.then('Start typing to search the LLMD docs.', 'Start typing to search the ZML and LLMD docs.')"></pagefind-summary>
+        <pagefind-summary default-message="$site.index().isCurrent().then('Start typing to search the ZML and LLMD docs.', $page.link().startsWith($site.page('zml').link()).then('Start typing to search the ZML docs.', 'Start typing to search the LLMD docs.'))"></pagefind-summary>
         <pagefind-results>
           <script type="text/pagefind-template">
             <li class="pf-result">

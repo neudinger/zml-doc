@@ -253,9 +253,3 @@ and [GCS](https://github.com/zml/zml/blob/8fcff8c462070d06056f8a85ba0c8a81f0f3a6
 Request access on the Hugging Face model page and use a read token from
 the approved account. Export `HF_TOKEN` or sign in with
 `uvx --from huggingface_hub hf auth login` for a host download.
-
-# [LLMD environment variables]($heading.id('llmd-environment-variables'))
-
-- [Pass variables to Docker]($link.page('llmd/reference/environment-variables').unsafeRef('pass-variables-to-docker').id('pass-variables-to-docker'))
-- [Outbound proxies]($link.page('llmd/reference/environment-variables').unsafeRef('network').id('network'))
-- [Reporting controls]($link.page('llmd/reference/environment-variables').unsafeRef('llmd-reporting-controls').id('llmd-reporting-controls'))

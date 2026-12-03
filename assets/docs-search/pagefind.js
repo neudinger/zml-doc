@@ -26,6 +26,8 @@ function resultContext(url, basePath) {
 export function createInstance(options) {
   const pagefind = createPagefind(options);
   const basePath = new URL(options?.baseUrl ?? "/", document.baseURI).pathname;
+  const product = location.pathname.startsWith(basePath)
+    ? location.pathname.slice(basePath.length).split("/")[0] : "";
   let titles = new Map();
 
   async function filters() {
@@ -41,6 +43,12 @@ export function createInstance(options) {
   }
 
   async function search(query, searchOptions = {}) {
+    if (product === "zml" || product === "llmd") {
+      searchOptions = {
+        ...searchOptions,
+        filters: { all: [searchOptions.filters ?? {}, { product }] },
+      };
+    }
     const matchingTitles = typeof query === "string" ? titles.get(titleKey(query)) : undefined;
     const exactLookup = matchingTitles
       ? pagefind.search(null, {
