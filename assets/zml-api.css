@@ -62,6 +62,8 @@
   border-radius: 0.4rem;
 }
 
+.zml-api .code-block > .zml-api-source { border: 0; }
+
 .zml-api .zml-api-source pre {
   flex: none;
   margin: 0;

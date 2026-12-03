@@ -13,11 +13,12 @@
     if (initialized.has(code)) return;
     initialized.add(code);
     const pre = code.parentElement;
+    const body = pre.parentElement.matches("[data-code-block-body]") ? pre.parentElement : pre;
     const block = document.createElement("div");
     block.className = "code-block";
     const header = document.createElement("div");
     header.className = "code-block-header";
-    const previous = pre.previousElementSibling;
+    const previous = body.previousElementSibling;
     const label = previous?.matches(".command-language") ? previous
       : previous?.querySelector(":scope > .command-language:only-child") || document.createElement("span");
     if (!label.textContent.trim()) {
@@ -70,13 +71,13 @@
       }
     });
 
-    pre.replaceWith(block);
+    body.replaceWith(block);
     header.append(label, button);
     if (previous?.matches("p") && !previous.hasChildNodes()) previous.remove();
-    block.append(header, pre);
+    block.append(header, body);
   }
 
-  const selector = ".prose pre > code";
+  const selector = ".prose pre:not([aria-hidden='true']) > code";
   for (const code of document.querySelectorAll(selector)) initialize(code);
   document.addEventListener("codechange", event => {
     if (event.target.matches(selector)) initialize(event.target);

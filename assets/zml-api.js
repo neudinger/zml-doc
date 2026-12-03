@@ -93,6 +93,7 @@
             case LOG_err:
               console.error(msg);
               domErrorsText.textContent += msg + "\n";
+              domErrorsText.dispatchEvent(new Event("codechange", { bubbles: true }));
               domErrors.classList.remove("hidden");
               break;
             case LOG_warn:
@@ -673,6 +674,9 @@
     function navigate(location_hash) {
       updateCurNav(location_hash);
       render();
+      for (const code of viewer.querySelectorAll("pre > code")) {
+        code.dispatchEvent(new Event("codechange", { bubbles: true }));
+      }
       if (imFeelingLucky) {
           imFeelingLucky = false;
           activateSelectedResult();

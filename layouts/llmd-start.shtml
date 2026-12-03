@@ -92,8 +92,8 @@
         <section aria-labelledby="download-weights-heading" data-toc-parent="loading-methods" data-download-weights data-pagefind-ignore hidden>
           <ctx :html="$page.contentSection('download-heading')"></ctx>
           <div class="llmd-launch-hint" :html="$page.contentSection('download-instructions')"></div>
-          <div class="command-shell command-terminal" hidden data-command="download" data-copy-label="Copy model download command" :html="$page.contentSection('download-model-command')"></div>
-          <div class="command-shell command-terminal" hidden data-command="drafter-download" data-copy-label="Copy drafter download command" :html="$page.contentSection('download-drafter-command')"></div>
+          <div class="command-shell" hidden data-command="download" data-copy-label="Copy model download command" :html="$page.contentSection('download-model-command')"></div>
+          <div class="command-shell" hidden data-command="drafter-download" data-copy-label="Copy drafter download command" :html="$page.contentSection('download-drafter-command')"></div>
         </section>
         <section aria-labelledby="start-the-server">
           <span id="llmd-launch-steps"></span>
@@ -117,7 +117,7 @@
           </div>
           <div id="send-an-embeddings-request" data-embeddings-request hidden>
             <div class="llmd-launch-hint" :html="$page.contentSection('embeddings-instructions')"></div>
-            <div class="command-shell command-terminal" data-command="embeddings" data-copy-label="Copy embeddings request command" :html="$page.contentSection('embeddings-command')"></div>
+            <div class="command-shell" data-command="embeddings" data-copy-label="Copy embeddings request command" :html="$page.contentSection('embeddings-command')"></div>
           </div>
         </section>
       </form>

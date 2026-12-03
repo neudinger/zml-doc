@@ -2,6 +2,7 @@
 <head id="site-head">
   <link rel="stylesheet" href="$site.asset('zml-api.css').link()">
   <link rel="license" href="$site.asset('zml-api-license.txt').link()">
+  <script defer src="$site.asset('code-copy.js').link()"></script>
   <script defer src="$site.asset('zml-api.js').link()"></script>
 </head>
 <div id="document-overview">

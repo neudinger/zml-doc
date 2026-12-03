@@ -1,5 +1,6 @@
 <extend template="content.shtml">
 <head id="site-head">
+  <script defer src="$site.asset('code-copy.js').link()"></script>
 </head>
 <div id="document-overview">
 </div>

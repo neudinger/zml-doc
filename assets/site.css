@@ -906,47 +906,6 @@ html:has(.client-example-controls:not([hidden])) { scrollbar-gutter: stable; }
   font-weight: 650;
 }
 .command-language::before { background: currentColor; }
-.command-terminal { min-inline-size: 0; background: var(--code); font-size: 0.9rem; }
-.command-terminal .code-block {
-  position: relative;
-  margin: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-.command-terminal .code-block-header {
-  position: absolute;
-  inset-block-start: 0.4rem;
-  inset-inline-end: 0.4rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-.command-terminal .command-language { display: none; }
-.command-terminal .code-copy {
-  display: grid;
-  place-items: center;
-  inline-size: 2rem;
-  min-inline-size: 2rem;
-  block-size: 2rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  font-size: 0;
-}
-.command-terminal .code-copy::before {
-  content: "";
-  inline-size: 1.15rem;
-  block-size: 1.15rem;
-  background: currentColor;
-  mask: url('/icons/clipboard.svg') center / contain no-repeat;
-}
-.command-terminal .code-copy:hover { background: var(--selection); }
-.command-terminal .code-copy[data-copied] { color: #22c55e; }
-.command-terminal .code-copy[data-copied]::before {
-  mask-image: url('/icons/clipboard-check.svg');
-}
-.prose .command-terminal pre { padding: 0.75rem; padding-inline-end: 2.75rem; border: 0; border-radius: 0; background: transparent; }
 .prose pre code .token:is(.keyword, .boolean, .constant, .important) { color: var(--code-keyword); }
 .prose pre code .token:is(.string, .char, .attr-value) { color: var(--code-string); }
 .prose pre code .token:is(.number, .duration) { color: var(--code-number); }

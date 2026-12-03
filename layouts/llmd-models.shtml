@@ -84,7 +84,7 @@
 
               <template id="$ctx.group.prefix('model-catalog-recipe-')" data-model-recipe>
                 <section class="model-catalog-recipe" aria-label="Selected configuration" data-pagefind-ignore>
-                  <div class="command-shell command-terminal" data-model-launch data-copy-label="Copy LLMD install and start commands"><p><span class="command-language icon-code">Host shell</span></p><pre><code class="sh"></code></pre></div>
+                  <div class="command-shell" data-model-launch data-copy-label="Copy LLMD install and start commands"><p><span class="command-language icon-code">Host shell</span></p><pre><code class="sh"></code></pre></div>
                   <select class="model-catalog-drafter" name="drafter" aria-label="Drafter"></select>
                 </section>
               </template>
