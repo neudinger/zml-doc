@@ -33,7 +33,7 @@ So, let's get started, shall we?
 Check out the ZML repository. In the `examples` directory, create a new folder
 for your project. Let's call it `simple_layer`.
 
-```
+```sh
 git clone https://github.com/zml/zml.git
 cd zml/examples
 mkdir -p simple_layer
@@ -41,7 +41,7 @@ mkdir -p simple_layer
 
 ... and add a file `main.zig` to it, along with a bazel build file:
 
-```
+```sh
 touch simple_layer/main.zig
 touch simple_layer/BUILD.bazel
 ```
@@ -271,7 +271,7 @@ example!
 As mentioned already, ZML uses Bazel; so to build our model, we just need to
 create a simple `BUILD.bazel` file, next to the `main.zig` file, like this:
 
-```python
+```starlark
 load("@rules_zig//zig:defs.bzl", "zig_binary")
 
 zig_binary(
@@ -297,7 +297,7 @@ const zml = @import("zml");
 
 With everything in place now, running the model is easy:
 
-```
+```sh
 # run release (--config=release)
 bazel run --config=release //examples/simple_layer
 
@@ -307,7 +307,7 @@ bazel run //examples/simple_layer
 
 And voila! Here's the output:
 
-```
+```sh
 bazel run --config=release //examples/simple_layer
 INFO: Analyzed target //examples/simple_layer:simple_layer (0 packages loaded, 0 targets configured).
 INFO: Found 1 target...

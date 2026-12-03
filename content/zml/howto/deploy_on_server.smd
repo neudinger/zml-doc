@@ -27,7 +27,7 @@ following arguments to the command line when compiling / running a model:
 So, to run the Llama model from above **on your development machine**
 housing an NVIDIA GPU, run the following:
 
-```
+```sh
 bazel run --config=release //examples/llm               \
           --@zml//platforms:cuda=true                   \
           --                                            \
@@ -47,7 +47,7 @@ architectures:
 
 As an example, here is how you build above Llama for CUDA on Linux X86_64:
 
-```
+```sh
 bazel build --config=release //examples/llm    \
     --@zml//platforms:cuda=true                \
     --@zml//platforms:cpu=false                \
@@ -64,7 +64,7 @@ Let's use MNIST as example.
 If not present already, add an "archive" target to the model's `BUILD.bazel`,
 like this:
 
-```python
+```starlark
 load("@tar.bzl//tar:mtree.bzl", "mtree_spec")
 load("@tar.bzl//tar:tar.bzl", "tar")
 
@@ -89,7 +89,7 @@ tar(
 
 ... and then build the TAR archive:
 
-```
+```sh
 bazel build --config=release //examples/mnist:archive  \
             --@zml//platforms:cuda=true                \
             --@zml//platforms:cpu=false                \
@@ -105,7 +105,7 @@ The resulting tar file will be in `bazel-bin/examples/mnist/archive.tar.zst`.
 You can copy the TAR archive onto your Linux X86_64 NVIDIA GPU server, untar
 and run it:
 
-```bash
+```sh
 # on your machine
 scp bazel-bin/examples/mnist/archive.tar.zst destination-server:
 ssh destination-server   # to enter the server
@@ -123,7 +123,7 @@ reference e.g. weights files that are defined in the same `BUILD.bazel`.
 
 You can also consult the console output when running your model locally:
 
-```bash
+```sh
 bazel run //examples/mnist
 
 INFO: Analyzed target //examples/mnist:mnist (0 packages loaded, 0 targets configured).

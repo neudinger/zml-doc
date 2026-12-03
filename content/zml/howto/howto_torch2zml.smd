@@ -144,7 +144,7 @@ pub fn main(init: std.process.Init) !void {
 
 And add a `zig_binary` target in `my_project/BUILD.bazel`:
 
-```python
+```starlark
 load("@rules_zig//zig:defs.bzl", "zig_binary")
 
 zig_binary(
@@ -158,7 +158,7 @@ zig_binary(
 
 Now check that the weights can be loaded correctly using the bazel CLI.
 
-```bash
+```sh
 bazel build //my_project:torch2zml
 ./bazel-bin/my_project/torch2zml /path/to/my/model.safetensors.index.json ./my_project/Llama-3.2-1B-Instruct.activations.safetensors
 

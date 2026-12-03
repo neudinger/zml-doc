@@ -93,11 +93,7 @@ JSON document in memory first.
 
 # [The generated artifacts]($heading.id('the-generated-artifacts'))
 
-By default, a profiling session is written under:
-
-```text
-/tmp/xprof/plugins/profile/profiling/
-```
+By default, profiling sessions are written to `/tmp/xprof/plugins/profile/profiling/`.
 
 The relevant files are:
 
@@ -170,13 +166,13 @@ path and logs a warning.
 
 ZML provides a Bazel run config for `nsys`:
 
-```bash
+```sh
 bazel run --config=nsys //examples/benchmark:benchmark
 ```
 
 Or for a real model:
 
-```bash
+```sh
 bazel run --config=nsys //examples/llm -- \
     --model=/path/to/model \
     --prompt="Write a story about a cat"
@@ -184,7 +180,7 @@ bazel run --config=nsys //examples/llm -- \
 
 The wrapper target is `//tools:nsys`. By default it runs:
 
-```text
+```sh
 sudo -E nsys profile ...
 ```
 
@@ -205,7 +201,7 @@ Useful overrides:
 
 Example:
 
-```bash
+```sh
 ZML_PROFILE_NO_SUDO=1 bazel run --config=nsys //examples/benchmark:benchmark
 ```
 
@@ -213,7 +209,7 @@ ZML_PROFILE_NO_SUDO=1 bazel run --config=nsys //examples/benchmark:benchmark
 
 The `nsys` wrapper sets:
 
-```text
+```sh
 SKIP_PJRT_PROFILER=true
 ```
 
@@ -229,13 +225,13 @@ and not a second backend profile session layered on top.
 
 ZML also provides a Bazel run config for ROCm:
 
-```bash
+```sh
 bazel run --config=rocprofv3 //examples/benchmark:benchmark
 ```
 
 Or:
 
-```bash
+```sh
 bazel run --config=rocprofv3 //examples/llm -- \
     --model=/path/to/model \
     --prompt="Write a story about a cat"
@@ -261,7 +257,7 @@ Useful overrides:
 
 Like the `nsys` wrapper, the `rocprofv3` wrapper sets:
 
-```text
+```sh
 SKIP_PJRT_PROFILER=true
 ```
 
@@ -276,7 +272,7 @@ That means:
 Use `--config=neuron-profile` with the command you already run. The wrapper
 prints the profile directory when the program exits.
 
-```bash
+```sh
 NEURON_RT_VISIBLE_CORES=0,1 \
 bazel run --config=neuron-profile //examples/llm -- \
     --model=/path/to/model \
@@ -288,15 +284,12 @@ bazel run --config=neuron-profile //examples/llm -- \
 
 The default profile root is `/tmp/zml-neuron-profile`. Each run contains:
 
-```text
-/tmp/zml-neuron-profile/<run>/
-  compile/
-  execution/
-```
+- `/tmp/zml-neuron-profile/<run>/compile/`
+- `/tmp/zml-neuron-profile/<run>/execution/`
 
 Start the Neuron Explorer server in one terminal:
 
-```bash
+```sh
 bazel run //tools/neuron:server
 ```
 
@@ -305,13 +298,13 @@ and `3002`.
 
 With the server running, ingest the run from another terminal:
 
-```bash
+```sh
 bazel run //tools/neuron:ingest -- /tmp/zml-neuron-profile/<run>
 ```
 
 Create a quick summary from one run when you want a file artifact:
 
-```bash
+```sh
 bazel run //tools/neuron:summary-json -- /tmp/zml-neuron-profile/<run>
 bazel run //tools/neuron:summary-txt -- /tmp/zml-neuron-profile/<run>
 bazel run //tools/neuron:summary-perfetto -- /tmp/zml-neuron-profile/<run>
@@ -327,13 +320,13 @@ in Instruments, especially in the `Points of Interest` template.
 
 Build the binary first:
 
-```bash
+```sh
 bazel build //examples/llm:llm
 ```
 
 Then either launch it from the Instruments UI or use `xctrace`:
 
-```bash
+```sh
 xctrace record \
     --template 'Points of Interest' \
     --output /tmp/llm.trace \

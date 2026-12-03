@@ -23,6 +23,45 @@
     },
   });
 
+  const bazelInvocation = /(^[ \t]*(?:[A-Za-z_]\w*=\S+[ \t]+)*)(?:bazel|bazelisk)[ \t]+[a-z][\w-]*(?=\s|$)/m;
+  prism.languages["shell-bazel"] = prism.languages.extend("bash", {});
+  prism.languages.insertBefore("shell-bazel", "assign-left", {
+    "bazel-invocation": {
+      pattern: bazelInvocation,
+      lookbehind: true,
+      inside: {
+        "zml-command": { pattern: /^bazel(?:isk)?\b/, alias: "function" },
+        keyword: /[a-z][\w-]*$/,
+      },
+    },
+  });
+  prism.languages.insertBefore("shell-bazel", "operator", {
+    "bazel-target": {
+      pattern: /(^|[ \t=])(?:@@?[\w.+~-]+)?\/\/[\w./+-]*(?::[\w.*+/-]+)?(?=\s|$)/m,
+      lookbehind: true,
+      alias: "string",
+    },
+  });
+
+  prism.languages.starlark = prism.languages.extend("python", {
+    string: {
+      ...prism.languages.python.string,
+      inside: {
+        "starlark-label": {
+          pattern: /^(["'])(?:(?:@@?[\w.+~-]+)?\/\/[\w./+-]*(?::[\w.*+/-]+)?|:[\w.*+/-]+|@@?[\w.+~-]+)\1$/,
+          alias: "constant",
+        },
+      },
+    },
+  });
+  prism.languages.insertBefore("starlark", "keyword", {
+    "starlark-load": { pattern: /\bload(?=\s*\()/, alias: "keyword" },
+  });
+  prism.languages.insertBefore("starlark", "operator", {
+    "starlark-call": { pattern: /\b[A-Za-z_]\w*(?=\s*\()/, alias: "function" },
+    "starlark-argument": /\b[A-Za-z_]\w*(?=\s*=(?!=))/,
+  });
+
   function appendTokens(parent, tokens) {
     for (const token of tokens) {
       if (typeof token === "string") {
@@ -39,13 +78,14 @@
   }
 
   function highlight(code) {
-    const fence = code.classList[0];
-    // Starlark uses Python syntax for the constructs in the Bazel examples.
-    const language = fence === "starlark" ? "python" : fence;
+    const language = code.classList[0];
     if (language === "text" || !Object.hasOwn(prism.languages, language)) return;
 
+    const source = code.textContent;
+    const isShell = language === "sh" || language === "bash";
+    const grammar = isShell && bazelInvocation.test(source) ? "shell-bazel" : language;
     const highlighted = document.createDocumentFragment();
-    appendTokens(highlighted, prism.tokenize(code.textContent, prism.languages[language]));
+    appendTokens(highlighted, prism.tokenize(source, prism.languages[grammar]));
     code.replaceChildren(highlighted);
   }
 

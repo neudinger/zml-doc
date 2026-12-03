@@ -41,7 +41,7 @@ layer in the container image.
 We need to add a few "imports" at the beginning of our `BUILD.bazel` so we can
 use their rules to define our 5 additional targets:
 
-```python
+```starlark
 load("@bazel_lib//lib:transitions.bzl", "platform_transition_filegroup")
 load("@rules_oci//oci:defs.bzl", "oci_image", "oci_load", "oci_push")
 load("@rules_zig//zig:defs.bzl", "zig_binary")
@@ -63,7 +63,7 @@ zig_binary(
 To get started, let's make bazel generate a manifest that will be used when
 creating the TAR archive.
 
-```python
+```starlark
 # Manifest created from the simple_layer binary and friends
 mtree_spec(
     name = "mtree",
@@ -79,7 +79,7 @@ to be included in the manifest.
 
 Creating the TAR archive is equally easy; it's just a few more lines of bazel:
 
-```python
+```starlark
 # Create a tar archive from the above manifest
 tar(
     name = "archive",
@@ -108,7 +108,7 @@ Creating the actual image is a two-step process:
 - Second, we force the actual OCI image to be built for `Linux X86_64` always,
   regardless of the host we're building the image **on**.
 
-```python
+```starlark
 # The actual docker image, with entrypoint, created from tar archive
 oci_image(
     name = "image_",
@@ -125,7 +125,7 @@ container's entrypoint?
 Next, we use a transition rule to force the container to be built for
 Linux X86_64:
 
-```python
+```starlark
 # We always want to create the image for Linux
 platform_transition_filegroup(
     name = "image",
@@ -136,7 +136,7 @@ platform_transition_filegroup(
 
 And that's almost it! You can already build the image:
 
-```
+```sh
 bazel build --config=release //examples/simple_layer:image
 
 INFO: Analyzed target //examples/simple_layer:image (0 packages loaded, 0 targets configured).
@@ -159,7 +159,7 @@ image so we can run it.
 There is a bazel rule for that: `oci_load`. When we append the following lines
 to `BUILD.bazel`:
 
-```python
+```starlark
 # Load will immediately load the image (eg: docker load)
 oci_load(
     name = "load",
@@ -171,7 +171,7 @@ oci_load(
 ```
 ... then we can load the image and run it with the following commands:
 
-```
+```sh
 bazel run --config=release //examples/simple_layer:load
 docker run --rm distroless/simple_layer:latest
 ```
@@ -182,7 +182,7 @@ docker run --rm distroless/simple_layer:latest
 We just need to add one more target to the build file before we can push the
 image to a container registry:
 
-```python
+```starlark
 # Bazel target for pushing the Linux image to the docker registry
 oci_push(
     name = "push",
@@ -196,7 +196,7 @@ oci_push(
 This will push the `simple_layer` image with the tag `latest` (you can add more)
 to the docker registry:
 
-```
+```sh
 bazel run --config=release //examples/simple_layer:push
 ```
 
@@ -204,7 +204,7 @@ When dealing with maybe a public and a private container registry - or if you
 just want to try it out **right now**, you can always override the repository on
 the command line:
 
-```
+```sh
 bazel run --config=release //examples/simple_layer:push -- --repository my.server.com/org/image
 ```
 
@@ -234,7 +234,7 @@ platforms your containerized model should support.**
 
 **Example:**
 
-```
+```sh
 bazel run //examples/mnist:push --config=release --@zml//platforms:cuda=true -- --repository index.docker.io/my_org/zml_mnist
 ```
 
@@ -247,7 +247,7 @@ same.
 
 Let's start with creating the manifest and archive:
 
-```python
+```starlark
 load("@bazel_lib//lib:transitions.bzl", "platform_transition_filegroup")
 load("@rules_oci//oci:defs.bzl", "oci_image", "oci_load", "oci_push")
 load("@rules_zig//zig:defs.bzl", "zig_binary")
@@ -300,7 +300,7 @@ simple string interpolation will not be enough.
 
 For this reason, we use the `expand_template` rule, like this:
 
-```python
+```starlark
 load("@bazel_lib//lib:expand_template.bzl", "expand_template")
 
 # A convenience template for creating the "command line" for the entrypoint
@@ -337,7 +337,7 @@ exception: in the `image_` target, we don't fill in the `entrypoint` directly,
 but use the expanded template, which we conveniently named `entrypoint` above.
 
 
-```python
+```starlark
 
 # The actual docker image, with entrypoint, created from tar archive
 oci_image(
@@ -378,6 +378,6 @@ oci_push(
 And that's it! With one simple bazel command, you can push a neatly packaged
 MNIST model, including weights and dataset, to the docker registry:
 
-```
+```sh
 bazel run //examples/mnist:push --@zml//platforms:cuda=true -- --repository index.docker.io/my_org/zml_mnist
 ```

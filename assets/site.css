@@ -908,7 +908,7 @@ html:has(.client-example-controls:not([hidden])) { scrollbar-gutter: stable; }
 .command-language::before { background: currentColor; }
 .prose pre code .token:is(.keyword, .boolean, .constant, .important) { color: var(--code-keyword); }
 .prose pre code .token:is(.string, .char, .attr-value) { color: var(--code-string); }
-.prose pre code .token:is(.number, .duration) { color: var(--code-number); }
+.prose pre code .token:is(.number, .duration, .starlark-argument) { color: var(--code-number); }
 .prose pre code .token:is(.function, .builtin, .class-name, .property, .key, .attr-name, .variable) { color: var(--code-name); }
 .prose pre code .token:is(.comment, .shebang) { color: var(--code-comment); }
 .prose .bazel-platform-shell .token.zml-command { color: var(--code-keyword); }

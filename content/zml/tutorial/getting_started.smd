@@ -11,7 +11,7 @@ In this tutorial, we will install `ZML` and run a few models locally.
 
 First, let's checkout the ZML codebase. In a terminal, run:
 
-```
+```sh
 git clone https://github.com/zml/zml.git
 cd zml/
 ```
@@ -24,13 +24,13 @@ through `bazelisk`, a version manager for `bazel`.
 
 **macOs:**
 
-```
+```sh
 brew install bazelisk
 ```
 
 **Linux:**
 
-```
+```sh
 curl -L -o /usr/local/bin/bazel 'https://github.com/bazelbuild/bazelisk/releases/download/v1.28.1/bazelisk-linux-amd64'
 chmod +x /usr/local/bin/bazel
 ```
@@ -52,7 +52,7 @@ compile it, and classify a randomly picked example from the test dataset.
 
 On the command line:
 
-```
+```sh
 bazel run --config=release //examples/mnist
 ```
 
@@ -74,7 +74,7 @@ While waiting for approval, you can already
 Once you've been granted access, you're ready to download a gated model like
 `Meta-Llama-3.1-8B-Instruct`!
 
-```
+```sh
 # Authenticate on Huggingface.
 bazel run //tools/hf -- auth login
 # Run the model, loading directly from HF.
@@ -88,7 +88,7 @@ You can also try `Llama-3.1-70B-Instruct` if you have enough memory.
 Like the 8B model above, this model also requires approval. See
 [here](https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct) for access requirements.
 
-```
+```sh
 bazel run //tools/hf -- auth login
 bazel run --config=release //examples/llm -- --model=hf://meta-llama/Llama-3.2-1B-Instruct --prompt="What is the capital of France?"
 ```
@@ -98,7 +98,7 @@ For a larger 3.2 model, you can also try `Llama-3.2-3B-Instruct`.
 
 # [Run Tests]($heading.id('run-tests'))
 
-```
+```sh
 bazel test //zml:test
 ```
 
@@ -119,7 +119,7 @@ The latter, avoiding compilation for CPU, cuts down compilation time.
 So, to run the Llama model from above on your host sporting an NVIDIA GPU,
 run the following:
 
-```
+```sh
 bazel run --config=release //examples/llm               \
           --@zml//platforms:cuda=true                   \
           --                                            \
