@@ -80,9 +80,11 @@ Let's explain all that.
 # [The model struct]($heading.id('the-model-struct'))
 
 The model struct is the Zig code that describes your Neural Network (NN).
-Let's look a the following model architecture:
+The diagram shows a multilayer perceptron with a linear output.
 
-[](<$image.url('https://raw.githubusercontent.com/zml/zml.github.io/refs/heads/main/docs-assets/perceptron.png').alt('Multilayer perceptrons')>)
+> []($block.attrs('zml-perceptron'))
+>
+> [](<$image.siteAsset('zml-perceptron.svg').alt('Inputs x₁, x₂, and xᵢ each connect to every shown hidden neuron. Their activations feed a linear output that produces y.')>)
 
 This is how we can describe it in a Zig struct:
 

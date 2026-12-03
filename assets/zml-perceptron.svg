@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 440" role="img"
+     aria-labelledby="perceptron-title perceptron-description">
+  <title id="perceptron-title">Multilayer perceptron</title>
+  <desc id="perceptron-description">Each input connects to every hidden neuron. The hidden neurons use a sigmoid activation and feed a linear output that produces y.</desc>
+
+  <style>
+    svg {
+      --ink: #0c0c15;
+      --canvas: #fff;
+      --axis: #bfbfc8;
+    }
+    text { fill: var(--ink); text-anchor: middle; }
+    .headings { font: 24px system-ui, sans-serif; }
+    .variables { font: italic 26px Georgia, serif; }
+    .wires, .axes, .transfer { fill: none; }
+    .wires, .transfer { stroke: var(--ink); stroke-width: 1.5; }
+    .nodes { fill: var(--canvas); stroke: var(--ink); stroke-width: 1.8; }
+    .axes { stroke: var(--axis); stroke-width: 1; }
+    .dots, .arrow { fill: var(--ink); stroke: none; }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --ink: #f5f3fa;
+        --canvas: #0d0c14;
+        --axis: #8b8699;
+      }
+    }
+  </style>
+
+  <defs>
+    <path id="axes" class="axes" d="M-25 0H25 M0-25V25"/>
+    <g id="sigmoid">
+      <circle r="31"/>
+      <use href="#axes"/>
+      <path class="transfer" d="M-21 22C-8 22-1 12 0 0S8-22 21-22"/>
+    </g>
+    <g id="ellipsis" class="dots">
+      <circle cy="-20" r="6.5"/>
+      <circle r="6.5"/>
+      <circle cy="20" r="6.5"/>
+    </g>
+  </defs>
+
+  <g class="headings">
+    <text x="83" y="29">Input</text>
+    <text x="272" y="29">Hidden</text>
+    <text x="455" y="29">Output</text>
+  </g>
+
+  <g class="wires">
+    <path d="M125 92H241 M125 92L241 197 M125 92L241 395"/>
+    <path d="M125 197L241 92 M125 197H241 M125 197L241 395"/>
+    <path d="M125 395L241 92 M125 395L241 197 M125 395H241"/>
+    <path d="M303 92L424 246 M303 197L424 246 M303 395L424 246"/>
+    <path d="M486 246H533 M617 246H661"/>
+  </g>
+  <path class="arrow" d="M665 246L655 241V251Z"/>
+
+  <g class="nodes">
+    <rect x="41" y="67" width="84" height="50"/>
+    <rect x="41" y="172" width="84" height="50"/>
+    <rect x="41" y="370" width="84" height="50"/>
+    <use href="#sigmoid" x="272" y="92"/>
+    <use href="#sigmoid" x="272" y="197"/>
+    <use href="#sigmoid" x="272" y="395"/>
+    <g transform="translate(455 246)">
+      <circle r="31"/>
+      <use href="#axes"/>
+      <path class="transfer" d="M-22 22L22-22"/>
+    </g>
+    <rect x="533" y="221" width="84" height="50"/>
+  </g>
+
+  <use href="#ellipsis" x="83" y="302"/>
+  <use href="#ellipsis" x="272" y="295"/>
+
+  <g class="variables" dominant-baseline="central">
+    <text x="83" y="92">x<tspan font-size="68%" baseline-shift="sub">1</tspan></text>
+    <text x="83" y="197">x<tspan font-size="68%" baseline-shift="sub">2</tspan></text>
+    <text x="83" y="395">x<tspan font-size="68%" baseline-shift="sub">i</tspan></text>
+    <text x="575" y="246">y</text>
+  </g>
+</svg>
