@@ -105,7 +105,7 @@
             <span class="llmd-launch-field-error" id="llmd-launch-port-error" data-field-error="port" aria-live="polite"></span>
           </div>
           <p class="llmd-launch-error" role="status" data-error data-pagefind-ignore hidden>Correct the settings above to generate the server command.</p>
-          <div class="command-shell command-terminal" data-command="launch" data-copy-label="Copy LLMD install and start commands" :html="$page.contentSection('server-command')"></div>
+          <div class="command-shell" data-command="launch" data-copy-label="Copy LLMD install and start commands" :html="$page.contentSection('server-command')"></div>
           <div :html="$page.contentSection('server-startup')"></div>
           <div class="llmd-launch-hint" :html="$page.contentSection('flags-link')"></div>
         </section>
