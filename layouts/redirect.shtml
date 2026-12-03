@@ -10,7 +10,7 @@
     <link rel="canonical" href="$ctx.target">
   </ctx>
 </head>
-<body data-pagefind-ignore="all">
+<body data-pagefind-ignore="all" data-site-root="$site.index().link()">
   <h1 :text="$page.title"></h1>
   <main :html="$page.content()"></main>
 </body>

@@ -6,41 +6,37 @@
   <meta name="theme-color" content="#0d0c14">
   <link rel="icon" type="image/svg+xml" href="$site.asset('zml-mark.svg').link()">
   <script src="$site.asset('site-theme.js').link()"></script>
-  <ctx :if="$build.development.not()">
-    <link rel="stylesheet" href="$site.index().link().addPath('pagefind/pagefind-component-ui.css')">
-    <script type="module" src="$site.index().link().addPath('pagefind/pagefind-component-ui.js')"></script>
+  <ctx product="$page.link().startsWith($site.page('zml').link()).then('zml/', 'llmd/')">
+    <link rel="stylesheet" href="$site.index().link().addPath($ctx.product).addPath('pagefind/pagefind-component-ui.css')">
+    <script type="module" src="$site.index().link().addPath($ctx.product).addPath('pagefind/pagefind-component-ui.js')"></script>
   </ctx>
   <link rel="stylesheet" href="$site.asset('site.css').link()">
   <script defer src="$site.asset('mobile-navigation.js').link()"></script>
-  <ctx :if="$site.index().isCurrent().not()">
+  <ctx :if="$page.custom.getOr('landing', false).not()">
     <script defer src="$site.asset('docs-navigation.js').link()"></script>
   </ctx>
   <super>
 </head>
-<body class="$site.index().isCurrent().then('homepage', '')" data-site-root="$site.index().link()">
+<body class="$page.custom.getOr('landing', false).then('homepage', '')" data-site-root="$site.index().link()">
   <a class="skip-link" href="#site-content">Skip to content</a>
-  <ctx :if="$build.development.not()">
-    <pagefind-config base-url="$site.index().link()" bundle-path="$site.index().link().addPath('docs-search/')"></pagefind-config>
-  </ctx>
+  <pagefind-config base-url="$site.index().link()" bundle-path="$site.index().link().addPath('docs-search/')"></pagefind-config>
   <header class="site-header">
     <div class="page-width header-inner">
       <ctx zml="$page.link().startsWith($site.page('zml').link())">
-        <a class="brand" href="$site.index().isCurrent().then($site.index().link(), $ctx.zml.then($site.page('zml').link(), $site.page('llmd/tutorial/start').link()))"
+        <a class="brand" href="$ctx.zml.then($site.page('zml').link(), $site.page('llmd').link())"
            aria-label="$ctx.zml.then('ZML', 'LLMD').suffix(' documentation home')">
           <img src="$site.asset('zml-mark.svg').link()" alt="" width="32" height="32">
-          <strong :text="$ctx.zml.then('ZML', 'LLMD')"></strong> <ctx :if="$site.index().isCurrent().not()"><span>/ documentation</span></ctx>
+          <strong :text="$ctx.zml.then('ZML', 'LLMD')"></strong> <ctx :if="$page.custom.getOr('landing', false).not()"><span>/ documentation</span></ctx>
         </a>
       </ctx>
       <div class="header-actions">
-        <ctx :if="$build.development.not()">
-          <pagefind-modal-trigger class="site-search" placeholder="Search docs"></pagefind-modal-trigger>
-        </ctx>
+        <pagefind-modal-trigger class="site-search" placeholder="Search docs"></pagefind-modal-trigger>
         <button class="theme-toggle" type="button" aria-label="Night mode" aria-pressed="true" title="Night mode" hidden></button>
         <button class="mobile-navigation-button mobile-navigation-trigger" type="button"
                 aria-label="Open navigation" aria-haspopup="dialog" aria-controls="mobile-navigation" aria-expanded="false" hidden></button>
       </div>
     </div>
-    <ctx :if="$site.index().isCurrent().not()" catalog="$site.asset('docs-navigation.ziggy').ziggy()"
+    <ctx :if="$page.custom.getOr('landing', false).not()" catalog="$site.asset('docs-navigation.ziggy').ziggy()"
          section="$page.custom.getOr('doc_section', 'Learn')"
          zml="$page.link().startsWith($site.page('zml').link())"
          llmd="$page.link().startsWith($site.index().link().addPath('llmd/'))">
@@ -60,12 +56,12 @@
       </ctx>
     </ctx>
   </header>
-  <main id="site-content" class="$site.index().isCurrent().then('page-width', 'page-width docs-layout')" tabindex="-1">
+  <main id="site-content" class="$page.custom.getOr('landing', false).then('page-width', 'page-width docs-layout')" tabindex="-1">
     <ctx catalog="$site.asset('docs-navigation.ziggy').ziggy()"
          section="$page.custom.getOr('doc_section', 'Learn')"
          zml="$page.link().startsWith($site.page('zml').link())"
          llmd="$page.link().startsWith($site.index().link().addPath('llmd/'))">
-      <ctx :if="$ctx.zml.or($ctx.llmd)">
+      <ctx :if="$ctx.zml.or($ctx.llmd).and($page.custom.getOr('landing', false).not())">
         <details class="docs-sidebar" open>
           <summary :text="$ctx.section.prefix('Pages in ')"></summary>
           <nav aria-label="Documentation sidebar">
@@ -93,8 +89,13 @@
     <super>
   </main>
   <footer class="site-footer page-width">
-    <span :text="$page.link().startsWith($site.page('zml').link()).then('ZML documentation', 'LLMD documentation')"></span>
-    <a href="https://github.com/zml/zml" :text="$site.index().isCurrent().then('GitHub', 'ZML source')"></a>
+    <ctx :if="$page.hasContentSection('page-footer')">
+      <ctx :html="$page.contentSection('page-footer')"></ctx>
+    </ctx>
+    <ctx :if="$page.hasContentSection('page-footer').not()">
+      <span :text="$page.link().startsWith($site.page('zml').link()).then('ZML documentation', 'LLMD documentation')"></span>
+      <a href="https://github.com/zml/zml">ZML source</a>
+    </ctx>
   </footer>
   <dialog id="mobile-navigation" class="mobile-navigation" aria-labelledby="mobile-navigation-title" data-pagefind-ignore>
     <div class="mobile-navigation-header">
@@ -146,13 +147,13 @@
       </ctx>
     </ctx>
   </dialog>
-  <ctx :if="$build.development.not()">
+  <ctx>
     <pagefind-modal class="site-search">
       <pagefind-modal-header>
         <pagefind-input></pagefind-input>
       </pagefind-modal-header>
       <pagefind-modal-body>
-        <pagefind-summary default-message="$site.index().isCurrent().then('Start typing to search the ZML and LLMD docs.', $page.link().startsWith($site.page('zml').link()).then('Start typing to search the ZML docs.', 'Start typing to search the LLMD docs.'))"></pagefind-summary>
+        <pagefind-summary default-message="$page.link().startsWith($site.page('zml').link()).then('Start typing to search the ZML docs.', 'Start typing to search the LLMD docs.')"></pagefind-summary>
         <pagefind-results>
           <script type="text/pagefind-template">
             <li class="pf-result">

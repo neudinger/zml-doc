@@ -1,9 +1,20 @@
 ---
-.title = "Start",
-.description = "Continue to the LLMD start tutorial.",
+.title = "LLMD",
+.description = "Run language models on your hardware with an OpenAI-compatible API.",
 .date = .date("2026-12-01T00:00:00"),
-.layout = "redirect.shtml",
-.custom = .{ .redirect = "llmd/tutorial/start" },
+.layout = "home.shtml",
+.custom = .{ .landing = true },
 ---
 
-[Continue to Start]($link.page('llmd/tutorial/start')).
+[]($section.id('llmd-actions').attrs('home-paths'))
+
+- [**Run on your machine**\
+  Choose your platform and start a local server.]($link.page('llmd/tutorial/start').id('serve-models-with-llmd'))
+- [**Browse available models**\
+  Explore supported models and launch configurations.]($link.page('llmd/reference/models').id('browse-available-models'))
+- [**Connect existing application**\
+  Use your application with LLMD's OpenAI-compatible API.]($link.page('llmd/howto/connect-an-application-to-llmd').id('connect-existing-application'))
+
+[]($section.id('page-footer'))
+
+[Looking for ZML the framework documentation ?]($link.page('zml').id('build-with-zml'))

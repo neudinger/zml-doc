@@ -40,12 +40,12 @@ pub fn build(builder: *std.Build) void {
     release.has_side_effects = true;
     builder.getInstallStep().dependOn(&release.step);
 
-    const preview = builder.addRunArtifact(coordinator);
-    preview.addArg("serve");
-    preview.addArtifactArg2(zine, .{ .make_absolute = true });
-    preview.setCwd(builder.path("."));
-    preview.has_side_effects = true;
-    builder.step("serve", "Preview at http://127.0.0.1:1990/").dependOn(&preview.step);
+    const serve = builder.addRunArtifact(coordinator);
+    serve.addArg("serve");
+    serve.addArtifactArg2(zine, .{ .make_absolute = true });
+    serve.setCwd(builder.path("."));
+    serve.has_side_effects = true;
+    builder.step("serve", "Serve at http://127.0.0.1:1990/").dependOn(&serve.step);
 
     const check = builder.addRunArtifact(coordinator);
     check.addArgs(&.{ "check", "dist" });

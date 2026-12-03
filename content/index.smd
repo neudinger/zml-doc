@@ -1,7 +1,10 @@
 ---
-.title = "Model to Metal",
-.description = "Build inference models in Zig or serve them over HTTP.",
+.title = "LLMD",
+.description = "Continue to LLMD documentation.",
 .date = .date("2026-11-06T00:00:00"),
-.layout = "home.shtml",
+.layout = "redirect.shtml",
+.custom = .{ .redirect = "llmd" },
 .alternatives = [.{ .name = "llms", .layout = "llms.shtml", .output = "llms.txt" }],
 ---
+
+[Continue to LLMD]($link.page('llmd')).

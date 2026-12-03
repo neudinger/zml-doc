@@ -218,11 +218,9 @@ fn checkRemovedRedirects(fixture: *Fixture) !void {
     }
 }
 
-fn checkProductLinks(fixture: *Fixture, zml_hidden: bool) !void {
+fn checkProductLinks(fixture: *Fixture) !void {
     const allocator = fixture.arena.allocator();
     const home = try files.read(allocator, std.testing.io, try fixture.path("dist/index.html"));
-    try std.testing.expect(std.mem.indexOf(u8, home, "id=\"serve-models-with-llmd\"") != null);
-    try std.testing.expectEqual(!zml_hidden, std.mem.indexOf(u8, home, "id=\"build-with-zml\"") != null);
     var roots = website.attributes(home, "data-site-root");
     const root = roots.next() orelse return error.InvalidSiteRoot;
     for (try files.list(allocator, std.testing.io, try fixture.path("dist"))) |path| {
@@ -233,15 +231,75 @@ fn checkProductLinks(fixture: *Fixture, zml_hidden: bool) !void {
         const other_product = try std.fmt.allocPrint(allocator, "{s}{s}/", .{ root, if (zml) "llmd" else "zml" });
         var links = website.attributes(page, "href");
         while (links.next()) |link| {
+            if (std.mem.eql(u8, path, "llmd/index.html") and std.mem.eql(u8, link, other_product)) continue;
             try std.testing.expect(!std.mem.startsWith(u8, link, other_product));
         }
         if (std.mem.indexOf(u8, page, "http-equiv=\"refresh\"") != null) continue;
         const brand = try std.fmt.allocPrint(allocator, "href=\"{s}{s}\" aria-label=\"{s} documentation home\"", .{
-            root, if (zml) "zml/" else "llmd/tutorial/start/", if (zml) "ZML" else "LLMD",
+            root, if (zml) "zml/" else "llmd/", if (zml) "ZML" else "LLMD",
         });
         try std.testing.expect(std.mem.indexOf(u8, page, brand) != null);
-        const search_filter = try std.fmt.allocPrint(allocator, "data-pagefind-filter=\"product[content]\" content=\"{s}\"", .{if (zml) "zml" else "llmd"});
-        try std.testing.expect(std.mem.indexOf(u8, page, search_filter) != null);
+        const search_bundle = try std.fmt.allocPrint(allocator, "bundle-path=\"{s}docs-search/\"", .{root});
+        try std.testing.expect(std.mem.indexOf(u8, page, search_bundle) != null);
+        try std.testing.expect(std.mem.indexOf(u8, page, "<pagefind-modal-trigger ") != null);
+    }
+}
+
+fn checkLandingPage(fixture: *Fixture) !void {
+    const allocator = fixture.arena.allocator();
+    const landing = try files.read(allocator, std.testing.io, try fixture.path("dist/llmd/index.html"));
+    try std.testing.expect(std.mem.indexOf(u8, landing, "http-equiv=\"refresh\"") == null);
+    try std.testing.expect(std.mem.indexOf(u8, landing, "<h1>LLMD</h1>") != null);
+    const footer = std.mem.cut(u8, landing, "<footer ") orelse return error.MissingLandingFooter;
+    const body = std.mem.cut(u8, footer[0], "<body ") orelse return error.MissingLandingBody;
+    try std.testing.expect(std.mem.indexOf(u8, body[1], "ZML") == null);
+    try std.testing.expect(std.mem.indexOf(u8, footer[1], "Looking for ZML the framework documentation ?") != null);
+    var roots = website.attributes(landing, "data-site-root");
+    const root = roots.next() orelse return error.InvalidSiteRoot;
+    for ([_][]const u8{
+        "llmd/tutorial/start/", "llmd/reference/models/", "llmd/howto/connect-an-application-to-llmd/",
+    }, [_][]const u8{
+        "serve-models-with-llmd", "browse-available-models", "connect-existing-application",
+    }) |route, id| {
+        const action_id = try std.fmt.allocPrint(allocator, "id=\"{s}\"", .{id});
+        const action = std.mem.cut(u8, body[1], action_id) orelse return error.MissingLandingAction;
+        const contents = std.mem.cut(u8, action[1], "</a>") orelse return error.MissingLandingAction;
+        const href = try std.fmt.allocPrint(allocator, "href=\"{s}{s}\"", .{ root, route });
+        try std.testing.expect(std.mem.indexOf(u8, contents[0], href) != null);
+    }
+    const zml_link = try std.fmt.allocPrint(allocator, "href=\"{s}zml/\"", .{root});
+    try std.testing.expect(std.mem.indexOf(u8, footer[1], zml_link) != null);
+}
+
+fn checkSearchIndexes(fixture: *Fixture) !void {
+    const allocator = fixture.arena.allocator();
+    try std.testing.expect(!try files.exists(std.testing.io, try fixture.path("dist/pagefind")));
+    const adapter = try files.read(allocator, std.testing.io, "assets/docs-search/pagefind.js");
+    try std.testing.expectEqualStrings(adapter, try files.read(allocator, std.testing.io, try fixture.path("dist/docs-search/pagefind.js")));
+    for ([_][]const u8{ "zml", "llmd" }) |product| {
+        const directory = try fixture.path(try std.fmt.allocPrint(allocator, "dist/{s}", .{product}));
+        const entry = try std.json.parseFromSlice(std.json.Value, allocator, try files.read(
+            allocator,
+            std.testing.io,
+            try std.fs.path.join(allocator, &.{ directory, "pagefind/pagefind-entry.json" }),
+        ), .{});
+        defer entry.deinit();
+        var indexed_pages: i64 = 0;
+        for (entry.value.object.get("languages").?.object.values()) |language| {
+            indexed_pages += language.object.get("page_count").?.integer;
+        }
+        var expected_pages: i64 = 0;
+        for (try files.list(allocator, std.testing.io, directory)) |path| {
+            if (!std.mem.endsWith(u8, path, ".html")) continue;
+            const page = try files.read(allocator, std.testing.io, try std.fs.path.join(allocator, &.{ directory, path }));
+            if (std.mem.indexOf(u8, page, "data-pagefind-body") != null) expected_pages += 1;
+        }
+        try std.testing.expect(expected_pages > 0);
+        try std.testing.expectEqual(expected_pages, indexed_pages);
+        try std.testing.expect(!try files.exists(std.testing.io, try std.fs.path.join(allocator, &.{ directory, "docs-search" })));
+        for ([_][]const u8{ "pagefind/pagefind.js", "pagefind/pagefind-component-ui.js" }) |asset| {
+            try std.testing.expect(try files.exists(std.testing.io, try std.fs.path.join(allocator, &.{ directory, asset })));
+        }
     }
 }
 
@@ -301,7 +359,9 @@ test "render and validation failures preserve the last site; success removes sta
     try checkRemovedRedirects(&fixture);
     const zml_index = try files.read(allocator, std.testing.io, "content/zml/index.smd");
     const zml_hidden = std.mem.indexOf(u8, zml_index, "\n.draft = true,\n") != null;
-    try checkProductLinks(&fixture, zml_hidden);
+    try checkProductLinks(&fixture);
+    try checkLandingPage(&fixture);
+    try checkSearchIndexes(&fixture);
     const environment = try files.read(allocator, std.testing.io, try fixture.path("dist/llmd/reference/environment-variables/index.html"));
     try std.testing.expect(std.mem.indexOf(u8, environment, "id=\"env-GOOGLE_APPLICATION_CREDENTIALS\"") != null);
     try std.testing.expect(!try files.exists(std.testing.io, try fixture.path("dist/zml-environment-frontmatter.ziggy")));
@@ -325,11 +385,11 @@ test "render and validation failures preserve the last site; success removes sta
             try std.testing.expect(try files.exists(std.testing.io, try fixture.path(output)));
         }
     }
-    const redirect = try files.read(allocator, std.testing.io, try fixture.path("dist/llmd/index.html"));
+    const redirect = try files.read(allocator, std.testing.io, try fixture.path("dist/index.html"));
     var roots = website.attributes(redirect, "href");
     const target = roots.next() orelse return error.MissingRedirectTarget;
     const refresh = try std.fmt.allocPrint(allocator, "content=\"0; url={s}\"", .{target});
-    try std.testing.expect(std.mem.endsWith(u8, target, "/llmd/tutorial/start/"));
+    try std.testing.expect(std.mem.endsWith(u8, target, "/llmd/"));
     try std.testing.expect(std.mem.indexOf(u8, redirect, "http-equiv=\"refresh\"") != null);
     try std.testing.expect(std.mem.indexOf(u8, redirect, refresh) != null);
     const start = try files.read(allocator, std.testing.io, try fixture.path("dist/llmd/tutorial/start/index.html"));

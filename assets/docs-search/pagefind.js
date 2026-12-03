@@ -1,4 +1,7 @@
-import { createInstance as createPagefind } from "../pagefind/pagefind.js";
+const siteRoot = new URL(document.body.dataset.siteRoot, document.baseURI);
+const product = location.pathname.startsWith(new URL("zml/", siteRoot).pathname) ? "zml" : "llmd";
+const indexUrl = new URL(`${product}/pagefind/pagefind.js`, siteRoot);
+const { createInstance: createPagefind } = await import(indexUrl.href);
 
 const llmdSectionNames = {
   tutorial: "Tutorials",
@@ -26,8 +29,6 @@ function resultContext(url, basePath) {
 export function createInstance(options) {
   const pagefind = createPagefind(options);
   const basePath = new URL(options?.baseUrl ?? "/", document.baseURI).pathname;
-  const product = location.pathname.startsWith(basePath)
-    ? location.pathname.slice(basePath.length).split("/")[0] : "";
   let titles = new Map();
 
   async function filters() {
@@ -43,12 +44,6 @@ export function createInstance(options) {
   }
 
   async function search(query, searchOptions = {}) {
-    if (product === "zml" || product === "llmd") {
-      searchOptions = {
-        ...searchOptions,
-        filters: { all: [searchOptions.filters ?? {}, { product }] },
-      };
-    }
     const matchingTitles = typeof query === "string" ? titles.get(titleKey(query)) : undefined;
     const exactLookup = matchingTitles
       ? pagefind.search(null, {

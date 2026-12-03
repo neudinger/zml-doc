@@ -1,7 +1,6 @@
 <extend template="base.shtml">
 <head id="site-head">
   <meta name="description" content="$page.description">
-  <meta data-pagefind-filter="product[content]" content="$page.link().startsWith($site.page('zml').link()).then('zml', 'llmd')">
   <ctx title="$page.title.suffix($page.custom.has('product').then(' · '), $page.custom.getOr('product', ''))">
     <title :text="$ctx.title"></title>
     <meta data-pagefind-filter="page_title[content]" content="$ctx.title">
@@ -33,14 +32,14 @@
 </head>
 <main id="site-content">
   <div id="document-overview" class="document-overview"><super></div>
-  <article class="$site.index().isCurrent().then('home-hero', 'document')">
+  <article class="$page.custom.getOr('landing', false).then('home-hero', 'document')">
     <ctx :if="$page.custom.has('hide_document_header').not()">
       <header class="document-header">
         <h1 :text="$page.title"></h1>
         <p class="description" :text="$page.description"></p>
       </header>
     </ctx>
-    <ctx :if="$site.index().isCurrent().not()">
+    <ctx :if="$page.custom.getOr('landing', false).not()">
       <ctx environment="$page.custom.has('environment_groups').or($page.custom.has('launch_modes'))" llmd_environment="$page.custom.has('launch_modes')">
         <ctx toc="$ctx.llmd_environment.then('', $page.toc())">
           <ctx :if="$ctx.toc.contains('href=').or($ctx.environment, $page.custom.has('recipe_outline'))">
@@ -90,7 +89,7 @@
           <span :text="$page.custom.getOr('related_note', '')"></span></p>
       </ctx>
     </ctx>
-    <ctx :if="$site.index().isCurrent().not()">
+    <ctx :if="$page.custom.getOr('landing', false).not()">
       <ctx section="$page.custom.getOr('doc_section', 'Learn')"
         sections="$site.asset('docs-navigation.ziggy').ziggy().get($page.link().startsWith($site.page('zml').link()).then('zml', 'llmd'))">
         <ctx :loop="$ctx.sections">

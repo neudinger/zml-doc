@@ -1,8 +1,12 @@
 # ZML documentation site
 
 Static documentation built with Zine, [SuperMD](https://zine-ssg.io/docs/supermd/), and [SuperHTML](https://zine-ssg.io/docs/superhtml/). 
-The homepage links directly to the ZML overview and LLMD Quickstart.
+The root redirects to the LLMD landing page at `/llmd/`, with links to the start
+tutorial, model catalog, and application connection guide. Its footer links to
+the ZML framework documentation at `/zml/`.
 Both products use Tutorials, How To, Learn, and Reference, with separate sidebars.
+Product pages keep their branding, navigation, and search within `/zml/` or
+`/llmd/`.
 The implementation roadmap is in [plan.md](plan.md).
 
 ## Requirements
@@ -24,12 +28,14 @@ zig build check
 zig build test
 ```
 
-`zig build` renders to a staging directory, generates the Pagefind bundle in
-`pagefind/`, and validates the site before replacing `dist/`. A failed render,
+`zig build` renders to a staging directory, generates separate Pagefind bundles
+in `zml/pagefind/` and `llmd/pagefind/`, and validates the site before replacing
+`dist/`. Each bundle indexes only its product's HTML pages. Both products share
+`docs-search/pagefind.js`, which loads the current product's index. A failed render,
 index, or validation preserves the last valid output. Stale output files
 disappear on a successful replacement.
 
-`zig build serve` builds the site and Pagefind index, then starts Zine at
+`zig build serve` builds the site and both Pagefind indexes, then starts Zine at
 <http://127.0.0.1:1990/> with search and live reload for content, layout, and asset
 edits. The search index stays as it was at startup, so results may be outdated
 after edits. Restart to refresh search or after changing native tools or
@@ -113,9 +119,8 @@ Edit the shared variable definitions in
 In LLMD, Hardware compatibility supports the Quickstart and Environment variables
 is in the Reference.
 
-The [ZML overview](content/zml/index.smd) uses `.draft = true` to exclude the
-entire ZML section. Clear the flag to restore its pages, navigation, and search
-results. The build generates a private metadata asset from the inline variable
+The [ZML overview](content/zml/index.smd) and its child pages are published.
+The build generates a private metadata asset from the inline variable
 definitions for LLMD. Restart `zig build serve` after changing those definitions.
 
 ## Validation and scope
@@ -125,9 +130,11 @@ page, duplicate routes, page/asset collisions, and missing assets. The native
 validator inspects Zine's generated, double-quoted `id`, `href`, and `src`
 attributes; it is not a general HTML, CSS URL, or external-link checker.
 
-**Search docs** covers published documentation, including LLMD Operations.
+**Search docs** loads the current product's index, including LLMD Operations on
+LLMD pages. The LLMD landing page searches only the LLMD index.
+Search is available in both the local preview and the published site.
 Reference results include the product name so readers can open the corresponding navigation.
-The article layout marks the content to index. Navigation and the homepage are
+The article layout marks the content to index. Navigation and footers are
 outside the index.
 Recipe components, recordings, and the command builder are
 subsequent roadmap work.

@@ -64,31 +64,36 @@ body { margin: 0; }
 .homepage .brand { font-size: 1.375rem; letter-spacing: -0.04em; }
 .homepage main { flex: 1; display: grid; align-content: center; padding-block: clamp(3rem, 8vw, 7rem); text-align: center; }
 .home-hero h1 { font-size: clamp(2.375rem, 6.8vw, 4.375rem); line-height: 1.04; letter-spacing: -0.065em; }
-.home-hero h1::after { content: "." / ""; color: var(--accent); }
-.home-hero .document-header { margin-block-end: 1.375rem; }
-.home-hero .description { margin: 0.75rem auto 0; font-size: 1rem; }
-.home-paths { justify-content: center; }
-.home-paths ul { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.75rem; padding: 0; margin: 0; list-style: none; }
+.home-hero .document-header { margin-block-end: 2.5rem; }
+.home-hero .description { max-inline-size: 34rem; margin: 1rem auto 0; font-size: 1.125rem; }
+.home-paths ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; padding: 0; margin: 0; list-style: none; }
+.home-paths li { display: flex; }
 .home-paths a {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  min-height: 2.75rem;
-  padding: 0.65rem 1rem;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1.5rem;
   border: 1px solid var(--border);
   border-radius: 0.45rem;
   background: var(--surface);
-  color: var(--text);
+  color: var(--muted);
   font-size: 0.95rem;
-  font-weight: 650;
+  text-align: start;
+  text-decoration: none;
 }
+.home-paths a strong { color: var(--text); font-size: 1.125rem; line-height: 1.35; }
+.home-paths a br { display: none; }
 .home-paths a:is(:hover, :focus-visible, :target) { background: var(--selection); border-color: var(--accent); }
-.home-paths a::after { content: "→" / ""; }
-.home-paths #build-with-zml { --icon: url("icons/cube.svg"); }
+.home-paths a::after { content: "→" / ""; margin-block-start: auto; color: var(--accent); }
 .home-paths #serve-models-with-llmd { --icon: url("icons/server.svg"); }
-@media (max-width: 35rem) {
-  .home-paths ul { display: grid; width: min(100%, 18rem); }
+.home-paths #browse-available-models { --icon: url("icons/triangle-square-circle.svg"); }
+.home-paths #connect-existing-application { --icon: url("icons/link.svg"); }
+.homepage .site-footer { justify-content: center; }
+.site-footer p { margin: 0; }
+@media (max-width: 48rem) {
+  .home-paths ul { grid-template-columns: 1fr; max-inline-size: 28rem; margin-inline: auto; }
 }
 a { color: var(--accent); text-underline-offset: 0.2em; }
 a:hover { text-decoration-thickness: 2px; }

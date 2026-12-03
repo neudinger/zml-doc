@@ -222,19 +222,25 @@ fn arguments(
 }
 
 fn indexSearch(allocator: std.mem.Allocator, io: std.Io, staging: []const u8, executable: []const u8) !void {
-    const bundle = try std.fs.path.join(allocator, &.{ staging, "pagefind" });
-    if (try files.exists(io, bundle)) return error.PagefindOutputCollision;
     const executable_path = try std.Io.Dir.cwd().realPathFileAlloc(io, executable, allocator);
-    var indexer = try std.process.spawn(io, .{
-        .argv = &.{ executable_path, "--site", staging, "--output-path", bundle },
-        .cwd = .{ .path = staging },
-        .stdout = .ignore, // Test runners reserve stdout for their protocol.
-    });
-    defer indexer.kill(io);
-    if (!(try indexer.wait(io)).success()) return error.PagefindFailed;
-    for ([_][]const u8{ "pagefind-entry.json", "pagefind.js" }) |asset| {
-        const path = try std.fs.path.join(allocator, &.{ bundle, asset });
-        if (!try files.exists(io, path)) return error.MissingPagefindBundle;
+    for ([_][]const u8{ "zml", "llmd" }) |product| {
+        const bundle = try std.fs.path.join(allocator, &.{ staging, product, "pagefind" });
+        if (try files.exists(io, bundle)) return error.PagefindOutputCollision;
+        var indexer = try std.process.spawn(io, .{
+            .argv = &.{
+                executable_path, "--site",                                                       staging,
+                "--glob",        try std.fmt.allocPrint(allocator, "{s}/**/*.html", .{product}), "--output-path",
+                bundle,
+            },
+            .cwd = .{ .path = staging },
+            .stdout = .ignore, // Test runners reserve stdout for their protocol.
+        });
+        defer indexer.kill(io);
+        if (!(try indexer.wait(io)).success()) return error.PagefindFailed;
+        for ([_][]const u8{ "pagefind-entry.json", "pagefind.js" }) |asset| {
+            const path = try std.fs.path.join(allocator, &.{ bundle, asset });
+            if (!try files.exists(io, path)) return error.MissingPagefindBundle;
+        }
     }
 }
 
@@ -271,19 +277,21 @@ pub fn build(allocator: std.mem.Allocator, io: std.Io, options: Options) !Result
 /// Build search once at startup; live edits reload pages but leave the index unchanged.
 pub fn serve(allocator: std.mem.Allocator, io: std.Io, options: Options) !void {
     _ = try build(allocator, io, options);
-    const bundle = try std.Io.Dir.cwd().realPathFileAlloc(
-        io,
-        try std.fs.path.join(allocator, &.{ options.output_directory, "pagefind" }),
-        allocator,
-    );
     var command: std.ArrayList([]const u8) = .empty;
     try command.appendSlice(allocator, try arguments(allocator, io, options, null));
-    for (try files.list(allocator, io, bundle)) |relative| {
-        try command.appendSlice(allocator, &.{
-            try std.fmt.allocPrint(allocator, "--build-asset=pagefind/{s}", .{relative}),
-            try std.fs.path.join(allocator, &.{ bundle, relative }),
-            try std.fmt.allocPrint(allocator, "--install-always=pagefind/{s}", .{relative}),
-        });
+    for ([_][]const u8{ "zml", "llmd" }) |product| {
+        const bundle = try std.Io.Dir.cwd().realPathFileAlloc(
+            io,
+            try std.fs.path.join(allocator, &.{ options.output_directory, product, "pagefind" }),
+            allocator,
+        );
+        for (try files.list(allocator, io, bundle)) |relative| {
+            try command.appendSlice(allocator, &.{
+                try std.fmt.allocPrint(allocator, "--build-asset={s}/pagefind/{s}", .{ product, relative }),
+                try std.fs.path.join(allocator, &.{ bundle, relative }),
+                try std.fmt.allocPrint(allocator, "--install-always={s}/pagefind/{s}", .{ product, relative }),
+            });
+        }
     }
     return std.process.replace(io, .{
         .argv = command.items,
