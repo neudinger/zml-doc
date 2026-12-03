@@ -36,8 +36,8 @@
                 aria-label="Open navigation" aria-haspopup="dialog" aria-controls="mobile-navigation" aria-expanded="false" hidden></button>
       </div>
     </div>
-    <ctx :if="$page.custom.getOr('landing', false).not()" catalog="$site.asset('docs-navigation.ziggy').ziggy()"
-         section="$page.custom.getOr('doc_section', 'Learn')"
+    <ctx catalog="$site.asset('docs-navigation.ziggy').ziggy()"
+         section="$page.custom.getOr('doc_section', '')"
          zml="$page.link().startsWith($site.page('zml').link())"
          llmd="$page.link().startsWith($site.index().link().addPath('llmd/'))">
       <ctx :if="$ctx.zml.or($ctx.llmd)">
@@ -58,7 +58,7 @@
   </header>
   <main id="site-content" class="$page.custom.getOr('landing', false).then('page-width', 'page-width docs-layout')" tabindex="-1">
     <ctx catalog="$site.asset('docs-navigation.ziggy').ziggy()"
-         section="$page.custom.getOr('doc_section', 'Learn')"
+         section="$page.custom.getOr('doc_section', '')"
          zml="$page.link().startsWith($site.page('zml').link())"
          llmd="$page.link().startsWith($site.index().link().addPath('llmd/'))">
       <ctx :if="$ctx.zml.or($ctx.llmd).and($page.custom.getOr('landing', false).not())">
@@ -105,7 +105,7 @@
       </form>
     </div>
     <ctx catalog="$site.asset('docs-navigation.ziggy').ziggy()"
-         section="$page.custom.getOr('doc_section', 'Learn')"
+         section="$page.custom.getOr('doc_section', '')"
          zml="$page.link().startsWith($site.page('zml').link())"
          llmd="$page.link().startsWith($site.index().link().addPath('llmd/'))">
       <nav class="mobile-navigation-overview" aria-label="Site navigation" data-mobile-overview>

@@ -90,7 +90,7 @@
       </ctx>
     </ctx>
     <ctx :if="$page.custom.getOr('landing', false).not()">
-      <ctx section="$page.custom.getOr('doc_section', 'Learn')"
+      <ctx section="$page.custom.getOr('doc_section', '')"
         sections="$site.asset('docs-navigation.ziggy').ziggy().get($page.link().startsWith($site.page('zml').link()).then('zml', 'llmd'))">
         <ctx :loop="$ctx.sections">
           <ctx :if="$loop.it.get('label').eql($ctx.section)" groups="$loop.it.get('groups')"
