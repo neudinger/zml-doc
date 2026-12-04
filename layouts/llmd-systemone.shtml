@@ -1,6 +1,5 @@
 <extend template="content.shtml">
 <head id="site-head">
-  <script defer src="$site.asset('code-copy.js').link()"></script>
 </head>
 <div id="document-overview">
 </div>
@@ -11,15 +10,15 @@
       <legend>Select an underlined field in the JSON to inspect it.</legend>
       <div class="decision-response-layout">
         <div class="command-shell">
-          <span class="command-language icon-code">JSON · Decision response</span>
-                      <pre><code data-copy-label="Copy Decision response">{
+          <span class="command-language icon-code">JSON</span>
+          <pre><code class="json" data-no-highlight data-copy-label="Copy Decision response">{
   <span class="token property">"model"</span>: <span class="token string">"LFM3-1.7B"</span>,
   <span class="token property">"answers"</span>: {
     <span class="token property">"animal"</span>: {
       <span class="token property">"type"</span>: <span class="token string">"choice"</span>,
-      <label class="decision-key"><input type="radio" name="decision-field" value="choice" aria-label="choice" aria-controls="decision-choice-note">"choice"</label>: <span class="token string">"cat"</span>,
-      <label class="decision-key"><input type="radio" name="decision-field" value="confidence" aria-label="confidence" aria-controls="decision-confidence-note" checked>"confidence"</label>: <span class="token number">0.6</span>,
-      <label class="decision-key"><input type="radio" name="decision-field" value="probabilities" aria-label="probabilities" aria-controls="decision-probabilities-note">"probabilities"</label>: {<span class="token property">"cat"</span>: <span class="token number">0.8</span>, <span class="token property">"dog"</span>: <span class="token number">0.2</span>}
+      <label class="decision-key token property"><input type="radio" name="decision-field" value="choice" aria-label="choice" aria-controls="decision-choice-note">"choice"</label>: <span class="token string">"cat"</span>,
+      <label class="decision-key token property"><input type="radio" name="decision-field" value="confidence" aria-label="confidence" aria-controls="decision-confidence-note" checked>"confidence"</label>: <span class="token number">0.6</span>,
+      <label class="decision-key token property"><input type="radio" name="decision-field" value="probabilities" aria-label="probabilities" aria-controls="decision-probabilities-note">"probabilities"</label>: {<span class="token property">"cat"</span>: <span class="token number">0.8</span>, <span class="token property">"dog"</span>: <span class="token number">0.2</span>}
     },
     <span class="token property">"cute"</span>: {<span class="token property">"type"</span>: <span class="token string">"noul"</span>, <span class="token property">"noul"</span>: <span class="token number">0.9</span>},
     <span class="token property">"rating"</span>: {

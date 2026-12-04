@@ -70,7 +70,7 @@ curl -fsSN http://127.0.0.1:8000/v1/chat/completions \
 
 **Illustrative response · SSE**
 
-```text
+```sse
 data: {"choices":[{"index":0,"delta":{"content":"Hello"}}]}
 
 data: {"choices":[{"index":0,"delta":{"content":"!"},"finish_reason":"stop"}]}

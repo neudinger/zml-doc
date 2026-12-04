@@ -20,10 +20,8 @@
       <link rel="stylesheet" href="$site.asset('contraction-explorer.css').link()">
       <script defer src="$site.asset('contraction-explorer.js').link()"></script>
     </ctx>
-    <ctx :if="$ctx.html.contains('<pre><code').or($ctx.environment)">
+    <ctx :if="$ctx.html.contains('<pre><code').or($ctx.environment, $page.custom.getOr('code_blocks', false))">
       <script defer src="$site.asset('code-copy.js').link()"></script>
-    </ctx>
-    <ctx :if="$ctx.html.contains('<pre><code class=').or($ctx.environment)">
       <script defer data-manual src="$site.asset('prism/prism.min.js').link()"></script>
       <script defer src="$site.asset('code-highlight.js').link()"></script>
     </ctx>

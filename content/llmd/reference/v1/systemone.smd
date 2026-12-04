@@ -3,7 +3,7 @@
 .description = "Score typed questions about a shared state with POST /v1/systemone. Read choices, probabilities, scores, and confidence.",
 .date = .date("2026-12-02T00:00:00"),
 .layout = "llmd-systemone.shtml",
-.custom = .{ .doc_section = "Reference" },
+.custom = .{ .doc_section = "Reference", .code_blocks = true },
 ---
 []($section.id('introduction'))
 

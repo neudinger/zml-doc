@@ -8,8 +8,8 @@
     .doc_section = "Reference",
     .environment_initial_variable = "GOOGLE_APPLICATION_CREDENTIALS",
     .launch_modes = [
-        .{ .id = "docker", .label = "Docker", .command_label = "Docker options before the image", .flow = ["Host environment", "Docker options", "LLMD container"] },
-        .{ .id = "native", .label = "Native", .command_label = "Shell", .flow = ["Host shell", "LLMD process"] },
+        .{ .id = "docker", .label = "Docker", .command_label = "Shell", .flow = ["Host environment", "Docker options", "LLMD container"] },
+        .{ .id = "native", .label = "Native", .command_label = "Shell", .flow = ["Shell", "LLMD process"] },
     ],
     .environment_groups = [
         .{ .id = "model-access", .label = "Model access", .variables = [

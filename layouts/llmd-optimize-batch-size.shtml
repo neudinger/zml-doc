@@ -1,6 +1,5 @@
 <extend template="content.shtml">
 <head id="site-head">
-  <script defer src="$site.asset('code-copy.js').link()"></script>
   <script type="module" src="$site.asset('batch-size-simulator.js').link()"></script>
 </head>
 <div id="document-overview">
@@ -37,7 +36,7 @@
         </div>
         <p class="batch-caption" data-fit></p>
         <div class="command-shell" data-command hidden>
-          <span class="command-language">LLMD overrides</span>
+          <span class="command-language">Shell</span>
                       <pre><code class="sh" data-flags data-copy-label="Copy LLMD flags"></code></pre>
         </div>
       </div>

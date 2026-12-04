@@ -3,7 +3,7 @@
 .description = "Supported models, platforms, and launch configurations.",
 .date = .date("2026-11-16T00:00:00"),
 .layout = "llmd-models.shtml",
-.custom = .{ .doc_section = "Reference" },
+.custom = .{ .doc_section = "Reference", .code_blocks = true },
 ---
 
 []($section.id('catalog-chat'))

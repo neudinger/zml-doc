@@ -35,7 +35,7 @@ Use **Download first** in the [CUDA launch preset]($link.page('llmd/tutorial/sta
 to download the example model. If the files are elsewhere, change the mount's
 `source` to your [local model directory](/llmd/howto/model-storage/#local).
 
-```text
+```sh
 docker run [Docker options] zmlai/llmd:cuda [LLMD flags]
 ```
 

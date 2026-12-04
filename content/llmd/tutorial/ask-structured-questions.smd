@@ -24,7 +24,7 @@ Run the request in a second terminal. By default it uses port `8000`.
 
 []($section.id('decision-request-command').attrs('command-shell'))
 
-[Decision request](<$text.id('decision-example').attrs('command-language','icon-code').title('Copy Decision request command')>)
+[Shell](<$text.id('decision-example').attrs('command-language','icon-code').title('Copy Decision request command')>)
 
 ```sh
 curl -sS --fail-with-body http://127.0.0.1:8000/v1/systemone \
@@ -53,7 +53,7 @@ curl -sS --fail-with-body http://127.0.0.1:8000/v1/systemone \
 
 []($section.id('llmd-decision-response').attrs('command-shell'))
 
-[Example Decision response](<$text.id('example-decision-response').attrs('command-language','icon-code').title('Copy example Decision response')>)
+[JSON](<$text.id('example-decision-response').attrs('command-language','icon-code').title('Copy example Decision response')>)
 
 ```json
 {

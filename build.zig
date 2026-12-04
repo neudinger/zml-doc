@@ -70,11 +70,29 @@ pub fn build(builder: *std.Build) void {
 }
 
 fn apiWasm(builder: *std.Build) std.Build.LazyPath {
+    // The pinned renderer discards fence tags. Adapt a generated copy for the
+    // site highlighter without changing any files in the Zig installation.
+    const docs = std.Build.LazyPath.zig_lib.path(builder, "docs/wasm");
+    const renderer_path = "markdown/renderer.zig";
+    const preserve_languages = builder.addRunArtifact(builder.addExecutable(.{
+        .name = "preserve-api-code-languages",
+        .root_module = builder.createModule(.{
+            .root_source_file = builder.path("tools/zml-api/preserve-code-languages.zig"),
+            .target = builder.graph.host,
+            .optimize = .ReleaseSafe,
+        }),
+    }));
+    preserve_languages.addFileArg(docs.path(builder, renderer_path));
+    const renderer = preserve_languages.addOutputFileArg("renderer.zig");
+    const sources = builder.addWriteFiles();
+    const source_root = sources.addCopyDirectory(docs, "", .{ .exclude_extensions = &.{"renderer.zig"} });
+    _ = sources.addCopyFile(renderer, renderer_path);
+
     const target = builder.resolveTargetQuery(.{ .cpu_arch = .wasm32, .os_tag = .freestanding });
     const wasm = builder.addExecutable(.{
         .name = "main",
         .root_module = builder.createModule(.{
-            .root_source_file = std.Build.LazyPath.zig_lib.path(builder, "docs/wasm/main.zig"),
+            .root_source_file = source_root.path(builder, "main.zig"),
             .target = target,
             .optimize = .ReleaseSafe,
             .strip = true,

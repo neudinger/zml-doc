@@ -373,6 +373,25 @@
       domSectFnErrors.classList.remove("hidden");
     }
 
+    function renderDeclarationField(container, html) {
+      container.innerHTML = html;
+      const code = container.querySelector(":scope > pre > code");
+      code.classList.add("language-zig");
+      code.setAttribute("data-no-highlight", "");
+      // The API renderer already colors and links types. Color the bare name
+      // without replacing those links or changing the copied declaration.
+      const first = code.firstChild;
+      const name = first?.nodeType === Node.TEXT_NODE
+        ? first.data.match(/^(?:@"(?:[^"\\]|\\.)*"|[A-Za-z_]\w*)/)
+        : null;
+      if (!name) return;
+      const token = document.createElement("span");
+      token.className = "token property";
+      token.textContent = name[0];
+      first.deleteData(0, name[0].length);
+      code.prepend(token);
+    }
+
     function renderParams(decl_index) {
       // Prevent params from being emptied next time wasm calls memory.grow.
       const params = declParams(decl_index).slice();
@@ -380,7 +399,7 @@
           resizeDomList(domListParams, params.length, '<div></div>');
           for (let i = 0; i < params.length; i += 1) {
               const divDom = domListParams.children[i];
-              divDom.innerHTML = unwrapString(wasm_exports.decl_param_html(decl_index, params[i]));
+              renderDeclarationField(divDom, unwrapString(wasm_exports.decl_param_html(decl_index, params[i])));
           }
           domSectParams.classList.remove("hidden");
       }
@@ -562,7 +581,7 @@
           resizeDomList(domListFields, fields.length, '<div></div>');
           for (let i = 0; i < fields.length; i += 1) {
               const divDom = domListFields.children[i];
-              divDom.innerHTML = unwrapString(wasm_exports.decl_field_html(base_decl, fields[i]));
+              renderDeclarationField(divDom, unwrapString(wasm_exports.decl_field_html(base_decl, fields[i])));
           }
           domSectFields.classList.remove("hidden");
       }
@@ -673,9 +692,12 @@
 
     function navigate(location_hash) {
       updateCurNav(location_hash);
-      render();
-      for (const code of viewer.querySelectorAll("pre > code")) {
-        code.dispatchEvent(new Event("codechange", { bubbles: true }));
+      try {
+        render();
+      } finally {
+        for (const code of viewer.querySelectorAll("pre > code")) {
+          code.dispatchEvent(new Event("codechange", { bubbles: true }));
+        }
       }
       if (imFeelingLucky) {
           imFeelingLucky = false;

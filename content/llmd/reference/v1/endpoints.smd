@@ -39,7 +39,7 @@ so it will only list the model supplied at startup.
 
 > []($block.id('models-response').attrs('command-shell'))
 >
-> [Example response · JSON](<$text.attrs('command-language','icon-code').title('Copy example model list response')>)
+> [JSON](<$text.attrs('command-language','icon-code').title('Copy example model list response')>)
 >
 > ```json
 > {

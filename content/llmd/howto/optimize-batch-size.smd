@@ -3,7 +3,7 @@
 .description = "Estimate KV-cache token capacity and simultaneous requests for your hardware and model.",
 .date = .date("2026-11-27T00:00:00"),
 .layout = "llmd-optimize-batch-size.shtml",
-.custom = .{ .doc_section = "How To" },
+.custom = .{ .doc_section = "How To", .code_blocks = true },
 ---
 []($section.id('introduction'))
 

@@ -66,7 +66,7 @@ Run these commands on the LLMD host with [uv]($link.url('https://docs.astral.sh/
 
 []($section.id('download-model-command'))
 
-[Download model]($text.attrs('command-language','icon-code').id('download-checkpoint'))
+[Shell]($text.attrs('command-language','icon-code').id('download-checkpoint'))
 
 ```sh
 
@@ -74,7 +74,7 @@ Run these commands on the LLMD host with [uv]($link.url('https://docs.astral.sh/
 
 []($section.id('download-drafter-command'))
 
-[Download drafter]($text.attrs('command-language','icon-code').id('download-drafter'))
+[Shell]($text.attrs('command-language','icon-code').id('download-drafter'))
 
 ```sh
 
@@ -86,7 +86,7 @@ Run these commands on the LLMD host with [uv]($link.url('https://docs.astral.sh/
 
 []($section.id('server-command'))
 
-[Host shell]($text.attrs('command-language','icon-code'))
+[Shell]($text.attrs('command-language','icon-code'))
 
 ```sh
 brew install zml/zml/llmd
@@ -111,7 +111,7 @@ Appending `| jq . ` is optional but allows pretty printing.
 
 []($section.id('chat-command').attrs('command-shell'))
 
-[Chat request](<$text.id('chat-example').attrs('command-language','icon-code').title('Copy chat request command')>)
+[Shell](<$text.id('chat-example').attrs('command-language','icon-code').title('Copy chat request command')>)
 
 ```sh
 curl -fsS http://127.0.0.1:8000/v1/chat/completions \
@@ -124,7 +124,7 @@ curl -fsS http://127.0.0.1:8000/v1/chat/completions \
 
 []($section.id('llmd-chat-response').attrs('command-shell'))
 
-[Example chat response](<$text.id('example-chat-response').attrs('command-language','icon-code').title('Copy example chat response')>)
+[JSON](<$text.id('example-chat-response').attrs('command-language','icon-code').title('Copy example chat response')>)
 
 ```json
 {
@@ -151,7 +151,7 @@ Read the first vector in `data[0].embedding`. [Text similarity tutorial]($link.p
 
 []($section.id('embeddings-command'))
 
-[Host shell]($text.attrs('command-language','icon-code'))
+[Shell]($text.attrs('command-language','icon-code'))
 
 ```sh
 curl -sS --fail-with-body http://127.0.0.1:8000/v1/embeddings \

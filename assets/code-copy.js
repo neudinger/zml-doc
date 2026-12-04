@@ -1,7 +1,8 @@
 (() => {
   const languageNames = new Map([
-    ["bash", "Shell"], ["sh", "Shell"], ["json", "JSON"], ["promql", "PromQL"], ["python", "Python"],
-    ["starlark", "Starlark"], ["yaml", "YAML"], ["zig", "Zig"], ["text", "Plain text"],
+    ["bash", "Shell"], ["sh", "Shell"], ["shell", "Shell"], ["json", "JSON"], ["markdown", "Markdown"],
+    ["promql", "PromQL"], ["python", "Python"], ["py", "Python"], ["sse", "SSE"],
+    ["starlark", "Starlark"], ["yaml", "YAML"], ["yml", "YAML"], ["zig", "Zig"], ["text", "Plain text"],
   ]);
   const status = document.createElement("span");
   status.className = "code-copy-status";
@@ -21,10 +22,10 @@
     const previous = body.previousElementSibling;
     const label = previous?.matches(".command-language") ? previous
       : previous?.querySelector(":scope > .command-language:only-child") || document.createElement("span");
-    if (!label.textContent.trim()) {
-      const language = code.classList[0]?.replace(/^language-/, "") || "text";
-      label.textContent = languageNames.get(language) ?? language;
-    }
+    const language = [...code.classList]
+      .map(name => name.replace(/^(?:lang|language)-/, ""))
+      .find(name => languageNames.has(name)) ?? "text";
+    label.textContent = languageNames.get(language);
     label.classList.add("command-language", "icon-code");
 
     const button = document.createElement("button");

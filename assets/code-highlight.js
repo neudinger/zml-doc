@@ -62,6 +62,24 @@
     "starlark-argument": /\b[A-Za-z_]\w*(?=\s*=(?!=))/,
   });
 
+  prism.languages.markdown = {
+    heading: { pattern: /^ {0,3}#{1,6}(?:[ \t]+.*|(?=\r?$))/m, alias: "keyword" },
+    "inline-code": { pattern: /(^|[^`])(`+)(?!`)[^\r\n]*?\2(?!`)/, lookbehind: true, alias: "string" },
+    link: { pattern: /!?\[[^\]\r\n]+\]\([^\r\n)]+\)/, alias: "string" },
+    "list-marker": { pattern: /(^ {0,3})(?:[-+*]|\d+[.)])(?=[ \t])/m, lookbehind: true, alias: "attr-name" },
+  };
+
+  prism.languages.sse = {
+    comment: /^:.*/m,
+    done: { pattern: /(^data:[ \t]*)\[DONE\](?=[ \t]*\r?$)/m, lookbehind: true, alias: "constant" },
+    "json-data": {
+      pattern: /(^data:[ \t]*)(?:\{[^\r\n]*\}|\[[^\r\n]*\])(?=[ \t]*\r?$)/m,
+      lookbehind: true,
+      inside: prism.languages.json,
+    },
+    field: { pattern: /^(?:data|event|id|retry)(?=:)/m, alias: "attr-name" },
+  };
+
   function appendTokens(parent, tokens) {
     for (const token of tokens) {
       if (typeof token === "string") {
@@ -78,8 +96,10 @@
   }
 
   function highlight(code) {
-    const language = code.classList[0];
-    if (language === "text" || !Object.hasOwn(prism.languages, language)) return;
+    const language = [...code.classList]
+      .map(name => name.replace(/^(?:lang|language)-/, ""))
+      .find(name => Object.hasOwn(prism.languages, name) && typeof prism.languages[name] === "object");
+    if (!language || language === "text") return;
 
     const source = code.textContent;
     const isShell = language === "sh" || language === "bash";
@@ -89,7 +109,7 @@
     code.replaceChildren(highlighted);
   }
 
-  const codeSelector = ".prose pre > code[class]";
+  const codeSelector = ".prose pre:not([aria-hidden='true']) > code[class]:not([data-no-highlight])";
   for (const code of document.querySelectorAll(codeSelector)) highlight(code);
   document.addEventListener("codechange", event => {
     if (event.target.matches(codeSelector)) highlight(event.target);
