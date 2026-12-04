@@ -22,9 +22,9 @@
   <pagefind-config base-url="$site.index().link()" bundle-path="$site.index().link().addPath('docs-search/')"></pagefind-config>
   <header class="site-header">
     <div class="page-width header-inner">
-      <ctx zml="$page.link().startsWith($site.page('zml').link())">
-        <a class="brand" href="$ctx.zml.then($site.page('zml').link(), $site.page('llmd').link())"
-           aria-label="$ctx.zml.then('ZML', 'LLMD').suffix(' documentation home')">
+      <ctx zml="$page.link().startsWith($site.page('zml').link())" zml_index="$site.page('zml').isCurrent()">
+        <a class="brand" href="$ctx.zml_index.then($site.index().link(), $ctx.zml.then($site.page('zml').link(), $site.page('llmd').link()))"
+           aria-label="$ctx.zml_index.then('Site homepage', $ctx.zml.then('ZML', 'LLMD').suffix(' documentation home'))">
           <img src="$site.asset('zml-mark.svg').link()" alt="" width="32" height="32">
           <strong :text="$ctx.zml.then('ZML', 'LLMD')"></strong> <ctx :if="$page.custom.getOr('landing', false).not()"><span>/ documentation</span></ctx>
         </a>
