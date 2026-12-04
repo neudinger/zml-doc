@@ -2,6 +2,143 @@ import { compareCheckpoints, compareNames, modelFamily, modelName as servedModel
 
 import { backends, presets, gemmaPreset, homePrefix, continuation, directoryError, normalizeDirectory, downloadCommand, apiUrl, shellQuote, launchCommand } from "./llmd-launch-commands.js";
 
+function setupModelPicker(select) {
+  const picker = select.parentElement;
+  const input = picker.querySelector('[role="combobox"]');
+  const toggle = picker.querySelector("button");
+  const panel = picker.querySelector(".llmd-model-panel");
+  const list = picker.querySelector('[role="listbox"]');
+  const noResults = picker.querySelector('[role="status"]');
+  let nextId = 0;
+  const groups = [...select.children].map(optgroup => {
+    const group = document.createElement("div");
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", optgroup.label);
+    const label = document.createElement("div");
+    label.className = "llmd-model-family";
+    label.setAttribute("aria-hidden", "true");
+    label.textContent = optgroup.label;
+    group.append(label);
+    const models = [...optgroup.children].map(option => {
+      const item = document.createElement("div");
+      item.id = list.id + "-" + nextId++;
+      item.setAttribute("role", "option");
+      item.textContent = option.value;
+      item.addEventListener("click", () => choose(option.value));
+      group.append(item);
+      return { item, value: option.value, search: (optgroup.label + " " + option.value).toLowerCase() };
+    });
+    list.append(group);
+    return { group, models };
+  });
+  let matches = [];
+  let active;
+
+  function setActive(model) {
+    active?.item.removeAttribute("data-active");
+    active = model;
+    if (model) {
+      model.item.setAttribute("data-active", "");
+      input.setAttribute("aria-activedescendant", model.item.id);
+      model.item.scrollIntoView({ block: "nearest" });
+    } else {
+      input.removeAttribute("aria-activedescendant");
+    }
+  }
+
+  function setExpanded(expanded) {
+    input.setAttribute("aria-expanded", expanded);
+    toggle.setAttribute("aria-expanded", expanded);
+    panel.hidden = !expanded;
+    setActive();
+  }
+
+  function filter(query) {
+    const words = query.toLowerCase().trim().split(/\s+/);
+    matches = [];
+    for (const { group, models } of groups) {
+      let groupHasMatches = false;
+      for (const model of models) {
+        model.item.hidden = !words.every(word => model.search.includes(word));
+        model.item.setAttribute("aria-selected", model.value === select.value);
+        if (model.item.hidden) continue;
+        groupHasMatches = true;
+        matches.push(model);
+      }
+      group.hidden = !groupHasMatches;
+    }
+    noResults.hidden = matches.length > 0;
+    setExpanded(true);
+    panel.scrollTop = 0;
+  }
+
+  function close() {
+    input.value = select.value;
+    setExpanded(false);
+  }
+
+  function choose(value) {
+    if (select.value !== value) {
+      select.value = value;
+      select.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    input.focus();
+    close();
+  }
+
+  input.addEventListener("focus", () => input.select());
+  input.addEventListener("click", () => {
+    if (!panel.hidden) return;
+    filter("");
+    input.select();
+  });
+  input.addEventListener("input", event => {
+    event.stopPropagation();
+    filter(input.value);
+  });
+  input.addEventListener("keydown", event => {
+    if (event.isComposing || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (panel.hidden) filter("");
+      const direction = event.key === "ArrowDown" ? 1 : -1;
+      const currentIndex = active ? matches.indexOf(active) : direction === 1 ? -1 : matches.length;
+      const index = currentIndex + direction;
+      setActive(matches[Math.max(0, Math.min(index, matches.length - 1))]);
+    } else if (event.key === "Enter" && !panel.hidden) {
+      event.preventDefault();
+      const model = active ?? matches.find(match => match.value.toLowerCase() === input.value.trim().toLowerCase())
+        ?? (matches.length === 1 ? matches[0] : undefined);
+      if (model) choose(model.value);
+    } else if (event.key === "Escape" && !panel.hidden) {
+      event.preventDefault();
+      close();
+      input.select();
+    }
+  });
+
+  toggle.addEventListener("click", () => {
+    input.focus();
+    if (panel.hidden) {
+      filter("");
+      input.select();
+    } else {
+      close();
+    }
+  });
+  picker.addEventListener("mousedown", event => {
+    if (event.button === 0 && event.target.closest('button, [role="option"]')) event.preventDefault();
+  });
+  picker.addEventListener("focusout", event => {
+    if (!picker.contains(event.relatedTarget)) close();
+  });
+  document.addEventListener("pointerdown", event => {
+    if (!panel.hidden && !picker.contains(event.target)) close();
+  });
+  close();
+  return close;
+}
+
 (() => {
   function chatCommand(model, endpoint) {
     const payload = JSON.stringify({
@@ -89,6 +226,7 @@ import { backends, presets, gemmaPreset, homePrefix, continuation, directoryErro
       return group;
     }));
     checkpointField.value = checkpoint;
+    const syncModelPicker = setupModelPicker(checkpointField);
     let previousDrafter = "";
     let legacyPreset = null;
     let invalidLink = false;
@@ -294,6 +432,7 @@ import { backends, presets, gemmaPreset, homePrefix, continuation, directoryErro
         if (readQuery) applyQuery();
         applyFragment(fragment);
       }
+      syncModelPicker();
       render();
       if (!root.contains(target)) return;
       const destination = target.closest("[hidden]") ? document.getElementById("choose-model") : target;

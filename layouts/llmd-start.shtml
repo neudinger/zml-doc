@@ -50,12 +50,21 @@
         <section aria-labelledby="choose-model" data-launch-control data-pagefind-ignore hidden>
           <span id="llmd-launch-settings-heading"></span>
           <ctx :html="$page.contentSection('model-heading')"></ctx>
-          <div class="llmd-launch-field llmd-launch-checkpoint">
-            <select id="llmd-launch-checkpoint" name="checkpoint" aria-labelledby="choose-model" aria-describedby="llmd-launch-checkpoint-hint">
+          <div class="llmd-launch-field llmd-model-picker">
+            <select id="llmd-launch-checkpoint" name="checkpoint" hidden>
               <optgroup label="LFM">
                 <option selected>LiquidAI/LFM3-1.7B</option>
               </optgroup>
             </select>
+            <input id="llmd-model-query" type="text" role="combobox" aria-labelledby="choose-model"
+              aria-autocomplete="list" aria-expanded="false" aria-controls="llmd-model-list"
+              autocomplete="off" autocapitalize="none" inputmode="search" spellcheck="false" placeholder="Search models">
+            <button type="button" class="llmd-model-toggle" aria-label="Model options" tabindex="-1"
+              aria-controls="llmd-model-list" aria-expanded="false"></button>
+            <div class="llmd-model-panel" tabindex="-1" hidden>
+              <div id="llmd-model-list" role="listbox" aria-labelledby="choose-model"></div>
+              <div class="llmd-model-no-results" role="status" hidden>No matching models</div>
+            </div>
           </div>
         </section>
         <section class="llmd-launch-option" aria-labelledby="choose-drafter" data-drafter-control data-launch-control data-pagefind-ignore hidden>

@@ -981,10 +981,59 @@ html:has(.client-example-controls:not([hidden])) { scrollbar-gutter: stable; }
   overflow-wrap: anywhere;
 }
 .llmd-launch-field-hint { color: var(--muted); }
-.llmd-launch-checkpoint { container: llmd-checkpoint / inline-size; }
-.llmd-launch-checkpoint-value { display: none; }
-@container llmd-checkpoint (max-width: 22.5rem) {
-  .llmd-launch-checkpoint-value { display: block; }
+.llmd-model-picker { position: relative; }
+.llmd-model-picker input { padding-inline-end: 2.75rem; }
+.llmd-model-toggle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.llmd-model-toggle::before {
+  content: "";
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-0.15rem) rotate(45deg);
+}
+.llmd-model-toggle[aria-expanded="true"]::before { transform: translateY(0.15rem) rotate(225deg); }
+.llmd-model-panel {
+  position: absolute;
+  z-index: 3;
+  inset-block-start: calc(100% + 0.25rem);
+  inset-inline: 0;
+  max-block-size: min(20rem, 45vh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  background: var(--surface);
+  box-shadow: 0 0.5rem 1rem #0002;
+}
+.llmd-model-family, .llmd-model-no-results { padding: 0.45rem 0.65rem; color: var(--muted); }
+.llmd-model-panel [role="option"] {
+  display: flex;
+  align-items: center;
+  min-block-size: 2.25rem;
+  padding: 0.35rem 0.65rem 0.35rem 1rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.llmd-model-panel [aria-selected="true"] { color: var(--accent); font-weight: 650; }
+.llmd-model-panel [role="option"]:is(:hover, [data-active]) {
+  background: var(--selection);
+  box-shadow: inset 2px 0 var(--accent);
+}
+@media (pointer: coarse) {
+  .llmd-model-panel [role="option"] { min-block-size: 44px; }
 }
 .command-tabs .llmd-launch-field-hint { flex-basis: 100%; }
 .llmd-launch-field-error { color: var(--llmd-launch-invalid); }
