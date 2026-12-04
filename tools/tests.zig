@@ -235,8 +235,14 @@ fn checkProductLinks(fixture: *Fixture) !void {
             try std.testing.expect(!std.mem.startsWith(u8, link, other_product));
         }
         if (std.mem.indexOf(u8, page, "http-equiv=\"refresh\"") != null) continue;
-        const brand = try std.fmt.allocPrint(allocator, "href=\"{s}{s}\" aria-label=\"{s} documentation home\"", .{
-            root, if (zml) "zml/" else "llmd/", if (zml) "ZML" else "LLMD",
+        const brand_route: []const u8, const brand_label: []const u8 = if (std.mem.eql(u8, path, "zml/index.html"))
+            .{ "", "Site homepage" }
+        else if (zml)
+            .{ "zml/", "ZML documentation home" }
+        else
+            .{ "llmd/", "LLMD documentation home" };
+        const brand = try std.fmt.allocPrint(allocator, "class=\"brand\" href=\"{s}{s}\" aria-label=\"{s}\"", .{
+            root, brand_route, brand_label,
         });
         try std.testing.expect(std.mem.indexOf(u8, page, brand) != null);
         const search_bundle = try std.fmt.allocPrint(allocator, "bundle-path=\"{s}docs-search/\"", .{root});
