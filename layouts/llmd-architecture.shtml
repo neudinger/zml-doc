@@ -1,36 +1,32 @@
 <extend template="content.shtml">
 <head id="site-head">
-  <link rel="stylesheet" href="$site.asset('llmd-architecture-compact.css').link()">
-  <script defer src="$site.asset('llmd-architecture-compact.js').link()"></script>
+  <script defer src="$site.asset('llmd-architecture.js').link()"></script>
 </head>
 <div id="document-overview">
-  <ctx compact="$site.asset('llmd-architecture-compact.svg')" slide="$site.asset('llmd-architecture-slide.svg')">
+  <ctx slide="$site.asset('llmd-architecture-slide.svg')">
     <section class="architecture-overview" aria-labelledby="architecture-title">
       <header class="document-header">
         <h1 id="architecture-title" :text="$page.title"></h1>
         <p class="description" :text="$page.description"></p>
       </header>
-      <div id="system-map" class="architecture-compact" data-view="compact" data-pagefind-ignore>
-        <div class="source-tools">
-          <strong>System map</strong>
-          <label hidden data-compact-control>Component
-            <select data-picker><option value="">Whole map</option></select>
+      <div id="system-map" class="architecture-map" data-pagefind-ignore>
+        <div class="architecture-tools">
+          <a href="$ctx.slide.link()">Open full-size SVG</a>
+          <label class="architecture-picker" hidden>
+            <span>Component</span>
+            <select data-architecture-picker aria-controls="architecture-component-details">
+              <option value="">Whole map</option>
+            </select>
           </label>
-          <label hidden data-compact-control><input type="checkbox" data-view-toggle aria-controls="system-map-slide"> V2</label>
-          <a href="$ctx.compact.link()" data-map-full-size>Open full-size SVG</a>
         </div>
-        <div class="source-geometry" :html="$ctx.compact.bytes()"></div>
-        <div class="source-mobile" aria-label="LLMD on ZML system map"></div>
-        <div id="system-map-slide" class="source-slide" hidden>
-          <img src="$ctx.slide.link()" alt="LLMD architecture slide" width="1920" height="1080">
-        </div>
-        <div class="source-selection" hidden>
+        <div id="system-map-slide" :html="$ctx.slide.bytes()"></div>
+        <div id="architecture-component-details" class="architecture-details" hidden>
           <div aria-live="polite" aria-atomic="true">
-            <h3 data-selected-title></h3>
-            <p class="source-path" data-selected-path></p>
-            <p data-selected-detail></p>
+            <h2 data-architecture-title></h2>
+            <p class="architecture-layer" data-architecture-layer></p>
+            <p data-architecture-detail></p>
           </div>
-          <a hidden data-selected-reference>Read component reference</a>
+          <a data-architecture-reference>Read component reference</a>
         </div>
       </div>
     </section>

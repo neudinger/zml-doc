@@ -1686,6 +1686,67 @@ fieldset.batch-controls { border: 0; margin: 1rem 0; padding: 0; }
 .document-overview { display: contents; }
 .document-content { min-inline-size: 0; }
 
+.architecture-overview { min-inline-size: 0; grid-column: 1 / -1; }
+.architecture-overview .document-header { margin-block-end: 1rem; }
+.architecture-overview .description { margin-block: 0.65rem 0; }
+.architecture-map { container-type: inline-size; background: var(--surface); }
+.architecture-map [hidden] { display: none; }
+.architecture-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 0.625rem 0.75rem;
+  border-block-end: 1px solid var(--border);
+  font-size: 0.875rem;
+}
+.architecture-picker { display: none; }
+.architecture-picker select {
+  min-inline-size: 0;
+  min-block-size: 2.75rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: 0.35rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+@container (max-width: 58rem) {
+  .architecture-picker:not([hidden]) { display: grid; flex: 1 1 14rem; gap: 0.25rem; min-inline-size: 0; }
+}
+#llmd-architecture-v2 {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+#llmd-architecture-v2 [role="button"] { cursor: pointer; }
+#llmd-architecture-v2 [role="button"]:is(:hover, :focus-visible, [aria-pressed="true"]) > rect {
+  stroke: var(--accent);
+  stroke-opacity: 1;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.architecture-details {
+  border-block-start: 1px solid var(--border);
+  padding: 0.625rem 0.75rem;
+  font-size: 0.875rem;
+}
+.architecture-details h2 { margin: 0; font-size: 1rem; }
+.architecture-details p { margin: 0.2rem 0 0; }
+.architecture-details .architecture-layer { color: var(--muted); font-size: 0.8rem; }
+.architecture-details a:not([hidden]) { display: inline-block; margin-block-start: 0.4rem; }
+.document-overview:has(> .architecture-overview) ~ .document > .document-content > .prose [id^="component-"]:target {
+  background: var(--selection);
+  outline: 1px solid var(--accent);
+  border-radius: 0.15rem;
+}
+@media (width > 48rem) {
+  .architecture-overview { grid-row: 1; }
+}
+@media (max-width: 48rem) {
+  .architecture-overview { padding-block-start: 1.5rem; }
+}
+
 .model-catalog-external { display: inline-block; margin-inline-end: 0.25em; white-space: nowrap; }
 
 /* Keep the selected model and its terminal in one continuous table entry. */

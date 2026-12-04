@@ -1,223 +1,344 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-labelledby="slide-title slide-description">
-  <title id="slide-title">LLMD architecture</title>
-  <desc id="slide-description">Models use ZML-maintained kernels. The LLMD engine exposes chat completion, embeddings, decision, and metrics APIs to agents, applications, and monitoring. The Qwen 3.5 tab shows model strategies as cards above its component pipeline, and engine components use two columns. ZML provides compiler and runtime APIs that connect through the shared Platform API to CUDA, ROCm, Furiosa SDK, libtpu, oneAPI, Metal, and other platforms.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" id="llmd-architecture-v2" role="group" aria-labelledby="llmd-v2-slide-title llmd-v2-slide-description">
+  <title id="llmd-v2-slide-title">LLMD architecture</title>
+  <desc id="llmd-v2-slide-description">Models use ZML-maintained kernels. The LLMD engine exposes chat completion, embeddings, decision, and metrics APIs to agents, applications, and monitoring. The Qwen 3.5 tab shows model strategies as cards above its component pipeline, and engine components use two columns. ZML provides compiler and runtime APIs that connect through the shared Platform API to CUDA, ROCm, Furiosa SDK, libtpu, oneAPI, Metal, and other platforms.</desc>
   <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
-      <path d="M0 1 L10 5 L0 9 Z" fill="#6f7984" />
+    <marker id="llmd-v2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+      <path d="M0 1 L10 5 L0 9 Z" fill="var(--slide-edge)" />
     </marker>
-    <clipPath id="models-surface">
+    <clipPath id="llmd-v2-models-surface">
       <rect x="85" y="296" width="1110" height="182" rx="18" />
     </clipPath>
-    <clipPath id="kernels-surface">
+    <clipPath id="llmd-v2-kernels-surface">
       <rect x="85" y="510" width="1110" height="102" rx="18" />
     </clipPath>
-    <clipPath id="engine-surface">
+    <clipPath id="llmd-v2-engine-surface">
       <rect x="1259" y="296" width="617" height="316" rx="18" />
     </clipPath>
-    <clipPath id="compiler-api-surface">
+    <clipPath id="llmd-v2-compiler-api-surface">
       <rect x="85" y="758" width="822" height="90" rx="18" />
     </clipPath>
-    <clipPath id="runtime-api-surface">
+    <clipPath id="llmd-v2-runtime-api-surface">
       <rect x="961" y="758" width="915" height="90" rx="18" />
     </clipPath>
   </defs>
   <style>
+    #llmd-architecture-v2 {
+      --slide-text: light-dark(#14181c, #e6eaee);
+      --slide-muted: light-dark(#5c6670, #a6abb8);
+      --slide-violet: light-dark(#5646c8, #a99ff6);
+      --slide-amber: light-dark(#9a5806, #f3bd76);
+      --slide-blue: light-dark(#2765ae, #91bff8);
+      --slide-slate: light-dark(#525d68, #b8c2ca);
+      --slide-llmd-band: light-dark(#f2f0fd, #1c1a31);
+      --slide-kernel-band: light-dark(#fcf2e3, #2e2112);
+      --slide-llmd-card: light-dark(#e2ddfa, #302957);
+      --slide-zml-band: light-dark(#e9f1fb, #13223a);
+      --slide-zml-card: light-dark(#d8e7fa, #223c60);
+      --slide-platform-band: light-dark(#edf0f2, #252933);
+      --slide-surface: light-dark(#fff, #151720);
+      --slide-edge: light-dark(#6f7984, #8b96a1);
+    }
     /* Compact map palette; all geometry and editable text use slide coordinates. */
-    text { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 20px; fill: #14181c; }
-    .heading { font-family: "Space Grotesk", "IBM Plex Sans", Arial, sans-serif; font-weight: 700; font-size: 30px; }
-    .box-label { font-size: 22px; }
-    .label { font-size: 18px; font-weight: 600; }
-    .architecture-label { font-size: 18px; font-weight: 500; text-anchor: middle; }
-    .model-detail { font-size: 20px; font-weight: 500; text-anchor: middle; }
-    .muted, .model-tab-name { fill: #5c6670; }
-    .model-tab-name { font-size: 20px; font-weight: 500; text-anchor: middle; }
-    .model-tab-selected-name { fill: #14181c; }
-    .llmd-heading { fill: #5646c8; }
-    .ops-heading { fill: #9a5806; }
-    .zml-heading { fill: #2765ae; }
-    .plat-heading { fill: #525d68; }
-    .llmd-band { fill: #f2f0fd; }
-    .ops-header { fill: #fcf2e3; }
-    .llmd-header, .architecture-component { fill: #e2ddfa; }
-    .zml-band { fill: #e9f1fb; }
-    .zml-header { fill: #d8e7fa; }
-    .hardware-band { fill: #edf0f2; }
-    .llmd-card, .api-card { fill: #fff; stroke: #5646c8; stroke-opacity: .6; stroke-width: 1.2; }
-    .architecture-component { stroke: #5646c8; stroke-width: 1.3; }
-    .ops-card, .kernel-component { fill: #fff; stroke: #9a5806; stroke-opacity: .6; stroke-width: 1.2; }
-    .zml-card, .zml-item { fill: #fff; stroke: #2765ae; stroke-opacity: .6; stroke-width: 1.2; }
-    .client { fill: #fff; stroke: #14181c; stroke-opacity: .7; stroke-width: 1.2; }
-    .platform { fill: #fff; stroke: #525d68; stroke-opacity: .6; stroke-width: 1.2; }
-    .architecture-more { fill: none; stroke: #6f7984; stroke-dasharray: 4 4; }
-    .api-card + text, #clients text { font-family: "Space Grotesk", "IBM Plex Sans", Arial, sans-serif; font-size: 22px; font-weight: 600; }
-    .tab-divider { fill: none; stroke: #5646c8; stroke-opacity: .25; stroke-width: 1; }
-    .kernel-divider { stroke: #9a5806; }
-    .edge { fill: none; stroke: #6f7984; stroke-width: 2; marker-end: url(#arrow); }
-    .two-way { marker-start: url(#arrow); }
-    .architecture-edge { stroke-width: 1.6; }
+    #llmd-architecture-v2 text { font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-size: 20px; fill: var(--slide-text); }
+    #llmd-architecture-v2 .heading { font-family: "Space Grotesk", "IBM Plex Sans", Arial, sans-serif; font-weight: 700; font-size: 30px; }
+    #llmd-architecture-v2 .box-label { font-size: 22px; }
+    #llmd-architecture-v2 .label { font-size: 18px; font-weight: 600; }
+    #llmd-architecture-v2 .architecture-label { font-size: 18px; font-weight: 500; text-anchor: middle; }
+    #llmd-architecture-v2 .model-detail { font-size: 20px; font-weight: 500; text-anchor: middle; }
+    #llmd-architecture-v2 .muted, #llmd-architecture-v2 .model-tab-name { fill: var(--slide-muted); }
+    #llmd-architecture-v2 .model-tab-name { font-size: 20px; font-weight: 500; text-anchor: middle; }
+    #llmd-architecture-v2 .model-tab-selected-name { fill: var(--slide-text); }
+    #llmd-architecture-v2 .llmd-heading { fill: var(--slide-violet); }
+    #llmd-architecture-v2 .ops-heading { fill: var(--slide-amber); }
+    #llmd-architecture-v2 .zml-heading { fill: var(--slide-blue); }
+    #llmd-architecture-v2 .plat-heading { fill: var(--slide-slate); }
+    #llmd-architecture-v2 .llmd-band { fill: var(--slide-llmd-band); }
+    #llmd-architecture-v2 .ops-header { fill: var(--slide-kernel-band); }
+    #llmd-architecture-v2 .llmd-header, #llmd-architecture-v2 .architecture-component { fill: var(--slide-llmd-card); }
+    #llmd-architecture-v2 .zml-band { fill: var(--slide-zml-band); }
+    #llmd-architecture-v2 .zml-header { fill: var(--slide-zml-card); }
+    #llmd-architecture-v2 .hardware-band { fill: var(--slide-platform-band); }
+    #llmd-architecture-v2 .llmd-card, #llmd-architecture-v2 .api-card { fill: var(--slide-surface); stroke: var(--slide-violet); stroke-opacity: .6; stroke-width: 1.2; }
+    #llmd-architecture-v2 .architecture-component { stroke: var(--slide-violet); stroke-width: 1.3; }
+    #llmd-architecture-v2 .ops-card, #llmd-architecture-v2 .kernel-component { fill: var(--slide-surface); stroke: var(--slide-amber); stroke-opacity: .6; stroke-width: 1.2; }
+    #llmd-architecture-v2 .zml-card, #llmd-architecture-v2 .zml-item { fill: var(--slide-surface); stroke: var(--slide-blue); stroke-opacity: .6; stroke-width: 1.2; }
+    #llmd-architecture-v2 .client { fill: var(--slide-surface); stroke: var(--slide-text); stroke-opacity: .7; stroke-width: 1.2; }
+    #llmd-architecture-v2 .platform { fill: var(--slide-surface); stroke: var(--slide-slate); stroke-opacity: .6; stroke-width: 1.2; }
+    #llmd-architecture-v2 .architecture-more { fill: none; stroke: var(--slide-edge); stroke-dasharray: 4 4; }
+    #llmd-architecture-v2 .api-card + text, #llmd-architecture-v2 #llmd-v2-clients text { font-family: "Space Grotesk", "IBM Plex Sans", Arial, sans-serif; font-size: 22px; font-weight: 600; }
+    #llmd-architecture-v2 .tab-divider { fill: none; stroke: var(--slide-violet); stroke-opacity: .25; stroke-width: 1; }
+    #llmd-architecture-v2 .kernel-divider { stroke: var(--slide-amber); }
+    #llmd-architecture-v2 .edge { fill: none; stroke: var(--slide-edge); stroke-width: 2; marker-end: url(#llmd-v2-arrow); }
+    #llmd-architecture-v2 .two-way { marker-start: url(#llmd-v2-arrow); }
+    #llmd-architecture-v2 .architecture-edge { stroke-width: 1.6; }
   </style>
-  <rect width="1920" height="1080" fill="#fff" />
-  <g id="llmd">
+  <rect width="1920" height="1080" fill="var(--slide-surface)" />
+  <g id="llmd-v2-llmd">
     <rect x="58" y="140" width="1842" height="444" rx="14" class="llmd-band" />
     <text x="85" y="191" class="heading llmd-heading">LLMD</text>
-    <g id="apis">
-      <rect x="260" y="156" width="380" height="56" rx="10" class="api-card" />
-      <text x="450" y="191" class="architecture-label">Chat completion API</text>
-      <rect x="672" y="156" width="380" height="56" rx="10" class="api-card" />
-      <text x="862" y="191" class="architecture-label">Embeddings API</text>
-      <rect x="1084" y="156" width="380" height="56" rx="10" class="api-card" />
-      <text x="1274" y="191" class="architecture-label">Decision API</text>
-      <rect x="1496" y="156" width="380" height="56" rx="10" class="api-card" />
-      <text x="1686" y="191" class="architecture-label">Metrics</text>
+    <g id="llmd-v2-apis" data-layer="LLMD APIs">
+      <g data-detail="The OpenAI-compatible chat endpoint accepts messages and can stream generated responses." data-reference="component-chat-completions">
+        <rect x="260" y="156" width="380" height="56" rx="10" class="api-card" />
+        <text x="450" y="191" class="architecture-label">Chat completion API</text>
+      </g>
+      <g data-detail="The embeddings endpoint transforms text into vectors." data-reference="component-embeddings">
+        <rect x="672" y="156" width="380" height="56" rx="10" class="api-card" />
+        <text x="862" y="191" class="architecture-label">Embeddings API</text>
+      </g>
+      <g data-detail="The Decision endpoint scores structured questions against a shared input state." data-reference="component-decision">
+        <rect x="1084" y="156" width="380" height="56" rx="10" class="api-card" />
+        <text x="1274" y="191" class="architecture-label">Decision API</text>
+      </g>
+      <g data-detail="LLMD exposes service metrics for Prometheus to scrape." data-reference="component-observability">
+        <rect x="1496" y="156" width="380" height="56" rx="10" class="api-card" />
+        <text x="1686" y="191" class="architecture-label">Metrics</text>
+      </g>
     </g>
-    <g id="models" transform="translate(0 -52)">
+    <g id="llmd-v2-models" transform="translate(0 -52)">
       <rect x="85" y="296" width="1110" height="182" rx="18" class="llmd-card" />
-      <path d="M85 296 H1195 V340 H85 Z" class="llmd-header" clip-path="url(#models-surface)" />
+      <path d="M85 296 H1195 V340 H85 Z" class="llmd-header" clip-path="url(#llmd-v2-models-surface)" />
       <text x="105" y="326" class="heading llmd-heading box-label">Models</text>
-      <g id="model-tabs" aria-label="Model tabs; Qwen 3.5 selected">
-        <path d="M248 340 Q260 340 260 328 V318 Q260 306 272 306 H428 Q440 306 440 318 V328 Q440 340 452 340 Z" fill="#fff" />
+      <g id="llmd-v2-model-tabs" data-layer="Models" aria-label="Model tabs; Qwen 3.5 selected">
+        <path d="M248 340 Q260 340 260 328 V318 Q260 306 272 306 H428 Q440 306 440 318 V328 Q440 340 452 340 Z" fill="var(--slide-surface)" />
         <path d="M700 310 V330 M900 310 V330" class="tab-divider" />
-        <text x="350" y="329" class="model-tab-name model-tab-selected-name">Qwen 3.5</text>
-        <text x="585" y="329" class="model-tab-name">Deepseek 4.1</text>
-        <text x="800" y="329" class="model-tab-name">GLM 5.3</text>
-        <text x="1050" y="329" class="model-tab-name">Mistral Large 4</text>
+        <g data-detail="This example combines model-specific execution strategies with reusable operations." data-reference="qwen-3-5">
+          <rect x="260" y="306" width="180" height="34" rx="7" fill="transparent" />
+          <text x="350" y="329" class="model-tab-name model-tab-selected-name">Qwen 3.5</text>
+        </g>
+        <g data-detail="The DeepSeek family is another model architecture LLMD implements using shared components." data-reference="qwen-3-5">
+          <rect x="453" y="306" width="246" height="34" rx="7" fill="transparent" />
+          <text x="585" y="329" class="model-tab-name">Deepseek 4.1</text>
+        </g>
+        <g data-detail="GLM 5.3 is another model family in the LLMD model catalog." data-reference="qwen-3-5">
+          <rect x="701" y="306" width="198" height="34" rx="7" fill="transparent" />
+          <text x="800" y="329" class="model-tab-name">GLM 5.3</text>
+        </g>
+        <g data-detail="Mistral Large 4 is another model family in the LLMD model catalog." data-reference="qwen-3-5">
+          <rect x="901" y="306" width="274" height="34" rx="7" fill="transparent" />
+          <text x="1050" y="329" class="model-tab-name">Mistral Large 4</text>
+        </g>
       </g>
-      <g id="qwen-strategies" aria-label="Qwen 3.5 model strategies">
-        <rect x="105" y="360" width="340" height="46" rx="8" class="architecture-component" />
-        <text x="275.0" y="390" class="model-detail">Page management strategy</text>
-        <rect x="461" y="360" width="354" height="46" rx="8" class="architecture-component" />
-        <text x="638.0" y="390" class="model-detail">Parallelism strategy: DP/TP/EP</text>
-        <rect x="831" y="360" width="344" height="46" rx="8" class="architecture-component" />
-        <text x="1003.0" y="390" class="model-detail">Model specific drafter</text>
+      <g id="llmd-v2-qwen-strategies" data-layer="Qwen 3.5 strategies" aria-label="Qwen 3.5 model strategies">
+        <g data-detail="The model strategy organizes cached attention keys and values into pages." data-reference="component-paged-kv-cache">
+          <rect x="105" y="360" width="340" height="46" rx="8" class="architecture-component" />
+          <text x="275.0" y="390" class="model-detail">Page management strategy</text>
+        </g>
+        <g data-detail="Data, tensor, and expert parallelism distribute requests, tensor work, or experts across devices." data-reference="component-parallelism">
+          <rect x="461" y="360" width="354" height="46" rx="8" class="architecture-component" />
+          <text x="638.0" y="390" class="model-detail">Parallelism strategy: DP/TP/EP</text>
+        </g>
+        <g data-detail="A drafter proposes candidate tokens for the target model to verify during speculative decoding.">
+          <rect x="831" y="360" width="344" height="46" rx="8" class="architecture-component" />
+          <text x="1003.0" y="390" class="model-detail">Model specific drafter</text>
+        </g>
       </g>
-      <g id="qwen-architecture" aria-label="Architecture: Embedding, Gated DeltaNet, Experts, Paged attention, additional layers, LM head, Sampling">
-        <rect x="105" y="426" width="144" height="36" rx="8" class="architecture-component" />
-        <text x="177.0" y="450" class="architecture-label">Embedding</text>
+      <g id="llmd-v2-qwen-architecture" data-layer="Qwen 3.5 pipeline" aria-label="Architecture: Embedding, Gated DeltaNet, Experts, Paged attention, additional layers, LM head, Sampling">
+        <g data-detail="The model looks up a vector for each input token before decoder execution." data-reference="qwen-3-5">
+          <rect x="105" y="426" width="144" height="36" rx="8" class="architecture-component" />
+          <text x="177.0" y="450" class="architecture-label">Embedding</text>
+        </g>
         <path d="M249 444 H267" class="edge architecture-edge" />
-        <rect x="269" y="426" width="186" height="36" rx="8" class="architecture-component" />
-        <text x="362.0" y="450" class="architecture-label">Gated DeltaNet</text>
+        <g data-detail="Gated DeltaNet is a reusable sequence operation in the Qwen 3.5 model architecture." data-reference="qwen-3-5">
+          <rect x="269" y="426" width="186" height="36" rx="8" class="architecture-component" />
+          <text x="362.0" y="450" class="architecture-label">Gated DeltaNet</text>
+        </g>
         <path d="M455 444 H473" class="edge architecture-edge" />
-        <rect x="475" y="426" width="100" height="36" rx="8" class="architecture-component" />
-        <text x="525.0" y="450" class="architecture-label">Experts</text>
+        <g data-detail="Mixture-of-experts blocks route token representations to selected expert subnetworks." data-reference="qwen-3-5">
+          <rect x="475" y="426" width="100" height="36" rx="8" class="architecture-component" />
+          <text x="525.0" y="450" class="architecture-label">Experts</text>
+        </g>
         <path d="M575 444 H593" class="edge architecture-edge" />
-        <rect x="595" y="426" width="182" height="36" rx="8" class="architecture-component" />
-        <text x="686.0" y="450" class="architecture-label">Paged attention</text>
+        <g data-detail="Paged attention reads keys and values from pages in the KV cache." data-reference="component-paged-kv-cache">
+          <rect x="595" y="426" width="182" height="36" rx="8" class="architecture-component" />
+          <text x="686.0" y="450" class="architecture-label">Paged attention</text>
+        </g>
         <path d="M777 444 H795" class="edge architecture-edge" />
         <rect x="797" y="426" width="56" height="36" rx="8" class="architecture-more" />
         <text x="825.0" y="450" class="architecture-label muted">…</text>
         <path d="M853 444 H871" class="edge architecture-edge" />
-        <rect x="873" y="426" width="136" height="36" rx="8" class="architecture-component" />
-        <text x="941.0" y="450" class="architecture-label">LM head</text>
+        <g data-detail="The language model head converts decoder output into scores over the token vocabulary." data-reference="qwen-3-5">
+          <rect x="873" y="426" width="136" height="36" rx="8" class="architecture-component" />
+          <text x="941.0" y="450" class="architecture-label">LM head</text>
+        </g>
         <path d="M1009 444 H1027" class="edge architecture-edge" />
-        <rect x="1029" y="426" width="146" height="36" rx="8" class="architecture-component" />
-        <text x="1102.0" y="450" class="architecture-label">Sampling</text>
+        <g data-detail="The sampler uses output scores to select the next token." data-reference="qwen-3-5">
+          <rect x="1029" y="426" width="146" height="36" rx="8" class="architecture-component" />
+          <text x="1102.0" y="450" class="architecture-label">Sampling</text>
+        </g>
       </g>
     </g>
-    <g id="engine" transform="translate(0 -52)">
+    <g id="llmd-v2-engine" data-layer="Serving engine" transform="translate(0 -52)">
       <rect x="1259" y="296" width="617" height="316" rx="18" class="llmd-card" />
-      <path d="M1259 296 H1876 V340 H1259 Z" class="llmd-header" clip-path="url(#engine-surface)" />
+      <path d="M1259 296 H1876 V340 H1259 Z" class="llmd-header" clip-path="url(#llmd-v2-engine-surface)" />
       <text x="1279" y="326" class="heading llmd-heading box-label">Engine</text>
-      <rect x="1279.0" y="360" width="278.5" height="48" rx="8" class="architecture-component" />
-      <text x="1418.25" y="390" class="architecture-label">Chat template</text>
-      <rect x="1577.5" y="360" width="278.5" height="48" rx="8" class="architecture-component" />
-      <text x="1716.75" y="390" class="architecture-label">Tokenizers</text>
-      <rect x="1279.0" y="424" width="278.5" height="48" rx="8" class="architecture-component" />
-      <text x="1418.25" y="454" class="architecture-label">Tool calling</text>
-      <rect x="1577.5" y="424" width="278.5" height="48" rx="8" class="architecture-component" />
-      <text x="1716.75" y="454" class="architecture-label">Continuous batching</text>
-      <rect x="1279.0" y="488" width="278.5" height="48" rx="8" class="architecture-component" />
-      <text x="1418.25" y="518" class="architecture-label">Mixed Prefill/Decode</text>
-      <rect x="1577.5" y="488" width="278.5" height="48" rx="8" class="architecture-component" />
-      <text x="1716.75" y="518" class="architecture-label">Resource allocation</text>
-      <rect x="1279.0" y="552" width="278.5" height="48" rx="8" class="architecture-component" />
-      <text x="1418.25" y="582" class="architecture-label">Prefix sharing</text>
-      <rect x="1577.5" y="552" width="278.5" height="48" rx="8" class="architecture-component" />
-      <text x="1716.75" y="582" class="architecture-label">Asynchronous execution</text>
+      <g data-detail="A Jinja2 template formats chat messages into the prompt expected by the model." data-reference="component-chat-templates">
+        <rect x="1279.0" y="360" width="278.5" height="48" rx="8" class="architecture-component" />
+        <text x="1418.25" y="390" class="architecture-label">Chat template</text>
+      </g>
+      <g data-detail="Tokenizers convert input text into the model’s token IDs." data-reference="component-tokenizers">
+        <rect x="1577.5" y="360" width="278.5" height="48" rx="8" class="architecture-component" />
+        <text x="1716.75" y="390" class="architecture-label">Tokenizers</text>
+      </g>
+      <g data-detail="The engine extracts structured tool calls from generated content." data-reference="component-output-parsers">
+        <rect x="1279.0" y="424" width="278.5" height="48" rx="8" class="architecture-component" />
+        <text x="1418.25" y="454" class="architecture-label">Tool calling</text>
+      </g>
+      <g data-detail="The scheduler combines work from active requests into batches as requests arrive and finish." data-reference="component-scheduler">
+        <rect x="1577.5" y="424" width="278.5" height="48" rx="8" class="architecture-component" />
+        <text x="1716.75" y="454" class="architecture-label">Continuous batching</text>
+      </g>
+      <g data-detail="The scheduler mixes prompt processing with token generation in active batches." data-reference="component-scheduler">
+        <rect x="1279.0" y="488" width="278.5" height="48" rx="8" class="architecture-component" />
+        <text x="1418.25" y="518" class="architecture-label">Mixed Prefill/Decode</text>
+      </g>
+      <g data-detail="The serving engine allocates resources for model execution across active requests." data-reference="component-engine">
+        <rect x="1577.5" y="488" width="278.5" height="48" rx="8" class="architecture-component" />
+        <text x="1716.75" y="518" class="architecture-label">Resource allocation</text>
+      </g>
+      <g data-detail="Requests with the same prefix can reuse cached keys and values." data-reference="component-paged-kv-cache">
+        <rect x="1279.0" y="552" width="278.5" height="48" rx="8" class="architecture-component" />
+        <text x="1418.25" y="582" class="architecture-label">Prefix sharing</text>
+      </g>
+      <g data-detail="The host can prepare the next step while the device runs the current step." data-reference="component-async-execution">
+        <rect x="1577.5" y="552" width="278.5" height="48" rx="8" class="architecture-component" />
+        <text x="1716.75" y="582" class="architecture-label">Asynchronous execution</text>
+      </g>
     </g>
-    <g id="kernels" transform="translate(0 -52)">
+    <g id="llmd-v2-kernels" transform="translate(0 -52)">
       <rect x="85" y="510" width="1110" height="102" rx="18" class="ops-card" />
-      <path d="M85 510 H1195 V554 H85 Z" class="ops-header" clip-path="url(#kernels-surface)" />
+      <path d="M85 510 H1195 V554 H85 Z" class="ops-header" clip-path="url(#llmd-v2-kernels-surface)" />
       <text x="105" y="540" class="heading ops-heading box-label">Kernels</text>
-      <g id="kernel-tabs" aria-label="Kernel tabs; Paged attention selected">
-        <path d="M248 554 Q260 554 260 542 V532 Q260 520 272 520 H493 Q505 520 505 532 V542 Q505 554 517 554 Z" fill="#fff" />
+      <g id="llmd-v2-kernel-tabs" data-layer="Kernel families" aria-label="Kernel tabs; Paged attention selected">
+        <path d="M248 554 Q260 554 260 542 V532 Q260 520 272 520 H493 Q505 520 505 532 V542 Q505 554 517 554 Z" fill="var(--slide-surface)" />
         <path d="M790 524 V544" class="tab-divider kernel-divider" />
-        <text x="382.5" y="543" class="model-tab-name model-tab-selected-name">Paged attention</text>
-        <text x="660" y="543" class="model-tab-name">Gated DeltaNet</text>
-        <text x="884" y="543" class="model-tab-name">MLA</text>
+        <g data-detail="The kernel family implements attention over cached keys and values organized in pages." data-reference="qwen-3-5">
+          <rect x="260" y="520" width="245" height="34" rx="7" fill="transparent" />
+          <text x="382.5" y="543" class="model-tab-name model-tab-selected-name">Paged attention</text>
+        </g>
+        <g data-detail="This kernel family supports the Gated DeltaNet sequence operation used by models such as Qwen 3.5." data-reference="qwen-3-5">
+          <rect x="518" y="520" width="270" height="34" rx="7" fill="transparent" />
+          <text x="660" y="543" class="model-tab-name">Gated DeltaNet</text>
+        </g>
+        <g data-detail="Multi-head latent attention is a reusable attention component with its own kernel implementations." data-reference="qwen-3-5">
+          <rect x="792" y="520" width="184" height="34" rx="7" fill="transparent" />
+          <text x="884" y="543" class="model-tab-name">MLA</text>
+        </g>
       </g>
-      <g id="paged-attention-kernels">
-        <rect x="105" y="568" width="140" height="30" rx="8" class="kernel-component" />
-        <text x="175.0" y="589" class="architecture-label">CuTe</text>
-        <rect x="261" y="568" width="188" height="30" rx="8" class="kernel-component" />
-        <text x="355.0" y="589" class="architecture-label">MosaicTpu</text>
-        <rect x="465" y="568" width="140" height="30" rx="8" class="kernel-component" />
-        <text x="535.0" y="589" class="architecture-label">Metal</text>
-        <rect x="621" y="568" width="236" height="30" rx="8" class="kernel-component" />
-        <text x="739.0" y="589" class="architecture-label">Triton</text>
-        <rect x="873" y="568" width="302" height="30" rx="8" class="kernel-component" />
-        <text x="1024.0" y="589" class="architecture-label">Stablehlo (fallback)</text>
+      <g id="llmd-v2-paged-attention-kernels" data-layer="Paged attention kernels">
+        <g data-detail="CuTe provides a CUDA kernel implementation in the paged attention row." data-reference="qwen-3-5">
+          <rect x="105" y="568" width="140" height="30" rx="8" class="kernel-component" />
+          <text x="175.0" y="589" class="architecture-label">CuTe</text>
+        </g>
+        <g data-detail="Mosaic provides a TPU kernel implementation in the paged attention row." data-reference="qwen-3-5">
+          <rect x="261" y="568" width="188" height="30" rx="8" class="kernel-component" />
+          <text x="355.0" y="589" class="architecture-label">MosaicTpu</text>
+        </g>
+        <g data-detail="This entry represents a Metal implementation of the paged attention kernel." data-reference="qwen-3-5">
+          <rect x="465" y="568" width="140" height="30" rx="8" class="kernel-component" />
+          <text x="535.0" y="589" class="architecture-label">Metal</text>
+        </g>
+        <g data-detail="Triton is one implementation listed for the paged attention kernel." data-reference="qwen-3-5">
+          <rect x="621" y="568" width="236" height="30" rx="8" class="kernel-component" />
+          <text x="739.0" y="589" class="architecture-label">Triton</text>
+        </g>
+        <g data-detail="The paged attention row shows a StableHLO implementation as a fallback." data-reference="qwen-3-5">
+          <rect x="873" y="568" width="302" height="30" rx="8" class="kernel-component" />
+          <text x="1024.0" y="589" class="architecture-label">Stablehlo (fallback)</text>
+        </g>
       </g>
     </g>
   </g>
-  <g id="clients">
-    <rect x="260" y="30" width="380" height="56" rx="10" class="client" />
-    <text x="450" y="65" class="architecture-label">Agents</text>
-    <rect x="672" y="30" width="792" height="56" rx="10" class="client" />
-    <text x="1068" y="65" class="architecture-label">Applications</text>
-    <rect x="1496" y="30" width="380" height="56" rx="10" class="client" />
-    <text x="1686" y="65" class="architecture-label">Monitoring</text>
+  <g id="llmd-v2-clients" data-layer="Clients">
+    <g data-detail="Agents send requests to LLMD and use generated responses or tool calls in a workflow." data-reference="serving-apis">
+      <rect x="260" y="30" width="380" height="56" rx="10" class="client" />
+      <text x="450" y="65" class="architecture-label">Agents</text>
+    </g>
+    <g data-detail="Applications call LLMD for chat completions, embeddings, or decisions." data-reference="serving-apis">
+      <rect x="672" y="30" width="792" height="56" rx="10" class="client" />
+      <text x="1068" y="65" class="architecture-label">Applications</text>
+    </g>
+    <g data-detail="Monitoring systems scrape service metrics to track LLMD activity." data-reference="component-observability">
+      <rect x="1496" y="30" width="380" height="56" rx="10" class="client" />
+      <text x="1686" y="65" class="architecture-label">Monitoring</text>
+    </g>
   </g>
-  <g id="zml" transform="translate(0 -26)">
+  <g id="llmd-v2-zml" transform="translate(0 -26)">
     <rect x="58" y="700" width="1842" height="224" rx="14" class="zml-band" />
     <text x="85" y="738" class="heading zml-heading">ZML</text>
-    <g id="compiler-api">
+    <g id="llmd-v2-compiler-api" data-layer="Compiler API">
       <rect x="85" y="758" width="822" height="90" rx="18" class="zml-card" />
-      <path d="M85 758 H907 V794 H85 Z" class="zml-header" clip-path="url(#compiler-api-surface)" />
+      <path d="M85 758 H907 V794 H85 Z" class="zml-header" clip-path="url(#llmd-v2-compiler-api-surface)" />
       <text x="105" y="784" class="heading zml-heading box-label">Compiler API</text>
-      <rect x="105" y="808" width="155" height="28" rx="8" class="zml-item" />
-      <text x="182.5" y="828" class="architecture-label">Operator fusion</text>
-      <rect x="272" y="808" width="300" height="28" rx="8" class="zml-item" />
-      <text x="422.0" y="828" class="architecture-label">Memory layout and planning</text>
-      <rect x="584" y="808" width="150" height="28" rx="8" class="zml-item" />
-      <text x="659.0" y="828" class="architecture-label">Scheduling</text>
-      <rect x="746" y="808" width="141" height="28" rx="8" class="zml-item" />
-      <text x="816.5" y="828" class="architecture-label">Sharding</text>
+      <g data-detail="The compiler can combine compatible operations into a single unit of work." data-reference="component-compiler">
+        <rect x="105" y="808" width="155" height="28" rx="8" class="zml-item" />
+        <text x="182.5" y="828" class="architecture-label">Operator fusion</text>
+      </g>
+      <g data-detail="The compiler plans how tensors and intermediate buffers are laid out in memory." data-reference="component-compiler">
+        <rect x="272" y="808" width="300" height="28" rx="8" class="zml-item" />
+        <text x="422.0" y="828" class="architecture-label">Memory layout and planning</text>
+      </g>
+      <g data-detail="The compiler determines the order of work within the compiled program." data-reference="component-compiler">
+        <rect x="584" y="808" width="150" height="28" rx="8" class="zml-item" />
+        <text x="659.0" y="828" class="architecture-label">Scheduling</text>
+      </g>
+      <g data-detail="Sharding splits model weights or computation across participating devices." data-reference="component-sharding">
+        <rect x="746" y="808" width="141" height="28" rx="8" class="zml-item" />
+        <text x="816.5" y="828" class="architecture-label">Sharding</text>
+      </g>
     </g>
-    <g id="runtime-api">
+    <g id="llmd-v2-runtime-api" data-layer="Runtime API">
       <rect x="961" y="758" width="915" height="90" rx="18" class="zml-card" />
-      <path d="M961 758 H1876 V794 H961 Z" class="zml-header" clip-path="url(#runtime-api-surface)" />
+      <path d="M961 758 H1876 V794 H961 Z" class="zml-header" clip-path="url(#llmd-v2-runtime-api-surface)" />
       <text x="981" y="784" class="heading zml-heading box-label">Runtime API</text>
-      <rect x="981" y="808" width="431.5" height="28" rx="8" class="zml-item" />
-      <text x="1196.75" y="828" class="architecture-label">Operation dispatching</text>
-      <rect x="1424.5" y="808" width="431.5" height="28" rx="8" class="zml-item" />
-      <text x="1640.25" y="828" class="architecture-label">Host/Device synchronization</text>
+      <g data-detail="The runtime submits compiled operations to the selected device backend." data-reference="component-sharding">
+        <rect x="981" y="808" width="431.5" height="28" rx="8" class="zml-item" />
+        <text x="1196.75" y="828" class="architecture-label">Operation dispatching</text>
+      </g>
+      <g data-detail="The runtime coordinates host and device work when one depends on the other." data-reference="component-sharding">
+        <rect x="1424.5" y="808" width="431.5" height="28" rx="8" class="zml-item" />
+        <text x="1640.25" y="828" class="architecture-label">Host/Device synchronization</text>
+      </g>
     </g>
-    <g id="pjrt-api">
-      <rect x="85" y="876" width="1791" height="36" rx="8" class="zml-item" />
-      <text x="980.5" y="900" class="architecture-label">
-        <tspan font-weight="600">Platform API</tspan>
-      </text>
+    <g id="llmd-v2-pjrt-api" data-layer="ZML">
+      <g data-detail="The Platform API gives ZML a common way to interact with hardware backends." data-reference="platform-api">
+        <rect x="85" y="876" width="1791" height="36" rx="8" class="zml-item" />
+        <text x="980.5" y="900" class="architecture-label">
+          <tspan font-weight="600">Platform API</tspan>
+        </text>
+      </g>
     </g>
   </g>
-  <g id="hardware">
+  <g id="llmd-v2-hardware" data-layer="Platforms">
     <rect x="58" y="972" width="1842" height="88" rx="14" class="hardware-band" />
     <text x="85" y="1023" class="heading plat-heading">Platforms</text>
-    <rect x="456" y="1000" width="182" height="40" rx="8" class="platform" />
-    <text x="547" y="1026" class="label" text-anchor="middle">CUDA</text>
-    <rect x="654" y="1000" width="182" height="40" rx="8" class="platform" />
-    <text x="745" y="1026" class="label" text-anchor="middle">ROCm</text>
-    <rect x="852" y="1000" width="182" height="40" rx="8" class="platform" />
-    <text x="943" y="1026" class="label" text-anchor="middle">Furiosa SDK</text>
-    <rect x="1050" y="1000" width="182" height="40" rx="8" class="platform" />
-    <text x="1141" y="1026" class="label" text-anchor="middle">libtpu</text>
-    <rect x="1248" y="1000" width="182" height="40" rx="8" class="platform" />
-    <text x="1339" y="1026" class="label" text-anchor="middle">oneAPI</text>
-    <rect x="1446" y="1000" width="182" height="40" rx="8" class="platform" />
-    <text x="1537" y="1026" class="label" text-anchor="middle">Metal</text>
+    <g data-detail="CUDA is the platform interface for NVIDIA GPUs.">
+      <rect x="456" y="1000" width="182" height="40" rx="8" class="platform" />
+      <text x="547" y="1026" class="label" text-anchor="middle">CUDA</text>
+    </g>
+    <g data-detail="ROCm is the platform interface for AMD GPUs.">
+      <rect x="654" y="1000" width="182" height="40" rx="8" class="platform" />
+      <text x="745" y="1026" class="label" text-anchor="middle">ROCm</text>
+    </g>
+    <g data-detail="The Furiosa SDK connects ZML to Furiosa accelerators.">
+      <rect x="852" y="1000" width="182" height="40" rx="8" class="platform" />
+      <text x="943" y="1026" class="label" text-anchor="middle">Furiosa SDK</text>
+    </g>
+    <g data-detail="libtpu connects ZML to Google TPUs.">
+      <rect x="1050" y="1000" width="182" height="40" rx="8" class="platform" />
+      <text x="1141" y="1026" class="label" text-anchor="middle">libtpu</text>
+    </g>
+    <g data-detail="oneAPI is the platform interface for Intel GPUs.">
+      <rect x="1248" y="1000" width="182" height="40" rx="8" class="platform" />
+      <text x="1339" y="1026" class="label" text-anchor="middle">oneAPI</text>
+    </g>
+    <g data-detail="Metal is the platform interface for Apple GPUs.">
+      <rect x="1446" y="1000" width="182" height="40" rx="8" class="platform" />
+      <text x="1537" y="1026" class="label" text-anchor="middle">Metal</text>
+    </g>
     <rect x="1644" y="1000" width="182" height="40" rx="8" class="platform" />
     <text x="1735" y="1026" class="label" text-anchor="middle">…</text>
   </g>
-  <g id="connections">
+  <g id="llmd-v2-connections">
     <path d="M450 88 V154" class="edge two-way" />
     <path d="M862 88 V154" class="edge two-way" />
     <path d="M1274 88 V154" class="edge two-way" />
@@ -229,7 +350,7 @@
     <path d="M85 331 H30 V779 H83" class="edge" />
     <path d="M496 822 V848" class="edge architecture-edge" />
     <path d="M1418.5 822 V848" class="edge architecture-edge" />
-    <g id="hardware-rack" aria-label="The Platform API connects directly to each platform through a separate vertical arrow">
+    <g id="llmd-v2-hardware-rack" aria-label="The Platform API connects directly to each platform through a separate vertical arrow">
       <path d="M547 886 V998" class="edge architecture-edge" />
       <path d="M745 886 V998" class="edge architecture-edge" />
       <path d="M943 886 V998" class="edge architecture-edge" />
